@@ -52,12 +52,6 @@
         color: var(--cream);
         line-height: 1.6;
         overflow-x: hidden;
-        cursor: none;
-      }
-      @media (hover: none) {
-        body {
-          cursor: auto;
-        }
       }
 
       /* ============ ATMOSPHERE ============ */
@@ -86,25 +80,31 @@
         mix-blend-mode: overlay;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
-      .cursor {
+
+      /* A small pool of light that trails the pointer. The system cursor stays; this never blocks a click. */
+      .glow {
+        --glow: 240px;
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 340px;
-        height: 340px;
+        top: calc(var(--glow) / -2);
+        left: calc(var(--glow) / -2);
+        width: var(--glow);
+        height: var(--glow);
         z-index: 40;
-        margin: -170px 0 0 -170px;
         border-radius: 50%;
         pointer-events: none;
-        background: radial-gradient(circle, rgba(143, 191, 230, 0.16) 0%, transparent 62%);
+        background: radial-gradient(
+          circle,
+          rgba(143, 191, 230, 0.2) 0%,
+          rgba(143, 191, 230, 0.07) 38%,
+          transparent 68%
+        );
         mix-blend-mode: screen;
-        transition: opacity 0.4s ease;
+        opacity: 0;
+        transition: opacity 0.5s ease;
         will-change: transform;
       }
-      @media (hover: none) {
-        .cursor {
-          display: none;
-        }
+      .glow.on {
+        opacity: 1;
       }
 
       /* ============ LAYOUT ============ */
@@ -173,11 +173,14 @@
         position: relative;
         transition: color 0.3s;
       }
+      .navlinks a:not(.btn) {
+        padding-block: 0.75rem;
+      }
       .navlinks a:not(.btn)::after {
         content: "";
         position: absolute;
         left: 0;
-        bottom: -5px;
+        bottom: 6px;
         width: 0;
         height: 1px;
         background: var(--accent);
@@ -197,7 +200,7 @@
         background: none;
         border: none;
         color: var(--cream);
-        cursor: none;
+        cursor: pointer;
         width: 44px;
         height: 44px;
         margin-right: -12px;
@@ -216,6 +219,7 @@
       }
 
       .btn {
+        cursor: pointer;
         border: 0;
         line-height: inherit;
         font-family: var(--mono);
@@ -734,7 +738,7 @@
         color: var(--muted);
         text-decoration: none;
         font-size: 0.9rem;
-        margin-bottom: 0.6rem;
+        padding-block: 0.6rem;
         transition: color 0.3s;
       }
       .foot-col a:hover {
@@ -847,7 +851,7 @@
     <div class="sky"></div>
     <canvas id="stars"></canvas>
     <div class="grain"></div>
-    <div class="cursor" id="cursor"></div>
+    <div class="glow" id="glow" aria-hidden="true"></div>
 
     <!-- NAV -->
     <nav id="nav">
@@ -1177,27 +1181,48 @@
         addEventListener("resize", size, { passive: true });
       })();
 
-      /* ---- cursor glow ---- */
+      /* ---- the glow behind the pointer: a weight on a damped spring ---- */
       (function () {
-        const cur = need("cursor", HTMLElement);
-        if (matchMedia("(hover:none)").matches) {
-          cur.remove();
-          return;
+        const glow = need("glow", HTMLElement);
+        if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const PULL = 90; // spring strength, per second squared: higher catches up sooner
+        const DRAG = 15.5; // just under 2 * sqrt(PULL), so it runs past the pointer by a hair, then settles
+        const STEP = 1 / 240; // seconds: the same motion at any refresh rate
+        const goal = { x: 0, y: 0 };
+        const at = { x: 0, y: 0, vx: 0, vy: 0 };
+        let [frame, last, spare] = [0, 0, 0];
+        /** @param {number} now */
+        function follow(now) {
+          spare += Math.min(0.1, Math.max(0, now - last) / 1000);
+          last = now;
+          for (; spare >= STEP; spare -= STEP) {
+            at.vx += ((goal.x - at.x) * PULL - at.vx * DRAG) * STEP;
+            at.vy += ((goal.y - at.y) * PULL - at.vy * DRAG) * STEP;
+            at.x += at.vx * STEP;
+            at.y += at.vy * STEP;
+          }
+          glow.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`;
+          const still = Math.hypot(goal.x - at.x, goal.y - at.y) < 0.1 && Math.hypot(at.vx, at.vy) < 1;
+          frame = still ? 0 : requestAnimationFrame(follow);
         }
-        let tx = 0,
-          ty = 0,
-          cx = 0,
-          cy = 0;
-        addEventListener("mousemove", (e) => {
-          tx = e.clientX;
-          ty = e.clientY;
-        });
-        (function loop() {
-          cx += (tx - cx) * 0.14;
-          cy += (ty - cy) * 0.14;
-          cur.style.transform = `translate(${cx}px,${cy}px)`;
-          requestAnimationFrame(loop);
-        })();
+        addEventListener(
+          "pointermove",
+          (e) => {
+            if (e.pointerType === "touch") return;
+            [goal.x, goal.y] = [e.clientX, e.clientY];
+            if (!glow.classList.contains("on")) {
+              // It lights up where the pointer came in, instead of flying across the page.
+              Object.assign(at, goal, { vx: 0, vy: 0 });
+              glow.classList.add("on");
+            }
+            if (frame) return;
+            last = performance.now();
+            frame = requestAnimationFrame(follow);
+          },
+          { passive: true },
+        );
+        document.documentElement.addEventListener("pointerleave", () => glow.classList.remove("on"));
       })();
 
       /* ---- nav shrink ---- */

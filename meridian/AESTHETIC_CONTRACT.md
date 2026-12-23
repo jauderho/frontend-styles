@@ -220,9 +220,6 @@ Meridian backgrounds are **composed, never flat.** Four fixed layers, back to fr
    }
    ```
 
-4. **`.cursor`** (`z-index:40`) — a soft radial ice-blue glow that trails the pointer with
-   easing (desktop/`hover` pointers only), `mix-blend-mode:screen`. See §6.
-
 Glows everywhere are **colored and radial** (`rgba(accent/cyan,…)`), never gray drop
 shadows. Card and CTA "shadows" are accent-tinted: `0 14px 40px -12px rgba(143,191,230,.55)`.
 
@@ -299,11 +296,13 @@ after firing** (reveal once, never replay).
   reduced-motion.
 - Re-seeds on resize. `pointer-events:none`.
 
-### Cursor glow (`.cursor`)
+### Cursor
 
-340px radial ice-blue glow `rgba(143,191,230,.16)`, `screen` blend, lerped toward pointer
-at `.14` per frame. Removed entirely on `(hover:none)` (touch). Body sets `cursor:none` on
-desktop; restored to `auto` under `(hover:none)`.
+The system cursor, always: an arrow, and a hand over anything clickable. Never hide or replace it, because people need to see exactly where they are pointing.
+
+A soft 240px pool of light (`.glow`) trails it. The light is a weight on a damped spring: it speeds up towards the pointer, slows as it arrives, runs past by a hair and settles. It is stepped at a fixed 240 per second, so it moves the same at any refresh rate, and it stops drawing once it is still. It never takes a click, fades out when the pointer leaves the window, and is off for touch and reduced motion.
+
+Text links in the header and footer carry vertical padding, so there is about 40px to hit.
 
 ### Hover signatures
 
@@ -394,7 +393,7 @@ mono copyright on the left and coordinates on the right — closing the viewfind
 - **Reduced motion is mandatory.** `@media (prefers-reduced-motion:reduce)` disables
   _all_ animation (`animation:none !important`), forces `.reveal` to its resting state,
   and the starfield suppresses shooting stars. Content must be fully legible static.
-- **Touch.** `(hover:none)` removes the cursor glow and restores `cursor:auto`; all
+- **Touch.** `(hover:none)` needs no special cursor handling; all
   hover affordances must have a usable resting state (they do).
 - **Breakpoints.** Verify at **390px, 768px, 1280px**. Defined behavior:
   - `≤860px`: nav links → `☰`; stat grid 4→2; offering card 3→2 cols, meta hidden;

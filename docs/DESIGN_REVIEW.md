@@ -64,7 +64,6 @@ Rebuilt as an admin dashboard after this review, so its score above is for the o
 - **P2** "Watch the film" leads to a section with no film.
 - **P2** At 1280×800, "sky." wraps onto its own line and the buttons crowd the coordinates.
 - **P3** The starfield still moves under reduced motion.
-- **P3** Footer links are only 21 to 23px tall (_measured_).
 
 ### quiet-gilt
 
