@@ -10,3 +10,10 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+  # Maintain Bun dev dependencies
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7

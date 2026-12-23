@@ -115,6 +115,7 @@ aligned numbers use tabular figures on the sans face.
 ├── cyberdeck/              # deep-space telemetry
 ├── meridian/               # cinematic dark-luxury
 ├── quiet-gilt/             # restrained heirloom-ledger
+├── scripts/                # dev server and checks (Bun)
 ```
 
 Each theme directory contains its own `index.html` (the reference implementation) and
@@ -127,6 +128,20 @@ Every page is a single self-contained HTML file; just open one in a browser. To 
 the whole gallery:
 
 ```bash
-python3 -m http.server 8731
+bun run dev
 # then visit http://localhost:8731
 ```
+
+## Checks
+
+Tooling is [Bun](https://bun.com) only: no Node, npm or Biome. The pages themselves have
+no dependencies; `bun install` only fetches types for the scripts.
+
+```bash
+bun install
+bun run verify   # format, lint, type-check, page scripts, tests
+bun fmt          # apply formatting
+```
+
+Every page is covered, including the JavaScript inside each `index.html`, which is type-checked in
+strict mode through JSDoc comments.

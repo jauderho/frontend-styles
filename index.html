@@ -16,7 +16,7 @@
           var t = localStorage.getItem("fs-gallery-theme");
           if (!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {
+        } catch {
           document.documentElement.setAttribute("data-theme", "dark");
         }
       })();
@@ -1608,10 +1608,23 @@
     </footer>
 
     <script>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
+
       (function () {
         "use strict";
         var root = document.documentElement;
-        var toggle = document.getElementById("themeToggle");
+        var toggle = need("themeToggle", HTMLButtonElement);
 
         function sync() {
           var dark = root.getAttribute("data-theme") === "dark";
@@ -1624,21 +1637,24 @@
           root.setAttribute("data-theme", next);
           try {
             localStorage.setItem("fs-gallery-theme", next);
-          } catch (e) {}
+          } catch {
+            /* storage is blocked: keep going without it */
+          }
           sync();
         });
 
         var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         // One-time staggered reveal + kick the live fills/arcs once on entry.
-        var plates = Array.prototype.slice.call(document.querySelectorAll(".spec"));
+        var plates = Array.from(document.querySelectorAll(".spec"));
+        /** @param {Element} el */
         function activate(el) {
           el.classList.add("in");
           el.querySelectorAll(".w-cyber .fill").forEach(function (f) {
-            f.style.width = f.dataset.w;
+            if (f instanceof HTMLElement) f.style.width = f.dataset.w ?? "";
           });
           el.querySelectorAll(".w-cyber .arc").forEach(function (a) {
-            a.style.strokeDashoffset = a.dataset.offset;
+            if (a instanceof SVGElement) a.style.strokeDashoffset = a.dataset.offset ?? "";
           });
         }
 
@@ -1650,7 +1666,7 @@
               entries.forEach(function (en) {
                 if (!en.isIntersecting) return;
                 var el = en.target;
-                el.style.transitionDelay = (plates.indexOf(el) % 2) * 90 + "ms";
+                if (el instanceof HTMLElement) el.style.transitionDelay = (plates.indexOf(el) % 2) * 90 + "ms";
                 activate(el);
                 io.unobserve(el);
               });

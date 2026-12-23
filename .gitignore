@@ -2,3 +2,4 @@
 .sops/**
 
 .claude/
+node_modules/
