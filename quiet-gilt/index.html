@@ -48,15 +48,15 @@
         --border2: #d4ccbb;
         --text: #1a1814;
         --text2: #4b4742;
-        --text3: #857f74;
+        --text3: #6b655b;
         --tick: #6b6560;
-        --gold: #9a7b2e;
-        --gold-bg: rgba(154,123,46,.09);
+        --gold: #7d611e;
+        --gold-bg: rgba(125,97,30,.09);
         --on-gold: #ffffff;
-        --good: #1f8a5b;
+        --good: #17704a;
         --danger: #c0392b;
         --clay: #a05a38;
-        --taupe: #a89a7e;
+        --taupe: #75694f;
         --grid: rgba(130,108,56,.12);
         --halo: #ffffff;
         --grain: .025;
@@ -356,7 +356,14 @@
         display: inline-flex;
       }
 
-      .menutog {
+      .menutog.menutog {
+        display: none;
+      }
+      /* Wide screens lay the links out as part of the bar */
+      .menu {
+        display: contents;
+      }
+      .menu .btn {
         display: none;
       }
 
@@ -717,6 +724,10 @@
       #chart .l-infl {
         fill: var(--taupe);
       }
+      .cta .requested {
+        min-height: 1.6em;
+        margin: 1rem auto 0;
+      }
       .legend {
         display: flex;
         flex-wrap: wrap;
@@ -893,11 +904,44 @@
         }
       }
       @media (max-width: 680px) {
-        .navlinks .lnk {
-          display: none;
+        .navlinks {
+          gap: 0.5rem;
+        }
+        .brand {
+          letter-spacing: 0.2em;
+          font-size: 1.05rem;
+        }
+        .menutog.menutog {
+          display: inline-grid;
         }
         .nav-cta {
           display: none;
+        }
+        .menu {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          display: none;
+          padding: 0.5rem clamp(1.25rem, 5vw, 3.4rem) 1.4rem;
+          background: var(--bg);
+          border-block: 1px solid var(--border);
+        }
+        .menu.open {
+          display: grid;
+        }
+        nav:has(.menu.open) {
+          background: var(--bg);
+        }
+        .navlinks .menu a.lnk {
+          display: flex;
+          align-items: center;
+          min-height: 48px;
+          font-size: 1rem;
+        }
+        .menu .btn {
+          display: flex;
+          margin-top: 0.8rem;
         }
         .hero {
           padding: 8.5rem 0 4rem;
@@ -918,11 +962,32 @@
     <nav id="nav">
       <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>QUIET&nbsp;GILT</a>
       <div class="navlinks">
-        <a class="lnk" href="#philosophy" data-i18n="nav_philosophy">Philosophy</a>
-        <a class="lnk" href="#stewardship" data-i18n="nav_stewardship">Stewardship</a>
-        <a class="lnk" href="#record" data-i18n="nav_record">The Record</a>
+        <div class="menu" id="menu">
+          <a class="lnk" href="#philosophy" data-i18n="nav_philosophy">Philosophy</a>
+          <a class="lnk" href="#stewardship" data-i18n="nav_stewardship">Stewardship</a>
+          <a class="lnk" href="#record" data-i18n="nav_record">The Record</a>
+          <a class="btn btn-gold" href="#contact" data-i18n="nav_cta">Request introduction</a>
+        </div>
         <button class="langbtn" id="langtog" aria-label="切換語言 / Switch language">中文</button>
         <button class="iconbtn" id="themetog" aria-label="Toggle theme"></button>
+        <button
+          class="iconbtn menutog"
+          id="menutog"
+          aria-label="選單 / Menu"
+          aria-expanded="false"
+          aria-controls="menu"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
         <a class="btn btn-gold nav-cta" href="#contact" data-i18n="nav_cta">Request introduction</a>
       </div>
     </nav>
@@ -1152,7 +1217,8 @@
             We accept a small number of new families each year, always by introduction. If our way of working speaks to
             yours, we would welcome a conversation.
           </p>
-          <a class="btn btn-gold" href="#" data-i18n="cta_btn">Request an introduction</a>
+          <button class="btn btn-gold" type="button" id="request" data-i18n="cta_btn">Request an introduction</button>
+          <p class="requested" id="requested" role="status"></p>
         </div>
       </section>
 
@@ -1179,11 +1245,26 @@
     </main>
 
     <script>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
+
       (function () {
         "use strict";
         var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         /* ---------- i18n ---------- */
+        /** @typedef {"en" | "zh"} Lang */
+        /** @type {Record<Lang, Record<string, string>>} */
         var STR = {
           en: {
             nav_philosophy: "Philosophy",
@@ -1246,6 +1327,7 @@
             cta_lead:
               "We accept a small number of new families each year, always by introduction. If our way of working speaks to yours, we would welcome a conversation.",
             cta_btn: "Request an introduction",
+            cta_done: "This is a demonstration page, so nothing was sent.",
             foot_contact: "Contact",
             foot_legal: "© 1987–2026 Quiet Gilt Partners. A private wealth house. By introduction only.",
             foot_reg: "Authorised & regulated · Member, Association of Private Trustees",
@@ -1307,31 +1389,36 @@
             cta_title: "有些門，靜靜開啟。",
             cta_lead: "我們每年僅接納少數新家族，且始終透過引薦。若我們的做事方式與您相契，誠摯期待一次交談。",
             cta_btn: "預約引薦",
+            cta_done: "此為示範頁面，並未送出任何資料。",
             foot_contact: "聯絡",
             foot_legal: "© 1987–2026 Quiet Gilt Partners 私人財富之家。僅憑引薦。",
             foot_reg: "受權監管 · 私人受託人協會會員",
           },
         };
 
+        /** @type {Lang} */
         var lang = "en";
+        /** @param {Lang} l */
         function applyLang(l) {
           lang = l;
           var d = STR[l];
           document.documentElement.lang = l === "zh" ? "zh-Hant" : "en";
           document.querySelectorAll("[data-i18n]").forEach(function (el) {
-            var k = el.getAttribute("data-i18n");
-            if (d[k] != null) el.textContent = d[k];
+            var text = d[el.getAttribute("data-i18n") ?? ""];
+            if (text != null) el.textContent = text;
           });
           document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
-            var k = el.getAttribute("data-i18n-html");
-            if (d[k] != null) el.innerHTML = d[k];
+            var html = d[el.getAttribute("data-i18n-html") ?? ""];
+            if (html != null) el.innerHTML = html;
           });
-          document.getElementById("langtog").textContent = l === "zh" ? "EN" : "中文";
+          need("langtog", HTMLButtonElement).textContent = l === "zh" ? "EN" : "中文";
           try {
             localStorage.setItem("qg-lang", l);
-          } catch (e) {}
+          } catch {
+            /* storage is blocked: keep going without it */
+          }
         }
-        document.getElementById("langtog").addEventListener("click", function () {
+        need("langtog", HTMLButtonElement).addEventListener("click", function () {
           applyLang(lang === "en" ? "zh" : "en");
         });
 
@@ -1340,13 +1427,16 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
         var MOON =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-        var themeBtn = document.getElementById("themetog");
+        var themeBtn = need("themetog", HTMLButtonElement);
+        /** @param {string} t */
         function applyTheme(t) {
           document.documentElement.setAttribute("data-theme", t);
           themeBtn.innerHTML = t === "dark" ? MOON : SUN;
           try {
             localStorage.setItem("qg-theme", t);
-          } catch (e) {}
+          } catch {
+            /* storage is blocked: keep going without it */
+          }
         }
         themeBtn.addEventListener("click", function () {
           applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -1358,12 +1448,41 @@
         try {
           st = localStorage.getItem("qg-theme") || "dark";
           sl = localStorage.getItem("qg-lang") || "en";
-        } catch (e) {}
+        } catch {
+          /* storage is blocked: keep going without it */
+        }
         applyTheme(st);
-        applyLang(sl);
+        applyLang(sl === "zh" ? "zh" : "en");
+
+        /* ---------- phone menu ---------- */
+        var menu = need("menu", HTMLElement);
+        var menuBtn = need("menutog", HTMLButtonElement);
+        /** @param {boolean} open */
+        function setMenu(open) {
+          menu.classList.toggle("open", open);
+          menuBtn.setAttribute("aria-expanded", String(open));
+        }
+        menuBtn.addEventListener("click", function () {
+          setMenu(!menu.classList.contains("open"));
+        });
+        menu.addEventListener("click", function (e) {
+          if (e.target instanceof HTMLAnchorElement) setMenu(false);
+        });
+        addEventListener("keydown", function (e) {
+          if (e.key !== "Escape" || !menu.classList.contains("open")) return;
+          setMenu(false);
+          menuBtn.focus();
+        });
+
+        /* ---------- request button: this is a demo, so say so ---------- */
+        need("request", HTMLButtonElement).addEventListener("click", function () {
+          var note = need("requested", HTMLElement);
+          note.setAttribute("data-i18n", "cta_done");
+          note.textContent = STR[lang].cta_done ?? "";
+        });
 
         /* ---------- nav shrink ---------- */
-        var nav = document.getElementById("nav");
+        var nav = need("nav", HTMLElement);
         addEventListener(
           "scroll",
           function () {
@@ -1374,7 +1493,8 @@
 
         /* ---------- engraved rosette (guilloché, gold hairlines) ---------- */
         (function () {
-          var svg = document.getElementById("rosette");
+          var svg = need("rosette", SVGSVGElement);
+          /** @param {number} R @param {number} r @param {number} d @param {number} scale @param {number} steps */
           function hypo(R, r, d, scale, steps) {
             var pts = [],
               k = (R - r) / r;
@@ -1386,6 +1506,7 @@
             }
             return pts.join(" ") + "Z";
           }
+          /** @type {[number, number, number, number, number][]} */
           var specs = [
             [5, 3, 5, 11, 720],
             [7, 4, 4, 12, 1000],
@@ -1412,11 +1533,12 @@
           return "linear(" + pts.join(",") + ")";
         })(0.68, 11, 50);
 
+        /** @param {HTMLElement} el @param {string} str */
         function buildSlot(el, str) {
           el.innerHTML = "";
           el.setAttribute("aria-label", str);
           for (var i = 0; i < str.length; i++) {
-            var ch = str[i];
+            var ch = str.charAt(i);
             if (ch >= "0" && ch <= "9") {
               var reel = document.createElement("span");
               reel.className = "reel";
@@ -1427,7 +1549,7 @@
                 for (var dn = 0; dn < 10; dn++) {
                   var dg = document.createElement("span");
                   dg.className = "digit";
-                  dg.textContent = dn;
+                  dg.textContent = String(dn);
                   strip.appendChild(dg);
                 }
               }
@@ -1441,11 +1563,16 @@
             }
           }
         }
+        /** @param {HTMLElement} el */
         function rollSlot(el) {
+          /** @type {NodeListOf<HTMLElement>} */
           var reels = el.querySelectorAll(".reel");
           reels.forEach(function (reel, idx) {
-            var target = +reel.dataset.target;
-            var strip = reel.querySelector(".strip");
+            var target = Number(reel.dataset.target);
+            var found = reel.querySelector(".strip");
+            var firstDigit = reel.querySelector(".digit");
+            if (!(found instanceof HTMLElement) || !firstDigit) return;
+            var strip = found;
             // Collapse the spinning strip to a single, identically-styled .digit cell.
             // Reusing the same box model as the final animation frame keeps the rest
             // state pixel-identical to that frame — so the roll ends without a jump.
@@ -1454,14 +1581,14 @@
               strip.textContent = "";
               var d = document.createElement("span");
               d.className = "digit";
-              d.textContent = target;
+              d.textContent = String(target);
               strip.appendChild(d);
             }
             if (reduce) {
               settle();
               return;
             }
-            var h = reel.querySelector(".digit").getBoundingClientRect().height;
+            var h = firstDigit.getBoundingClientRect().height;
             var loops = 4 + (idx % 2);
             var finalY = -((loops * 10 + target) * h);
             var anim = strip.animate([{ transform: "translateY(0)" }, { transform: "translateY(" + finalY + "px)" }], {
@@ -1477,12 +1604,13 @@
             };
           });
         }
-        var heroNum = document.getElementById("heroNum");
+        var heroNum = need("heroNum", HTMLElement);
         buildSlot(heroNum, "$4.2B");
 
         /* ---------- Tufte chart (§8): hand-built, theme-recoloring via CSS classes ---------- */
         (function () {
-          var svg = document.getElementById("chart");
+          var svg = need("chart", SVGSVGElement);
+          var narrow = matchMedia("(max-width: 680px)");
           var W = 760,
             H = 420,
             mL = 40,
@@ -1505,86 +1633,104 @@
           var yMax = 40;
           var xMin = 1987,
             xMax = 2024;
+          /** @param {number} yr */
           function X(yr) {
             return mL + ((yr - xMin) / (xMax - xMin)) * (W - mL - mR);
           }
+          /** @param {number} v */
           function Y(v) {
             return H - mB - (v / yMax) * (H - mB - mT);
           }
           var NS = "http://www.w3.org/2000/svg";
+          /** @param {string} tag @param {Record<string, string | number>} attrs */
           function el(tag, attrs) {
             var e = document.createElementNS(NS, tag);
-            for (var k in attrs) e.setAttribute(k, attrs[k]);
+            for (var [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
             return e;
           }
 
-          // horizontal gridlines + y ticks
-          for (var g = 0; g <= 40; g += 10) {
-            svg.appendChild(el("line", { class: "grid-line", x1: mL, x2: W - mR, y1: Y(g), y2: Y(g) }));
-            var yt = el("text", { class: "tickt", x: mL - 8, y: Y(g) + 3.5, "text-anchor": "end" });
-            yt.textContent = g === 0 ? "$0" : g + "×";
-            svg.appendChild(yt);
-          }
-          // x ticks
-          [1987, 2000, 2012, 2024].forEach(function (yr) {
-            var xt = el("text", { class: "tickt", x: X(yr), y: H - mB + 20, "text-anchor": "middle" });
-            xt.textContent = yr;
-            svg.appendChild(xt);
-          });
-
-          function path(key) {
-            return data
-              .map(function (d, i) {
-                return (i ? "L" : "M") + X(d.y).toFixed(1) + " " + Y(d[key]).toFixed(1);
-              })
-              .join(" ");
-          }
-
-          // area top-fade under fund (sanctioned gradient)
-          var area =
-            "M" +
-            X(data[0].y) +
-            " " +
-            Y(0) +
-            " " +
-            data
-              .map(function (d) {
-                return "L" + X(d.y).toFixed(1) + " " + Y(d.f).toFixed(1);
-              })
-              .join(" ") +
-            " L" +
-            X(data[data.length - 1].y) +
-            " " +
-            Y(0) +
-            " Z";
-          svg.appendChild(el("path", { class: "area-fund", d: area }));
-
-          // baseline
-          svg.appendChild(el("line", { class: "axis-base", x1: mL, x2: W - mR, y1: Y(0), y2: Y(0) }));
-
-          // series (context first, primary last)
-          svg.appendChild(el("path", { class: "s-infl", d: path("i") }));
-          svg.appendChild(el("path", { class: "s-bench", d: path("b") }));
-          svg.appendChild(el("path", { class: "s-fund", d: path("f") }));
-
-          // direct end-labels with surface halo (staggered)
-          function endLabel(key, cls, label, val, dy) {
-            var last = data[data.length - 1];
-            var t = el("text", {
-              class: "endlbl " + cls,
-              x: X(last.y) + 8,
-              y: Y(last[key]) + dy,
-              "text-anchor": "start",
+          function draw() {
+            W = narrow.matches ? 330 : 760;
+            H = narrow.matches ? 330 : 420;
+            mL = narrow.matches ? 30 : 40;
+            svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+            svg.querySelectorAll(":scope > :not(defs)").forEach(function (old) {
+              old.remove();
             });
-            t.appendChild(document.createTextNode(label + " "));
-            var n = el("tspan", { class: "num" });
-            n.textContent = val;
-            t.appendChild(n);
-            svg.appendChild(t);
+
+            // horizontal gridlines + y ticks
+            for (var g = 0; g <= 40; g += 10) {
+              svg.appendChild(el("line", { class: "grid-line", x1: mL, x2: W - mR, y1: Y(g), y2: Y(g) }));
+              var yt = el("text", { class: "tickt", x: mL - 8, y: Y(g) + 3.5, "text-anchor": "end" });
+              yt.textContent = g === 0 ? "$0" : g + "×";
+              svg.appendChild(yt);
+            }
+            // x ticks
+            [1987, 2000, 2012, 2024].forEach(function (yr) {
+              var xt = el("text", { class: "tickt", x: X(yr), y: H - mB + 20, "text-anchor": "middle" });
+              xt.textContent = String(yr);
+              svg.appendChild(xt);
+            });
+
+            /** @param {"f" | "b" | "i"} key */
+            function path(key) {
+              return data
+                .map(function (d, i) {
+                  return (i ? "L" : "M") + X(d.y).toFixed(1) + " " + Y(d[key]).toFixed(1);
+                })
+                .join(" ");
+            }
+
+            // area top-fade under fund (sanctioned gradient)
+            var area =
+              "M" +
+              X(xMin) +
+              " " +
+              Y(0) +
+              " " +
+              data
+                .map(function (d) {
+                  return "L" + X(d.y).toFixed(1) + " " + Y(d.f).toFixed(1);
+                })
+                .join(" ") +
+              " L" +
+              X(xMax) +
+              " " +
+              Y(0) +
+              " Z";
+            svg.appendChild(el("path", { class: "area-fund", d: area }));
+
+            // baseline
+            svg.appendChild(el("line", { class: "axis-base", x1: mL, x2: W - mR, y1: Y(0), y2: Y(0) }));
+
+            // series (context first, primary last)
+            svg.appendChild(el("path", { class: "s-infl", d: path("i") }));
+            svg.appendChild(el("path", { class: "s-bench", d: path("b") }));
+            svg.appendChild(el("path", { class: "s-fund", d: path("f") }));
+
+            // direct end-labels with surface halo (staggered)
+            /** @param {"f" | "b" | "i"} key @param {string} cls @param {string} label @param {string} val @param {number} dy */
+            function endLabel(key, cls, label, val, dy) {
+              var last = data.at(-1);
+              if (!last) return;
+              var t = el("text", {
+                class: "endlbl " + cls,
+                x: X(last.y) + 8,
+                y: Y(last[key]) + dy,
+                "text-anchor": "start",
+              });
+              t.appendChild(document.createTextNode(label + " "));
+              var n = el("tspan", { class: "num" });
+              n.textContent = val;
+              t.appendChild(n);
+              svg.appendChild(t);
+            }
+            endLabel("f", "l-fund", "Quiet Gilt", "38×", 4);
+            endLabel("b", "l-bench", "Benchmark", "22×", 4);
+            endLabel("i", "l-infl", "Inflation", "2.7×", 4);
           }
-          endLabel("f", "l-fund", "Quiet Gilt", "38×", 4);
-          endLabel("b", "l-bench", "Benchmark", "22×", 4);
-          endLabel("i", "l-infl", "Inflation", "2.7×", 4);
+          draw();
+          narrow.addEventListener("change", draw);
         })();
 
         /* ---------- reveal on scroll + hero slot trigger ---------- */

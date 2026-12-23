@@ -22,7 +22,7 @@
 
 - **Default to dark mode** with a working light/dark toggle. (In claude.ai artifact builds, persist via in-memory state — never `localStorage` there; the standalone bundled apps may use `localStorage` where they already do.)
 - **Tokens only.** All colors come from §3. No new hex values, no second accent hue, no gradients except the sanctioned area-fill top-fades already in the code.
-- **One accent: gold.** `#d4b87a` (dark) / `#9a7b2e` (light). Semantic green/red/amber are separate and used only for meaning (gain/loss/warning) — never decoration.
+- **One accent: gold.** `#d4b87a` (dark) / `#7d611e` (light). Semantic green/red/amber are separate and used only for meaning (gain/loss/warning) — never decoration.
 - **Fonts are fixed:** Newsreader (serif) + Hanken Grotesk (sans). **No monospace anywhere** — numbers use `font-variant-numeric: tabular-nums` on the sans face. Forbidden as primary faces: Inter, Roboto, Arial, SF Pro, Geist, Cormorant Garamond (was once referenced unloaded — do not reintroduce).
 - **Numerals are tabular.** Any aligned numbers (tables, stat cards, chart axes, tooltips) use `tabular-nums`. Currency/percent columns right-aligned.
 - **i18n is mandatory.** Every user-facing string goes into the app's EN + ZH dictionaries (each app has its own `STRINGS`/`T`/`TRANSLATIONS` object — match its pattern). Write zh natively, not translated-sounding; Taiwan-facing copy treats zh as the primary audience.
@@ -71,27 +71,27 @@ border2   #333a45   /  #d4ccbb      emphasized borders, hover
 /* Text */
 text      #f4f3f0   /  #1a1814      never pure #fff / #000
 text2     #b9bcc4   /  #4b4742      secondary
-text3     #7e8390   /  #857f74      muted labels
+text3     #7e8390   /  #6b655b      muted labels
 tick      #a8aeb8   /  #6b6560      chart axis ticks ONLY (higher contrast than text3)
 
 /* Accent */
-gold      #d4b87a   /  #9a7b2e      the ONE accent; focus rings, eyebrows, active states
+gold      #d4b87a   /  #7d611e      the ONE accent; focus rings, eyebrows, active states
 gold-bg   rgba(212,184,122,.09–.12) / rgba(154,123,46,.07–.10)
 on-gold   #1a1408   /  #ffffff      text on gold fills (dark theme uses near-black)
 
 /* Semantic — meaning only */
-good      #5ed6a4   /  #1f8a5b
+good      #5ed6a4   /  #17704a
 danger    #ff6b6b   /  #c0392b
 warn      #f0b955   /  #b07d12
 
 /* Chart categorical (warm; max ~5 visible series) */
-gold      #d4b87a   /  #9a7b2e
-sage      #5ed6a4   /  #1f8a5b
+gold      #d4b87a   /  #7d611e
+sage      #5ed6a4   /  #17704a
 amber     #f0b955   /  #b07d12
 clay      #c98a6b   /  #a05a38      (roth-optimizer's "blue" slot holds clay — keep it)
 plum      #b08bc9   /  #7a5a96
 orange    #e08f4f   /  #b5642a
-taupe     #a89a7e   (both themes)
+taupe     #a89a7e   /  #75694f
 teal      #5bc8d6   /  #1f7a8a      secondary-person series (e.g. spouse) — never a tint of green
 
 /* Chart chrome */
