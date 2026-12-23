@@ -20,6 +20,15 @@ describe("resolvePath", () => {
   );
 });
 
+test("the gallery shows the same aircraft as the micrografix page", async () => {
+  // Both are written by scripts/drawAircraft.py. This fails if only one was updated.
+  const shape = async (file: string) =>
+    (await Bun.file(`${import.meta.dir}/../${file}`).text()).match(/<g id="jf-q">.*?<\/g><\/g>/s)?.[0];
+  const page = await shape("micrografix/index.html");
+  expect(page).toContain('data-part="wing"');
+  expect(await shape("index.html")).toBe(page);
+});
+
 describe("inlineScripts", () => {
   test("keeps the page's line numbers", () => {
     expect(inlineScripts("<html>\n<script>\nlet a;\n</script>")).toEqual(["\n\nlet a;\n"]);

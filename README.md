@@ -1,12 +1,12 @@
 # frontend-styles
 
-Four self-contained design languages, each committing to a single idea and following
+Five self-contained design languages, each committing to a single idea and following
 it without compromise. Every theme is a standalone, zero-build `index.html` with an
 inline `<style>` block, a binding `AESTHETIC_CONTRACT.md`, and a live reference page.
 
 **Live site → <https://jauderho.github.io/frontend-styles/>**
 
-A curated gallery of all four lives at the repo root — open it
+A curated gallery of all five lives at the repo root — open it
 [live](https://jauderho.github.io/frontend-styles/) or locally via
 [`index.html`](index.html).
 
@@ -15,9 +15,11 @@ catfu        cassette-futurism — a machined instrument panel
 cyberdeck    deep-space telemetry — mission control
 meridian     cinematic dark-luxury — descending into the dark
 quiet-gilt   restrained heirloom-ledger — quiet wealth
+micrografix  anime line art — the markings are the interface
 ```
 
-All four share a common floor: **dark-first with a light/dark toggle**, WCAG AA
+All five share a common floor: **dark-first** (with a light/dark toggle everywhere
+except meridian, which is dark by design), WCAG AA
 contrast verified in both themes, full keyboard operability, `prefers-reduced-motion`
 honored, and no chart libraries — every data visualization is hand-built CSS/SVG.
 
@@ -106,16 +108,37 @@ aligned numbers use tabular figures on the sans face.
 
 ---
 
+### micrografix — anime line art
+
+> _Reference page: the ground-crew guide to a **fictional two-seat interceptor**._
+
+A white, inked aircraft with a few realistic markings, treated as a real interface. One
+3D model supplies the three-quarter hero and a top, side and front sheet at a single
+scale; pick an area and its outline thickens in every view beside its service instruction.
+Markings are sized by **reading distance** (30 metres, 3 metres, 30 centimetres). Includes
+a sheet of fourteen decals that copy out as SVG, in English and Japanese.
+
+|            |                                                                        |
+| ---------- | ---------------------------------------------------------------------- |
+| **Accent** | Sky `#b9c6da` as whole fields; red `#cf4f35` for painted bands         |
+| **Type**   | Saira (all reading), Saira Stencil One (numbers), M PLUS 1p (Japanese) |
+| **Feel**   | Flat, inked, airworthy; no glow, no gradients                          |
+
+→ [view live](https://jauderho.github.io/frontend-styles/micrografix/) · [contract](micrografix/AESTHETIC_CONTRACT.md)
+
+---
+
 ## Repository layout
 
 ```
 .
-├── index.html              # curated gallery linking to all four themes
+├── index.html              # curated gallery linking to all five themes
 ├── catfu/                  # cassette-futurism
 ├── cyberdeck/              # deep-space telemetry
 ├── meridian/               # cinematic dark-luxury
 ├── quiet-gilt/             # restrained heirloom-ledger
-├── scripts/                # dev server and checks (Bun)
+├── micrografix/            # anime line art
+├── scripts/                # dev server and checks (Bun), aircraft drawing (uv)
 ```
 
 Each theme directory contains its own `index.html` (the reference implementation) and
@@ -145,3 +168,14 @@ bun fmt          # apply formatting
 
 Every page is covered, including the JavaScript inside each `index.html`, which is type-checked in
 strict mode through JSDoc comments.
+
+## Redrawing the micrografix aircraft
+
+All four views come from one 3D model in `scripts/drawAircraft.py`. Edit the model, then:
+
+```bash
+uv run scripts/drawAircraft.py --dryrun --verbose   # draw it, write nothing
+uv run scripts/drawAircraft.py                      # update micrografix/ and the gallery
+```
+
+It takes about 15 seconds. Without changes to the model, it leaves both pages exactly as they are.
