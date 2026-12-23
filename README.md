@@ -50,7 +50,7 @@ easing, 50–80ms snaps, blink as the primary animation — never an eased curve
 
 ### cyberdeck — deep-space telemetry
 
-> _Reference page: **mission control for self-hosted infrastructure**._
+> _Reference page: **an admin dashboard for 24 self-hosted machines**._
 
 A deep-space navy canvas with data rendered like telemetry — dense, precise, calm
 under load. The screen should read as a piece of equipment, not a brochure. The
@@ -58,11 +58,16 @@ identity is a strict **two-voice type split**: a humanist sans (Outfit) carries
 everything operational, while a monospace (JetBrains Mono) is reserved for anything
 _literal_ — file paths, IDs, destinations, commands, code.
 
+The dashboard opens on the most urgent alert and what to do about it, above a drawing of
+the two racks that shows where it is. It has five pages: overview, a sortable machine
+table, alerts, a settings form, and **Parts**, which shows every control and its loading,
+empty, error and out-of-date states for reuse.
+
 |            |                                                                |
 | ---------- | -------------------------------------------------------------- |
 | **Accent** | Sky/cyan `#38bdf8` (structural) + a semantic spectrum          |
 | **Type**   | Outfit (chrome/UI/numbers), JetBrains Mono (literal data only) |
-| **Feel**   | Telemetry-grade, dense but calm; glow used sparingly           |
+| **Feel**   | Dense but calm; colour only where something needs attention    |
 
 → [view live](https://jauderho.github.io/frontend-styles/cyberdeck/) · [contract](cyberdeck/AESTHETIC_CONTRACT.md)
 

@@ -57,11 +57,7 @@ Nielsen heuristics, 0 to 4 each. Heuristics that don't apply to a page are left 
 
 ### cyberdeck
 
-- **P2** Tabs ignore arrow keys, though the copy promises a "keyboard-driven console".
-- **P2** Section links vanish on phones, with no menu.
-- **P2** The GitHub link shows ⌥, the Option key symbol.
-- **P2** The copy icon by the install command is a `<span>`, so keyboards can't reach it.
-- **P3** Emoji icons look like placeholders. Draw one set.
+Rebuilt as an admin dashboard after this review, so its score above is for the old page. The review's five findings are fixed: arrow keys, phone navigation, the wrong GitHub icon, the copy icon and the emoji. Not yet scored again.
 
 ### meridian
 
@@ -95,7 +91,7 @@ Nielsen heuristics, 0 to 4 each. Heuristics that don't apply to a page are left 
 
 ## Biggest opportunity
 
-Make each page behave like one believable product. The same three faults recurred: buttons that do nothing, navigation that disappears on phones (still true of catfu and cyberdeck), and claims the page contradicts. Adding those three checks to every contract would lift the whole set.
+Make each page behave like one believable product. The same three faults recurred: buttons that do nothing, navigation that disappears on phones (still true of catfu), and claims the page contradicts. Adding those three checks to every contract would lift the whole set.
 
 ## Detector results set aside
 
