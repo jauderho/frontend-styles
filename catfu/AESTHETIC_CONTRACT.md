@@ -59,6 +59,8 @@ Loaded via a single Google Fonts `<link>`. `IBM Plex Mono` at weight **300** is 
 | LCD tag / CRT title                | Press Start 2P   | 6–8px                    | —       | screen tokens only, with glow `text-shadow`                                |
 | Big section ordinal ("01")         | Archivo Expanded | 13–40px                  | 800–900 | accent or ghosted outline (`-webkit-text-stroke`)                          |
 
+**Archivo Expanded is not a separate Google Fonts family.** It is Archivo at its widest setting: load `Archivo:wdth,wght@100..125,400..900` and set `font-stretch: 125%`. Everywhere this contract says Archivo Expanded, that is what it means.
+
 Archivo Expanded is reserved for _nameplate voice_ (the hero device name, spec values, big ordinals). Everything operational — labels, readouts, controls, body — is IBM Plex Mono. Never set body paragraphs in Archivo Expanded; never set a readout in anything but mono.
 
 ---

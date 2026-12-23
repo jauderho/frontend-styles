@@ -13,7 +13,7 @@
             s = "dark";
           }
           document.documentElement.setAttribute("data-theme", s);
-        } catch (e) {
+        } catch {
           document.documentElement.setAttribute("data-theme", "dark");
         }
       })();
@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Expanded:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@300;400;500;600&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=IBM+Plex+Mono:wght@300;400;500;600&family=Press+Start+2P&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -211,7 +211,8 @@
         white-space: nowrap;
       }
       .status .brand {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 800;
         letter-spacing: 0.02em;
         text-transform: lowercase;
@@ -353,7 +354,7 @@
       .hide-sm {
       }
       @media (max-width: 780px) {
-        .status nav .hide-sm {
+        .status .hide-sm {
           display: none;
         }
         .status .seg.clock-seg {
@@ -404,7 +405,8 @@
       }
 
       .designation {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 900;
         text-transform: lowercase;
         font-size: clamp(56px, 9vw, 128px);
@@ -829,7 +831,8 @@
         right: 14px;
         bottom: 7px;
         z-index: 2;
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 700;
         font-size: 11px;
         color: #bcd9f5;
@@ -900,7 +903,8 @@
         flex-wrap: wrap;
       }
       .section-head .no {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 800;
         font-size: 13px;
         color: var(--blue-bright);
@@ -962,7 +966,8 @@
         color: var(--ink-dim);
       }
       .spec .v {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 700;
         font-size: 30px;
         color: var(--ink);
@@ -1103,6 +1108,14 @@
         cursor: pointer;
         transition: none;
         position: relative;
+        padding: 0;
+        min-width: 0;
+        border-radius: 0;
+      }
+      .step:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 1px;
+        z-index: 1;
       }
       .step:nth-child(4n + 1) {
         border-left: 1px solid #34363a;
@@ -1122,6 +1135,23 @@
       .step.on.play {
         background: #9fd4ff;
         box-shadow: 0 0 9px var(--screen-blue);
+      }
+      /* Phones: two rows of eight, so each step is big enough to tap */
+      @media (max-width: 560px) {
+        .seq-grid {
+          gap: 12px;
+        }
+        .seq-row {
+          grid-template-columns: 22px 1fr;
+          gap: 6px;
+        }
+        .steps {
+          grid-template-columns: repeat(8, 1fr);
+          gap: 3px;
+        }
+        .seq .seq-ruler {
+          display: none;
+        }
       }
       .seq-ruler {
         display: grid;
@@ -1249,7 +1279,8 @@
         }
       }
       .feat .fn {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 900;
         font-size: 40px;
         color: var(--blue-deep);
@@ -1299,7 +1330,8 @@
         }
       }
       .order-left .price {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 900;
         font-size: clamp(44px, 7vw, 76px);
         line-height: 0.9;
@@ -1339,6 +1371,11 @@
       .order-row .v {
         color: var(--ink);
       }
+      .order-note {
+        min-height: 1.6em;
+        margin-top: 10px;
+        font-size: 12px;
+      }
       .order-right .btn {
         width: 100%;
         justify-content: center;
@@ -1368,7 +1405,8 @@
         height: 18px;
       }
       .foot-brand .nm {
-        font-family: "Archivo Expanded", sans-serif;
+        font-family: "Archivo", sans-serif;
+        font-stretch: 125%;
         font-weight: 800;
         font-size: 18px;
         display: flex;
@@ -1772,8 +1810,9 @@
             <div class="order-row"><span class="k">warranty</span><span class="v">36 months</span></div>
             <div class="order-row"><span class="k">shipping</span><span class="v">worldwide · free</span></div>
             <div class="order-row"><span class="k">returns</span><span class="v">45 days</span></div>
-            <a href="#" class="btn primary" onclick="return false;">add to order</a>
+            <button type="button" class="btn primary" id="order-btn">add to order</button>
             <a href="#spec" class="btn">compare configs</a>
+            <p class="order-note" id="orderNote" role="status"></p>
           </div>
         </div>
       </div>
@@ -1827,6 +1866,19 @@
     </footer>
 
     <script>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
+
       /* ---------- light / dark toggle ---------- */
       (function () {
         var btn = document.getElementById("themeTog");
@@ -1837,13 +1889,16 @@
           document.documentElement.setAttribute("data-theme", next);
           try {
             localStorage.setItem("cobalt-theme", next);
-          } catch (e) {}
+          } catch {
+            /* storage is blocked: keep going without it */
+          }
         });
       })();
 
       /* ---------- live utc clock ---------- */
       (function () {
-        var el = document.getElementById("clock");
+        var el = need("clock", HTMLElement);
+        /** @param {number} n */
         function pad(n) {
           return (n < 10 ? "0" : "") + n;
         }
@@ -1857,31 +1912,34 @@
 
       /* ---------- duplicate ticker for seamless loop ---------- */
       (function () {
-        var t = document.getElementById("ticker");
+        var t = need("ticker", HTMLElement);
         t.innerHTML += t.innerHTML;
       })();
 
       /* ---------- LCD dot-matrix equalizer ---------- */
       (function () {
-        var c = document.getElementById("lcd");
-        if (!c) return;
-        var x = c.getContext("2d");
+        var c = need("lcd", HTMLCanvasElement);
+        var ctx = c.getContext("2d");
+        if (!ctx) return;
+        var x = ctx;
         var W = c.width,
           H = c.height;
         var cols = 28,
           rows = 10,
           cw = W / cols,
           ch = H / rows;
-        var vals = new Array(cols).fill(0),
-          tgt = new Array(cols).fill(0);
+        var vals = new Float64Array(cols),
+          tgt = new Float64Array(cols);
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
         function frame() {
           x.fillStyle = "#06121f";
           x.fillRect(0, 0, W, H);
           for (var i = 0; i < cols; i++) {
             if (Math.random() < 0.12) tgt[i] = Math.random();
-            vals[i] += (tgt[i] - vals[i]) * 0.25;
-            var lit = Math.round(vals[i] * rows);
+            var prev = vals[i] ?? 0;
+            var val = prev + ((tgt[i] ?? 0) - prev) * 0.25;
+            vals[i] = val;
+            var lit = Math.round(val * rows);
             for (var j = 0; j < rows; j++) {
               var on = j >= rows - lit;
               var px = Math.floor(i * cw) + 1,
@@ -1901,8 +1959,7 @@
         }
         if (reduce) {
           for (var i = 0; i < cols; i++) {
-            tgt[i] = Math.random();
-            vals[i] = tgt[i];
+            vals[i] = tgt[i] = Math.random();
           }
           frame();
         } else frame();
@@ -1912,7 +1969,7 @@
       (function () {
         var vu = document.getElementById("vu");
         if (!vu) return;
-        var segs = Array.prototype.slice.call(vu.children);
+        var segs = Array.from(vu.children);
         setInterval(function () {
           var level = Math.floor(Math.random() * segs.length);
           if (Math.random() < 0.3) level = segs.length - 1; // occasional peak
@@ -1929,8 +1986,7 @@
 
       /* ---------- fader idle drift ---------- */
       (function () {
-        var cap = document.getElementById("fcap");
-        if (!cap) return;
+        var cap = need("fcap", HTMLElement);
         var pos = 38,
           dir = 1;
         setInterval(function () {
@@ -1949,16 +2005,15 @@
 
       /* ---------- crt diagnostics random walk ---------- */
       (function () {
-        var temp = document.getElementById("dTemp"),
-          load = document.getElementById("dLoad"),
-          buf = document.getElementById("dBuf"),
-          batt = document.getElementById("dBatt"),
-          bars = document.getElementById("dBars");
+        var temp = need("dTemp", HTMLElement),
+          load = need("dLoad", HTMLElement),
+          buf = need("dBuf", HTMLElement),
+          batt = need("dBatt", HTMLElement),
+          bars = need("dBars", HTMLElement);
         for (var i = 0; i < 14; i++) {
-          var b = document.createElement("i");
-          bars.appendChild(b);
+          bars.appendChild(document.createElement("i"));
         }
-        var bi = Array.prototype.slice.call(bars.children);
+        var bi = Array.from(bars.children);
         var b = 14.0;
         setInterval(function () {
           temp.textContent = 39 + Math.floor(Math.random() * 6) + "°c";
@@ -1973,77 +2028,101 @@
         }, 900);
       })();
 
+      /* ---------- order button: this is a demo, so say so ---------- */
+      need("order-btn", HTMLButtonElement).addEventListener("click", function () {
+        need("orderNote", HTMLElement).textContent = "demo page: the cm‑1 is fictional, so nothing was ordered.";
+      });
+
       /* ---------- 16-step sequencer ---------- */
       (function () {
         var STEPS = 16,
           ROWS = [
-            ["kick", "kk"],
-            ["snare", "sn"],
-            ["hat", "hh"],
-            ["perc", "pc"],
+            { name: "kick", short: "kk", seed: [0, 4, 8, 12] },
+            { name: "snare", short: "sn", seed: [4, 12] },
+            { name: "hat", short: "hh", seed: [0, 2, 4, 6, 8, 10, 12, 14] },
+            { name: "perc", short: "pc", seed: [7, 15] },
           ];
-        var grid = document.getElementById("seqGrid");
-        var ruler = document.getElementById("ruler");
-        var state = ROWS.map(function () {
-          return new Array(STEPS).fill(false);
-        });
+        var grid = need("seqGrid", HTMLElement);
+        var ruler = need("ruler", HTMLElement);
+
+        // each cell holds its own on/off state, so what you see is what plays
+        /** @param {Element} cell */
+        function isOn(cell) {
+          return cell.classList.contains("on");
+        }
+        /** @param {Element} cell @param {boolean} on */
+        function setOn(cell, on) {
+          cell.classList.toggle("on", on);
+          cell.setAttribute("aria-pressed", String(on));
+        }
 
         // ruler
         for (var i = 0; i < STEPS; i++) {
           var s = document.createElement("span");
-          s.textContent = i + 1;
+          s.textContent = String(i + 1);
           if (i % 4 === 0) s.className = "beat";
           ruler.appendChild(s);
         }
-        // grid
-        var cellRefs = [];
-        ROWS.forEach(function (r, ri) {
+        // grid, seeded with a tasteful default pattern
+        /** @type {HTMLButtonElement[][]} */
+        var cellRefs = ROWS.map(function (r, ri) {
           var row = document.createElement("div");
           row.className = "seq-row";
           var name = document.createElement("div");
           name.className = "rname";
-          name.textContent = r[1];
+          name.textContent = r.short;
           var steps = document.createElement("div");
           steps.className = "steps";
-          var refs = [];
-          for (var i = 0; i < STEPS; i++) {
-            (function (ri, i) {
-              var cell = document.createElement("div");
-              cell.className = "step";
-              cell.addEventListener("click", function () {
-                state[ri][i] = !state[ri][i];
-                cell.classList.toggle("on", state[ri][i]);
-                if (state[ri][i] && audioOn) beep(ri);
-              });
-              steps.appendChild(cell);
-              refs.push(cell);
-            })(ri, i);
-          }
-          cellRefs.push(refs);
+          steps.setAttribute("role", "group");
+          steps.setAttribute("aria-label", r.name + " steps, use arrow keys");
+          var refs = Array.from({ length: STEPS }, function (_, i) {
+            var cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "step";
+            cell.setAttribute("aria-label", r.name + ", step " + (i + 1));
+            cell.tabIndex = i === 0 ? 0 : -1; // one tab stop per row; arrow keys move within it
+            setOn(cell, r.seed.includes(i));
+            cell.addEventListener("click", function () {
+              setOn(cell, !isOn(cell));
+              if (isOn(cell) && audioOn) beep(ri);
+            });
+            steps.appendChild(cell);
+            return cell;
+          });
+          steps.addEventListener("keydown", function (e) {
+            var at = refs.findIndex(function (c) {
+              return c === e.target;
+            });
+            /** @type {Record<string, number>} */
+            var moves = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: STEPS - 1 };
+            var to = moves[e.key];
+            if (at < 0 || to === undefined) return;
+            e.preventDefault();
+            refs[(to + STEPS) % STEPS]?.focus();
+          });
+          steps.addEventListener("focusin", function (e) {
+            refs.forEach(function (c) {
+              c.tabIndex = c === e.target ? 0 : -1;
+            });
+          });
           row.appendChild(name);
           row.appendChild(steps);
           grid.appendChild(row);
-        });
-
-        // seed a tasteful default pattern
-        var seed = { 0: [0, 4, 8, 12], 1: [4, 12], 2: [0, 2, 4, 6, 8, 10, 12, 14], 3: [7, 15] };
-        Object.keys(seed).forEach(function (ri) {
-          seed[ri].forEach(function (i) {
-            state[ri][i] = true;
-            cellRefs[ri][i].classList.add("on");
-          });
+          return refs;
         });
 
         // transport
+        /** @type {ReturnType<typeof setInterval> | undefined} */
+        var timer;
         var playing = false,
           cur = 0,
-          timer = null,
           bpm = 120,
           audioOn = false;
-        var playBtn = document.getElementById("playBtn"),
-          bpmVal = document.getElementById("bpmVal"),
-          stepVal = document.getElementById("stepVal");
+        var playBtn = need("playBtn", HTMLButtonElement),
+          bpmVal = need("bpmVal", HTMLElement),
+          stepVal = need("stepVal", HTMLElement);
 
+        /** @param {number} n */
         function pad2(n) {
           return (n < 10 ? "0" : "") + n;
         }
@@ -2060,13 +2139,13 @@
 
         function step() {
           clearPlay();
-          cellRefs.forEach(function (r) {
-            r[cur].classList.add("play");
+          cellRefs.forEach(function (r, ri) {
+            var cell = r[cur];
+            if (!cell) return;
+            cell.classList.add("play");
+            if (isOn(cell) && audioOn) beep(ri);
           });
           stepVal.textContent = pad2(cur + 1);
-          for (var ri = 0; ri < ROWS.length; ri++) {
-            if (state[ri][cur] && audioOn) beep(ri);
-          }
           cur = (cur + 1) % STEPS;
         }
         function start() {
@@ -2097,65 +2176,66 @@
         playBtn.addEventListener("click", function () {
           playing ? stop() : start();
         });
-        document.getElementById("clrBtn").addEventListener("click", function () {
-          state = ROWS.map(function () {
-            return new Array(STEPS).fill(false);
-          });
-          cellRefs.forEach(function (r) {
-            r.forEach(function (c) {
-              c.classList.remove("on");
-            });
+        need("clrBtn", HTMLButtonElement).addEventListener("click", function () {
+          cellRefs.flat().forEach(function (c) {
+            setOn(c, false);
           });
         });
-        document.getElementById("rndBtn").addEventListener("click", function () {
-          cellRefs.forEach(function (r, ri) {
-            r.forEach(function (c, i) {
-              var on = Math.random() < 0.28;
-              state[ri][i] = on;
-              c.classList.toggle("on", on);
-            });
+        need("rndBtn", HTMLButtonElement).addEventListener("click", function () {
+          cellRefs.flat().forEach(function (c) {
+            setOn(c, Math.random() < 0.28);
           });
         });
-        var sndBtn = document.getElementById("sndBtn");
+        var sndBtn = need("sndBtn", HTMLButtonElement);
         sndBtn.addEventListener("click", function () {
           audioOn = !audioOn;
           sndBtn.classList.toggle("on", audioOn);
           if (audioOn) ensureAudio();
         });
-        document.getElementById("bpmUp").addEventListener("click", function () {
+        need("bpmUp", HTMLButtonElement).addEventListener("click", function () {
           bpm = Math.min(200, bpm + 4);
-          bpmVal.textContent = bpm;
+          bpmVal.textContent = String(bpm);
           restart();
         });
-        document.getElementById("bpmDn").addEventListener("click", function () {
+        need("bpmDn", HTMLButtonElement).addEventListener("click", function () {
           bpm = Math.max(60, bpm - 4);
-          bpmVal.textContent = bpm;
+          bpmVal.textContent = String(bpm);
           restart();
         });
 
         // tiny web-audio voices
+        /** @type {{ f: number, type: OscillatorType, d: number, v: number, fend?: number }[]} */
+        var VOICES = [
+          { f: 120, type: "sine", d: 0.18, v: 0.5, fend: 45 }, // kick
+          { f: 220, type: "triangle", d: 0.14, v: 0.28 }, // snare
+          { f: 9000, type: "square", d: 0.04, v: 0.12 }, // hat
+          { f: 520, type: "sawtooth", d: 0.1, v: 0.18 }, // perc
+        ];
+        /** @type {AudioContext | null} */
         var actx = null;
         function ensureAudio() {
           if (!actx) {
             try {
-              actx = new (window.AudioContext || window.webkitAudioContext)();
-            } catch (e) {}
+              // older Safari only has the prefixed name
+              /** @type {{ webkitAudioContext?: typeof AudioContext }} */
+              var prefixed = Object(window);
+              var Context = window.AudioContext || prefixed.webkitAudioContext;
+              if (Context) actx = new Context();
+            } catch {
+              /* no audio device: the sequencer still runs silently */
+            }
           }
           if (actx && actx.state === "suspended") actx.resume();
         }
+        /** @param {number} voice */
         function beep(voice) {
-          if (!actx) return;
+          var cfg = VOICES[voice];
+          if (!actx || !cfg) return;
           var t = actx.currentTime,
             o = actx.createOscillator(),
             g = actx.createGain();
           o.connect(g);
           g.connect(actx.destination);
-          var cfg = [
-            { f: 120, type: "sine", d: 0.18, v: 0.5, fend: 45 }, // kick
-            { f: 220, type: "triangle", d: 0.14, v: 0.28, noise: true }, // snare
-            { f: 9000, type: "square", d: 0.04, v: 0.12 }, // hat
-            { f: 520, type: "sawtooth", d: 0.1, v: 0.18 }, // perc
-          ][voice];
           o.type = cfg.type;
           o.frequency.setValueAtTime(cfg.f, t);
           if (cfg.fend) o.frequency.exponentialRampToValueAtTime(cfg.fend, t + cfg.d);
@@ -2168,28 +2248,26 @@
 
       /* ---------- nav active state on scroll ---------- */
       (function () {
-        var links = Array.prototype.slice.call(document.querySelectorAll(".status nav a"));
-        var map = {};
-        links.forEach(function (a) {
-          var id = a.getAttribute("href").slice(1);
-          var el = document.getElementById(id);
-          if (el) map[id] = { a: a, el: el };
+        var links = Array.from(document.querySelectorAll(".status nav a"));
+        var sections = links.flatMap(function (a) {
+          var el = document.getElementById((a.getAttribute("href") ?? "").slice(1));
+          return el ? [{ a: a, el: el }] : [];
         });
         function onScroll() {
           var y = window.scrollY + 120,
-            best = null,
             bestTop = -1;
-          Object.keys(map).forEach(function (id) {
-            var top = map[id].el.offsetTop;
+          /** @type {Element | null} */
+          var best = null;
+          for (var section of sections) {
+            var top = section.el.offsetTop;
             if (top <= y && top > bestTop) {
               bestTop = top;
-              best = id;
+              best = section.a;
             }
-          });
+          }
           links.forEach(function (a) {
-            a.classList.remove("active");
+            a.classList.toggle("active", a === best);
           });
-          if (best) map[best].a.classList.add("active");
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
