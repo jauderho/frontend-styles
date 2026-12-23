@@ -8,6 +8,7 @@
     "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun scripts/checkPages.ts && bun test"
   },
   "devDependencies": {
-    "@types/bun": "^1.5.0"
+    "@types/bun": "^1.5.0",
+    "@types/three": "0.188.0"
   }
 }

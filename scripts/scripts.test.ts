@@ -33,6 +33,11 @@ describe("inlineScripts", () => {
   test("keeps the page's line numbers", () => {
     expect(inlineScripts("<html>\n<script>\nlet a;\n</script>")).toEqual(["\n\nlet a;\n"]);
   });
+  test("skips data and import maps", () => {
+    const html =
+      '<script type="importmap">{}</script><script type="application/json" id="m">{}</script><script>a;</script>';
+    expect(inlineScripts(html)).toEqual(["a;"]);
+  });
   test("skips external scripts and pages without any", () => {
     expect(inlineScripts('<script src="x.js"></script><p>hi</p>')).toEqual([]);
   });

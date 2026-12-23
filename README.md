@@ -119,15 +119,16 @@ aligned numbers use tabular figures on the sans face.
 
 A white, inked aircraft with a few realistic markings, and a service guide to go with it. One
 3D model supplies the three-quarter hero and a top, side and front sheet at a single
-scale; pick an area and its outline thickens in every view beside its service instruction.
+scale. The hero turns in 3D when you point at it or click it, in place and at one size. Pick an area and
+everything else sinks into the sky, in every view, beside its service instruction.
 Markings are sized by **reading distance** (30 metres, 3 metres, 30 centimetres). Includes
 a sheet of fourteen decals that copy out as SVG, in English and Japanese.
 
-|            |                                                                        |
-| ---------- | ---------------------------------------------------------------------- |
-| **Accent** | Sky `#b9c6da` as whole fields; red `#cf4f35` for painted bands         |
-| **Type**   | Saira (all reading), Saira Stencil One (numbers), M PLUS 1p (Japanese) |
-| **Feel**   | Flat, inked, airworthy; no glow, no gradients                          |
+|            |                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------- |
+| **Accent** | Sky as whole fields, `#b9c6da` by day and `#202940` in dark mode; red `#cf4f35` for painted bands |
+| **Type**   | Saira (all reading), Saira Stencil One (numbers), M PLUS 1p (Japanese)                            |
+| **Feel**   | Flat, inked, airworthy; no glow, no gradients                                                     |
 
 → [view live](https://jauderho.github.io/frontend-styles/micrografix/) · [contract](micrografix/AESTHETIC_CONTRACT.md)
 
@@ -162,8 +163,9 @@ bun run dev
 
 ## Checks
 
-Tooling is [Bun](https://bun.com) only: no Node, npm or Biome. The pages themselves have
-no dependencies; `bun install` only fetches types for the scripts.
+Tooling is [Bun](https://bun.com) only: no Node, npm or Biome. The pages need no
+install or build. The only library is three.js, which micrografix loads from a CDN once the page
+has settled. `bun install` only fetches types.
 
 ```bash
 bun install

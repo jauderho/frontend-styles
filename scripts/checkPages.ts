@@ -26,11 +26,15 @@ const COMPILER_OPTIONS = {
   lib: ["ESNext", "DOM", "DOM.Iterable"],
   types: [],
   moduleDetection: "force",
+  // Pages load three.js from a CDN through an import map; check them against its published types
+  paths: { three: [resolve(ROOT, "node_modules/@types/three/index.d.ts")] },
 };
 
-/** Return each inline script body, padded so its line numbers match the page. */
+/** Return each inline script body, padded so its line numbers match the page. JSON and import maps are data, so skip them. */
 export function inlineScripts(html: string): string[] {
-  return [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => {
+  return [
+    ...html.matchAll(/<script(?![^>]*\s(?:src=|type="(?:application\/json|importmap)"))[^>]*>([\s\S]*?)<\/script>/gi),
+  ].map((match) => {
     const body = match[1] ?? "";
     const start = match.index + match[0].indexOf(">") + 1;
     return "\n".repeat(html.slice(0, start).split("\n").length - 1) + body;

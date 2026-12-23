@@ -9,7 +9,7 @@ side, front), so every view shows the same aircraft. Each view is drawn into a
 depth buffer, then the visible outlines are traced back into SVG paths.
 
 The script rewrites only the aircraft inside these files:
-  micrografix/index.html   all four views
+  micrografix/index.html   all four views, and the 3D model that spins
   index.html               the three-quarter view, on plate 05
 
 Colours and line weights are CSS in the pages, not here. The viewBox crops and
@@ -26,8 +26,9 @@ Switches:
 """
 
 import argparse
+import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -37,13 +38,12 @@ import numpy as np
 from contourpy import contour_generator
 from numpy.typing import ArrayLike, NDArray
 from scipy.interpolate import PchipInterpolator
-from scipy.ndimage import gaussian_filter, maximum_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, maximum_filter
 
 type Floats = NDArray[np.float64]
 type Ints = NDArray[np.int64]
 type Mask = NDArray[np.bool_]
-type Paint = Callable[[Floats], Mask]
-type Surface = Callable[[ArrayLike, ArrayLike, ArrayLike], Floats]
+type Json = str | int | float | bool | None | Sequence[Json] | Mapping[str, Json]
 type Axes = tuple[Floats, Floats, Floats]
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -158,6 +158,7 @@ class Loft:
 
     def __init__(self, stations: Sequence[tuple[float, ...]]) -> None:
         table = np.array(sorted(stations), float)
+        self.stations = table
         self.start = float(table[0, 0])
         self.end = float(table[-1, 0])
         self.sections = PchipInterpolator(table[:, 0], table[:, 1:])
@@ -187,23 +188,41 @@ def cap(ring: Floats) -> Floats:
     return np.stack([centre + (ring - centre) * k for k in np.linspace(0, 1, 8)])
 
 
-def flying_surface(
-    root: tuple[ArrayLike, ArrayLike],
-    tip: tuple[ArrayLike, ArrayLike],
-    thickness: ArrayLike,
-) -> Surface:
+class Surface:
     """A wing or fin. Root and tip are each a leading and a trailing edge point."""
-    r0, r1, t0, t1 = (np.asarray(p, float) for p in (*root, *tip))
-    thick = np.asarray(thickness, float)
 
-    def point(span: ArrayLike, chord: ArrayLike, side: ArrayLike = 1) -> Floats:
+    def __init__(
+        self,
+        root: tuple[ArrayLike, ArrayLike],
+        tip: tuple[ArrayLike, ArrayLike],
+        thickness: ArrayLike,
+    ) -> None:
+        self.corners = np.array([*root, *tip], float)
+        self.thickness = np.asarray(thickness, float)
+
+    def __call__(
+        self, span: ArrayLike, chord: ArrayLike, side: ArrayLike = 1
+    ) -> Floats:
         s = np.asarray(span, float)[..., None]
         c = np.asarray(chord, float)[..., None]
+        r0, r1, t0, t1 = self.corners
         lead, trail = r0 + (t0 - r0) * s, r1 + (t1 - r1) * s
         profile = (1 - 0.62 * s) * np.sqrt(np.clip(c, 0, 1)) * (1 - c) * 2.6
-        return lead + (trail - lead) * c + np.asarray(side, float) * thick * profile
+        thick = np.asarray(side, float) * self.thickness * profile
+        return lead + (trail - lead) * c + thick
 
-    return point
+
+@dataclass(slots=True, frozen=True)
+class Trim:
+    """Red paint between two positions along x (either side), y or z."""
+
+    axis: int
+    low: float
+    high: float
+
+    def covers(self, points: Floats) -> Mask:
+        value = np.abs(points[..., 0]) if self.axis == 0 else points[..., self.axis]
+        return (value > self.low) & (value < self.high)
 
 
 @dataclass(slots=True, frozen=True)
@@ -211,25 +230,44 @@ class Part:
     name: str  # "kind" or "kind:which"
     grid: Floats
     fill: str  # CSS class in the pages: ja skin, jk duct, jd metal, jg glass
-    paint: Paint | None = None  # where the red trim is
+    trim: Trim | None = None
+    shape: Loft | Surface | None = None  # what the grid was made from, if anything
 
     @property
     def kind(self) -> str:
         return self.name.split(":")[0]
 
 
+type Path = tuple[Loft | Surface, tuple[float, float], tuple[float, float], int]
+
+
+@dataclass(slots=True, frozen=True)
+class Line:
+    style: str
+    points: Floats
+    path: Path | None = None  # the shape, and the two ends of the line on it
+
+
 @dataclass(slots=True)
 class Airframe:
     parts: list[Part] = field(default_factory=list)
-    lines: list[tuple[str, Floats]] = field(default_factory=list)
+    lines: list[Line] = field(default_factory=list)
 
-    def add(
-        self, name: str, grid: Floats, fill: str = "ja", paint: Paint | None = None
+    def add(self, name: str, grid: Floats) -> None:
+        self.parts.append(Part(name, grid, "ja"))
+
+    def add_loft(
+        self,
+        name: str,
+        loft: Loft,
+        rows: int,
+        fill: str = "ja",
+        trim: Trim | None = None,
     ) -> None:
-        self.parts.append(Part(name, grid, fill, paint))
+        self.parts.append(Part(name, loft.grid(rows), fill, trim, loft))
 
     def add_surface(
-        self, name: str, surface: Surface, paint: Paint | None = None
+        self, name: str, surface: Surface, trim: Trim | None = None
     ) -> None:
         chord = (1 - np.cos(np.linspace(0, np.pi, 41))) / 2
         loop = np.r_[chord, chord[::-1][1:]]
@@ -237,25 +275,26 @@ class Airframe:
         shape = (60, 81)
         span = np.broadcast_to(np.linspace(0, 1, 60)[:, None], shape)
         grid = surface(span, np.broadcast_to(loop, shape), side[None, :, None])
-        self.add(name, grid, paint=paint)
-        self.add(name, cap(grid[-1]), paint=paint)
+        self.parts.append(Part(name, grid, "ja", trim, surface))
+        self.parts.append(Part(name, cap(grid[-1]), "ja", trim))
 
     # Line classes: lp panel line, lv rivets, lm heavier detail.
-    def line(self, points: ArrayLike, style: str = "lp") -> None:
-        self.lines.append((style, np.asarray(points, float)))
+    def line(
+        self, points: ArrayLike, style: str = "lp", path: Path | None = None
+    ) -> None:
+        self.lines.append(Line(style, np.asarray(points, float), path))
 
     def ring(
         self, loft: Loft, z: float, a: float = 0, b: float = 360, style: str = "lp"
     ) -> None:
         angles = np.linspace(np.radians(a), np.radians(b), 90)
-        self.line(loft.at(angles, np.full(90, z)), style)
+        self.line(loft.at(angles, np.full(90, z)), style, (loft, (a, z), (b, z), 1))
 
     def along(
         self, loft: Loft, angle: float, z0: float, z1: float, style: str = "lp"
     ) -> None:
-        self.line(
-            loft.at(np.full(90, np.radians(angle)), np.linspace(z0, z1, 90)), style
-        )
+        points = loft.at(np.full(90, np.radians(angle)), np.linspace(z0, z1, 90))
+        self.line(points, style, (loft, (angle, z0), (angle, z1), 1))
 
     def panel(self, loft: Loft, a: float, b: float, z0: float, z1: float) -> None:
         """An access panel with a row of rivets inside its edge."""
@@ -281,7 +320,7 @@ class Airframe:
         k = np.linspace(0, 1, 80)
         span = start[0] + (end[0] - start[0]) * k
         chord = start[1] + (end[1] - start[1]) * k
-        self.line(surface(span, chord, side), style)
+        self.line(surface(span, chord, side), style, (surface, start, end, side))
 
 
 # --- The aircraft -------------------------------------------------------------
@@ -302,10 +341,11 @@ def draw_fuselage(craft: Airframe) -> Loft:
             (-6.6, 0, 0.02, 0.22, 0.2, 0.2, 2.2, 0),
         ]
     )
-    craft.add(
+    craft.add_loft(
         "fuselage",
-        body.grid(200),
-        paint=lambda p: (p[..., 2] < 5.55) & (p[..., 2] > 5.3),
+        body,
+        200,
+        trim=Trim(2, 5.3, 5.55),
     )
     craft.ring(body, 7.0, style="lv")
     craft.ring(body, 3.3, -90, 28, "lv")
@@ -327,7 +367,7 @@ def draw_fuselage(craft: Airframe) -> Loft:
             (1.5, 0, 0.33, 0.43, 0.55, 0.1, 2.1, 0),
         ]
     )
-    craft.add("canopy", canopy.grid(90), "jg")
+    craft.add_loft("canopy", canopy, 90, "jg")
     craft.ring(canopy, 4.35, 0, 180, "lm")
     craft.ring(canopy, 2.75, 0, 180, "lm")
 
@@ -339,7 +379,7 @@ def draw_fuselage(craft: Airframe) -> Loft:
             (-6.2, 0, 0.15, 0.12, 0.12, 0.1, 2.2, 0),
         ]
     )
-    craft.add("spine", spine.grid(90))
+    craft.add_loft("spine", spine, 90)
     craft.ring(spine, 0.55, 0, 180)
     craft.along(spine, 62, -5, 0.55)
 
@@ -356,7 +396,7 @@ def draw_fuselage(craft: Airframe) -> Loft:
             (-6.7, 0, -0.02, 1.95, 0.10, 0.12, 2.6, 0),
         ]
     )
-    craft.add("glove", glove.grid(160))
+    craft.add_loft("glove", glove, 160)
     craft.add("glove", cap(glove.section(-6.7)))
     craft.ring(glove, -0.47, 0, 60, "lv")
     craft.ring(glove, -4.23, 0, 60, "lv")
@@ -378,7 +418,7 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
         (-6.9, x, -0.74, 0.56, 0.56, 0.56, 2.1, 0),
     ]
     engine = Loft(stations)
-    craft.add(f"engine:{side}", engine.grid(150))
+    craft.add_loft(f"engine:{side}", engine, 150)
 
     wall = 0.055
     inner = Loft(
@@ -395,8 +435,8 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
             (-1.2, x, -0.84, 0.42, 0.42, 0.42, 2, 0),
         ]
     )
-    craft.add(f"duct:{side}", duct.grid(50), "jk")
-    craft.add(f"duct:{side}", cap(duct.section(-1.2)), "jk")
+    craft.add_loft(f"duct:{side}", duct, 50, "jk")
+    craft.parts.append(Part(f"duct:{side}", cap(duct.section(-1.2)), "jk"))
     diverter = Loft(
         [
             (1.55, 0.86 * side, -0.62, 0.02, 0.05, 0.05, 2, 0),
@@ -405,7 +445,7 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
             (-4.5, 0.9 * side, -0.45, 0.2, 0.2, 0.2, 3, 0),
         ]
     )
-    craft.add(f"engine:{side}", diverter.grid(40))
+    craft.add_loft(f"engine:{side}", diverter, 40)
 
     for z in (0.85, -1.8, -4.2, -6.0):
         craft.ring(engine, z, style="lv")
@@ -420,7 +460,7 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
             (-7.9, x, -0.72, 0.38, 0.38, 0.38, 2, 0),
         ]
     )
-    craft.add(f"nozzle:{side}", nozzle.grid(20), "jd")
+    craft.add_loft(f"nozzle:{side}", nozzle, 20, "jd")
     for angle in range(0, 360, 24):
         craft.along(nozzle, angle, -7.9, -6.9)
     return engine
@@ -428,7 +468,7 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
 
 def draw_wing(craft: Airframe, side: int) -> Surface:
     """A swing wing, part swept, with its pivot inside the glove and two stores."""
-    wing = flying_surface(
+    wing = Surface(
         ((1.7 * side, 0, -0.75), (1.7 * side, 0, -3.75)),
         ((7.1 * side, 0.02, -4.35), (7.1 * side, 0.02, -5.75)),
         (0, 0.105, 0),
@@ -436,7 +476,7 @@ def draw_wing(craft: Airframe, side: int) -> Surface:
     craft.add_surface(
         f"wing:{side}",
         wing,
-        paint=lambda p: (np.abs(p[..., 0]) > 6.05) & (np.abs(p[..., 0]) < 6.4),
+        trim=Trim(0, 6.05, 6.4),
     )
     # Slat, then the flap and aileron.
     craft.seam(wing, (0.12, 0.13), (0.97, 0.13))
@@ -476,7 +516,7 @@ def draw_store(
             (z + 0.75, x, -0.24, 0.03, 0.14, 0.2, 2.4, 0),
         ]
     )
-    craft.add(f"pylon:{side}:{span}", pylon.grid(30))
+    craft.add_loft(f"pylon:{side}:{span}", pylon, 30)
 
     y, radius, shoulder = -0.58, 0.15, z + length * 0.42
     store = Loft(
@@ -489,10 +529,11 @@ def draw_store(
         ]
     )
     name = f"store:{side}:{span}"
-    craft.add(
+    craft.add_loft(
         name,
-        store.grid(60),
-        paint=lambda p: (p[..., 2] < shoulder - 0.12) & (p[..., 2] > shoulder - 0.3),
+        store,
+        60,
+        trim=Trim(2, shoulder - 0.3, shoulder - 0.12),
     )
     craft.ring(store, shoulder)
     craft.ring(store, z - length * 0.1)
@@ -511,12 +552,12 @@ def draw_store(
 
 def draw_fin(craft: Airframe, side: int) -> Surface:
     """An outward-canted tail fin."""
-    fin = flying_surface(
+    fin = Surface(
         ((1.72 * side, 0.05, -4.0), (1.72 * side, 0.05, -6.55)),
         ((2.55 * side, 2.25, -6.0), (2.55 * side, 2.25, -7.15)),
         (0.075, -0.028 * side, 0),
     )
-    craft.add_surface(f"fin:{side}", fin, paint=lambda p: p[..., 1] > 1.72)
+    craft.add_surface(f"fin:{side}", fin, trim=Trim(1, 1.72, 9))
     for face in SIDES:
         craft.seam(fin, (0.06, 0.1), (0.06, 0.95), face, "lv")
         craft.seam(fin, (0.12, 0.64), (0.75, 0.64), face, "lv")
@@ -543,7 +584,7 @@ def draw_booster(craft: Airframe, side: int) -> Loft:
             (-3.9, x, 0.68, 0.46, 0.36, 0.44, 3.4, 0),
         ]
     )
-    craft.add(f"pod:{side}", pod.grid(110))
+    craft.add_loft(f"pod:{side}", pod, 110)
     craft.ring(pod, 1.2)
     for z in (1.1, 0, -1.36, -1.54, -2.9):
         craft.ring(pod, z, style="lv")
@@ -555,7 +596,7 @@ def draw_booster(craft: Airframe, side: int) -> Loft:
     nozzle = Loft(
         [(-3.9, x, 0.68, 0.33, 0.3, 0.3, 2, 0), (-4.55, x, 0.68, 0.4, 0.36, 0.36, 2, 0)]
     )
-    craft.add(f"podnozzle:{side}", nozzle.grid(20), "jd")
+    craft.add_loft(f"podnozzle:{side}", nozzle, 20, "jd")
     return pod
 
 
@@ -569,15 +610,15 @@ def draw_details(craft: Airframe) -> None:
             (3.5, 0, -0.5, 0.08, 0.05, 0.06, 2, 0),
         ]
     )
-    craft.add("chin", chin.grid(40), "jd")
+    craft.add_loft("chin", chin, 40, "jd")
     for z, y, height in ((-1.0, 0.72, 0.42), (-3.6, 0.58, 0.36)):
-        blade = flying_surface(
+        blade = Surface(
             ((0, y - 0.1, z), (0, y - 0.1, z - 0.55)),
             ((0, y + height, z - 0.42), (0, y + height, z - 0.68)),
             (0.03, 0, 0),
         )
         craft.add_surface(f"blade:{z}", blade)
-    craft.line([[0, -0.30, 8.3], [0, -0.31, 9.1]], "lm")
+    craft.line([[0, -0.30, 8.3], [0, -0.31, 9.1]], "la")  # the probe, in clear air
 
 
 @dataclass(slots=True, frozen=True)
@@ -585,9 +626,10 @@ class Anchors:
     """The surfaces that carry markings."""
 
     body: Loft
-    engine: Loft
+    engines: list[Loft]
     booster: Loft
     fin: Surface
+    far_fin: Surface
     near_wing: Surface
     far_wing: Surface
 
@@ -602,7 +644,9 @@ def build_aircraft() -> tuple[Airframe, Anchors]:
         fins.append(draw_fin(craft, side))
         boosters.append(draw_booster(craft, side))
     draw_details(craft)
-    return craft, Anchors(body, engines[0], boosters[0], fins[0], wings[0], wings[1])
+    return craft, Anchors(
+        body, engines, boosters[0], fins[0], fins[1], wings[0], wings[1]
+    )
 
 
 # --- Depth buffer -------------------------------------------------------------
@@ -789,11 +833,24 @@ def trace_wear(raster: Raster) -> str:
     return trace(soot, 0.4, 20, 2.0) + trace(chips, 0.35, 1.6, 0.9)
 
 
+def lift(data: str, raster: Raster) -> list[Json]:
+    """Put flat outlines back on the surface they were traced from."""
+    # Smoothing can push a point just off the aircraft, so use the nearest pixel on it.
+    _, (rows, columns) = distance_transform_edt(raster.owner < 0, return_indices=True)
+    loops: list[Json] = []
+    for loop in re.findall(r"M(.*?)z", data):
+        xy = np.array([pair.split() for pair in loop.split("L")], float) * OVERSAMPLE
+        ix, iy = xy.astype(int).T
+        loops.append(rounded(raster.position[rows[iy, ix], columns[iy, ix]]))
+    return loops
+
+
 def trace_lines(craft: Airframe, camera: Camera, near: Floats) -> dict[str, str]:
     """Keep the runs of each surface line that nothing hides."""
     h, w = near.shape
-    data = {"lp": "", "lv": "", "lm": ""}
-    for style, points in craft.lines:
+    data = {"lp": "", "lv": "", "lm": "", "la": ""}
+    for line in craft.lines:
+        points = line.points
         length = np.linalg.norm(
             np.diff(camera.project(points)[:, :2], axis=0), axis=1
         ).sum()
@@ -807,7 +864,7 @@ def trace_lines(craft: Airframe, camera: Camera, near: Floats) -> dict[str, str]
         edges = np.flatnonzero(np.diff(np.r_[False, visible, False]))
         for start, stop in edges.reshape(-1, 2):
             if stop - start > 8:
-                data[style] += path_data(simplify(screen[start:stop, :2], 0.22))
+                data[line.style] += path_data(simplify(screen[start:stop, :2], 0.22))
     return data
 
 
@@ -841,26 +898,28 @@ def on_wing(
     )
 
 
-def on_fin(fin: Surface, span: float, chord: float) -> Axes:
-    origin = fin(span, chord, 1)
-    return (
-        origin,
-        fin(span, chord + 0.1, 1) - origin,
-        fin(span - 0.1, chord, 1) - origin,
-    )
+def on_fin(fin: Surface, span: float, chord: float, side: int = 1) -> Axes:
+    origin = fin(span, chord, side)
+    along = (fin(span, chord + 0.1, side) - origin) * side
+    return origin, along, fin(span - 0.1, chord, side) - origin
 
 
-def marking(
-    camera: Camera, near: Floats, place: Axes, art: str, *, centred: bool = False
-) -> str:
+@dataclass(slots=True, frozen=True)
+class Marking:
+    place: Axes
+    art: str
+    centred: bool = False
+
+
+def lay_marking(camera: Camera, near: Floats, mark: Marking) -> str:
     """Lay flat art, drawn in units of 0.1 m, on a surface. Empty if it is hidden."""
-    origin, ex, ey = place
+    origin, ex, ey = mark.place
     ex, ey = ex / np.linalg.norm(ex), ey / np.linalg.norm(ey)
     at = camera.project(origin)[:2]
     a = (camera.project(origin + ex * 0.05)[:2] - at) * 2
     b = (camera.project(origin + ey * 0.05)[:2] - at) * 2
     h, w = near.shape
-    if centred:
+    if mark.centred:
         probes = origin, origin + ex * 0.2, origin - ex * 0.2
     else:
         probes = origin, origin + ex * 0.12, origin + ey * 0.06
@@ -876,10 +935,11 @@ def marking(
     matrix = (
         " ".join(f"{v:.3f}" for v in (*a, *b)) + f" {number(at[0])} {number(at[1])}"
     )
-    return f'<g transform="matrix({matrix})">{art}</g>'
+    return f'<g transform="matrix({matrix})">{mark.art}</g>'
 
 
-def draw_markings(camera: Camera, near: Floats, on: Anchors) -> str:
+def markings(on: Anchors) -> tuple[list[Marking], list[Marking]]:
+    """The markings, and the extra ones that show only when the aircraft turns round."""
     roundel = '<circle r="4.2" class="tl"/><path class="tk" d="M0-3.3 2.8 2.5 0 1.1-2.8 2.5z"/>'
     intake = (
         '<path class="tr" d="M0 2.6 1.5 0 3 2.6z"/>'
@@ -898,25 +958,33 @@ def draw_markings(camera: Camera, near: Floats, on: Anchors) -> str:
     def number_art(size: float, anchor: str = "middle") -> str:
         return text(0, 0, size, CALLSIGN, "tk ts", anchor)
 
-    placed: list[tuple[Axes, str, bool]] = [
-        (on_wing(on.near_wing, 0.5, 0.44, 0.05, -0.2), roundel, True),
-        (on_loft(on.engine, -2, 0.72), intake, False),
-        (on_loft(on.body, 8, 4.4, -14, -0.4), rescue, False),
-        (
-            on_wing(on.near_wing, 0.17, 0.79, 0.05, -0.12),
-            text(0, 0, 1.5, "NO STEP"),
-            False,
+    drawn = [
+        Marking(on_wing(on.near_wing, 0.5, 0.44, 0.05, -0.2), roundel, True),
+        Marking(on_loft(on.engines[0], -2, 0.72), intake),
+        Marking(on_loft(on.body, 8, 4.4, -14, -0.4), rescue),
+        Marking(
+            on_wing(on.near_wing, 0.17, 0.79, 0.05, -0.12), text(0, 0, 1.5, "NO STEP")
         ),
-        (on_loft(on.booster, 8, -1.88), booster, False),
-        (on_loft(on.body, -4, 5.05, -17, -0.4), number_art(3.6, "start"), False),
-        (on_fin(on.fin, 0.50, 0.46), number_art(3.8), True),
-        (on_fin(on.fin, 0.31, 0.47), text(0, 0, 1.7, "KR", "tk", "middle"), True),
-        (on_wing(on.far_wing, 0.5, 0.62, -0.05, -0.2), number_art(7.5), True),
+        Marking(on_loft(on.booster, 8, -1.88), booster),
+        Marking(on_loft(on.body, -4, 5.05, -17, -0.4), number_art(3.6, "start")),
+        Marking(on_fin(on.fin, 0.50, 0.46), number_art(3.8), True),
+        Marking(
+            on_fin(on.fin, 0.31, 0.47), text(0, 0, 1.7, "KR", "tk", "middle"), True
+        ),
+        Marking(on_wing(on.far_wing, 0.5, 0.62, -0.05, -0.2), number_art(7.5), True),
     ]
-    return "".join(
-        marking(camera, near, place, art, centred=centred)
-        for place, art, centred in placed
-    )
+    # On the far side, letters run from the tail to the nose.
+    far = [
+        Marking(on_loft(on.body, 184, 4.6, 17, 0.4), number_art(3.6, "start")),
+        Marking(on_loft(on.engines[1], 182, -0.4, 14, 0.3), intake),
+        Marking(on_fin(on.far_fin, 0.50, 0.46, -1), number_art(3.8), True),
+        Marking(
+            on_fin(on.far_fin, 0.31, 0.47, -1),
+            text(0, 0, 1.7, "KR", "tk", "middle"),
+            True,
+        ),
+    ]
+    return drawn, far
 
 
 # --- Views --------------------------------------------------------------------
@@ -929,6 +997,7 @@ class Drawing:
     overlays: dict[str, str]  # CSS class to path data, in drawing order
     markings: str
     bounds: tuple[float, float, float, float]
+    wear: list[Json]  # the wear, as outlines on the model's own surface
 
     def svg(self, *, without: tuple[str, ...] = ()) -> str:
         shape = f"jf-{self.view}"
@@ -964,10 +1033,11 @@ def draw(view: str) -> Drawing:
 
     trim = np.zeros(raster.owner.shape, bool)
     for index, name in enumerate(raster.names):
-        paint = raster.parts[name].paint
+        paint = raster.parts[name].trim
         if paint:
-            trim |= (raster.owner == index) & paint(raster.position)
-    skin = raster.showing(lambda part: part.fill == "ja")
+            trim |= (raster.owner == index) & paint.covers(raster.position)
+    # The fins lean opposite ways, so shading would make one white and one grey.
+    skin = raster.showing(lambda part: part.fill == "ja" and part.kind != "fin")
     glass = raster.showing(lambda part: part.fill == "jg")
     lines = trace_lines(craft, camera, near)
 
@@ -983,14 +1053,111 @@ def draw(view: str) -> Drawing:
     if not camera.ortho:
         overlays["lv"] = lines["lv"]
     overlays["lm"] = lines["lm"]
+    overlays["la"] = lines["la"]
     overlays["lu"] = trace(raster.owner >= 0, min_area=20)
 
+    drawn, _ = markings(anchors)
+    laid = "".join(lay_marking(camera, near, mark) for mark in drawn)
     ys, xs = np.nonzero(raster.owner >= 0)
     x0, y0, x1, y1 = (
         float(v) / OVERSAMPLE for v in (xs.min(), ys.min(), xs.max(), ys.max())
     )
-    return Drawing(
-        view, outline, overlays, draw_markings(camera, near, anchors), (x0, y0, x1, y1)
+    wear = [] if camera.ortho else lift(overlays["jch"], raster)
+    return Drawing(view, outline, overlays, laid, (x0, y0, x1, y1), wear)
+
+
+# --- 3D model for the browser --------------------------------------------------
+
+
+def rounded(values: ArrayLike, places: int = 3) -> list[Json]:
+    """Plain numbers, without trailing zeros, to keep the page small."""
+    flat = np.round(np.asarray(values, float), places).ravel() + 0.0
+    return [int(v) if v == int(v) else float(v) for v in flat]
+
+
+def coarse(grid: Floats) -> dict[str, Json]:
+    """A grid that no shape describes. Discs need only a centre and a rim."""
+    if len(grid) == 8:
+        grid = grid[[0, -1]]
+    grid = grid[:, :: max(1, (grid.shape[1] - 1) // 32)]
+    return {"columns": grid.shape[1], "points": rounded(grid)}
+
+
+def export_model(view: str, wear: list[Json]) -> str:
+    """Everything the page needs to rebuild the aircraft and match its first pose."""
+    craft, anchors = build_aircraft()
+    camera = VIEWS[view].fit([part.grid for part in craft.parts])
+    shapes: list[Loft | Surface] = []
+
+    def index(shape: Loft | Surface) -> int:
+        for i, known in enumerate(shapes):
+            if known is shape:
+                return i
+        shapes.append(shape)
+        return len(shapes) - 1
+
+    names = list(dict.fromkeys(part.name for part in craft.parts))
+    parts: list[Json] = []
+    for part in craft.parts:
+        entry: dict[str, Json] = {
+            "id": names.index(part.name) + 1,
+            "area": AREAS.get(part.kind, "body"),
+            "fill": part.fill,
+        }
+        if part.trim:
+            entry["trim"] = rounded([part.trim.axis, part.trim.low, part.trim.high])
+        if part.shape:
+            entry["shape"] = index(part.shape)
+        else:
+            entry["grid"] = coarse(part.grid)
+        parts.append(entry)
+    lines: list[Json] = []
+    for line in craft.lines:
+        if line.path:
+            shape, start, end, side = line.path
+            entry = {"shape": index(shape), "run": rounded([*start, *end, side])}
+        else:
+            step = max(1, len(line.points) // 16)
+            entry = {"points": rounded(line.points[::step])}
+        if line.style != "lp":
+            entry["style"] = line.style
+        lines.append(entry)
+    drawn, far = markings(anchors)
+    model: dict[str, Json] = {
+        "camera": {
+            "azimuth": camera.azimuth,
+            "elevation": camera.elevation,
+            "roll": camera.roll,
+            "distance": camera.distance,
+            "focal": round(camera.focal, 3),
+            "cx": round(camera.cx, 3),
+            "cy": round(camera.cy, 3),
+        },
+        "shapes": [
+            {"loft": [rounded(row) for row in shape.stations]}
+            if isinstance(shape, Loft)
+            else {
+                "corners": rounded(shape.corners),
+                "thickness": rounded(shape.thickness),
+            }
+            for shape in shapes
+        ],
+        "parts": parts,
+        "lines": lines,
+        "wear": wear,
+        "marks": [
+            {
+                "at": rounded(mark.place[0]),
+                "right": rounded(mark.place[1] / np.linalg.norm(mark.place[1])),
+                "down": rounded(mark.place[2] / np.linalg.norm(mark.place[2])),
+                "art": mark.art,
+            }
+            for mark in [*drawn, *far]
+        ],
+    }
+    # "</" would end the script element early
+    return json.dumps(model, ensure_ascii=False, separators=(",", ":")).replace(
+        "</", "<\\/"
     )
 
 
@@ -1007,13 +1174,16 @@ def swap(html: str, pattern: str, art: str, where: str) -> str:
     return result
 
 
-def update_page(html: str, drawings: list[Drawing]) -> str:
+def update_page(html: str, drawings: list[Drawing], model: str) -> str:
     for d in drawings:
         art = f'<g id="jet-{d.view}">{d.svg()}</g><g class="jt" id="marks-{d.view}">{d.markings}</g>'
         marks = rf'<g class="jt" id="marks-{d.view}">(?:<g .*?</g>)*</g>'
         pattern = rf'<g id="jet-{d.view}">.*?{marks}'
         html = swap(html, pattern, art, f"the {d.view} view in {PAGE.name}")
-    return html
+    element = '<script type="application/json" id="model">'
+    return swap(
+        html, f"{element}.*?</script>", f"{element}{model}</script>", "the 3D model"
+    )
 
 
 def update_gallery(html: str, hero: Drawing) -> str:
@@ -1036,7 +1206,9 @@ def main() -> None:
 
     with ProcessPoolExecutor() as pool:
         drawings = list(pool.map(draw, VIEWS))
+    model = export_model("q", drawings[0].wear)
     if args.verbose:
+        print(f"model  {len(model):,} characters")
         for d in drawings:
             print(
                 f"{d.view:5}  bounds {d.bounds}  {len(d.svg()) + len(d.markings):,} characters"
@@ -1044,7 +1216,7 @@ def main() -> None:
 
     # Build both pages before writing either, so a failure leaves them alone.
     updates = {
-        PAGE: update_page(PAGE.read_text("utf-8"), drawings),
+        PAGE: update_page(PAGE.read_text("utf-8"), drawings, model),
         GALLERY: update_gallery(GALLERY.read_text("utf-8"), drawings[0]),
     }
     for path, html in updates.items():
