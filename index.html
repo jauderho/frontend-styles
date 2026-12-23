@@ -961,18 +961,22 @@
         box-shadow: 0 0 14px rgba(143, 191, 230, 0.5);
         animation: me-breathe 6s ease-in-out infinite;
       }
-      .w-merid .moon {
+      .w-merid .galaxy {
         position: absolute;
-        top: -14px;
-        right: -10px;
-        width: 96px;
-        height: 96px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 36% 32%, #f4f9ff, #d4e4f2 40%, #a0bcd6 66%, #6f8aa8 100%);
-        box-shadow:
-          inset -10px -8px 22px rgba(15, 35, 60, 0.55),
-          0 0 40px -6px rgba(143, 191, 230, 0.5);
-        animation: me-float 14s ease-in-out infinite;
+        top: 50%;
+        left: 78%;
+        width: 150%;
+        height: 46%;
+        translate: -50% -50%;
+        rotate: -58deg;
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .011' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .82 0 0 0 0 .95 3.4 0 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")
+            center / 100% 100%,
+          radial-gradient(22% 40% at 50% 50%, rgba(234, 241, 248, 0.42), transparent),
+          radial-gradient(50% 46% at 50% 50%, rgba(124, 143, 212, 0.42), transparent);
+        mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+        opacity: 0.6;
+        filter: blur(1px);
       }
       .w-merid .me-content {
         position: relative;
@@ -1038,15 +1042,6 @@
         }
         50% {
           opacity: 0.95;
-        }
-      }
-      @keyframes me-float {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-14px);
         }
       }
       @keyframes me-tw {
@@ -1502,7 +1497,7 @@
                         radial-gradient(1px 1px at 76% 56%, rgba(234, 241, 248, 0.9), transparent);
                     "
                   ></div>
-                  <div class="moon"></div>
+                  <div class="galaxy"></div>
                   <div class="mline"></div>
                   <div class="me-content">
                     <span class="me-eye">Private observatory</span>

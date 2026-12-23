@@ -198,9 +198,26 @@
         border: none;
         color: var(--cream);
         cursor: none;
+        width: 44px;
+        height: 44px;
+        margin-right: -12px;
+      }
+      .menu-tog svg {
+        display: block;
+        width: 24px;
+        margin: auto;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        fill: none;
+      }
+      nav :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
       }
 
       .btn {
+        border: 0;
+        line-height: inherit;
         font-family: var(--mono);
         font-size: 0.74rem;
         letter-spacing: 0.18em;
@@ -286,28 +303,30 @@
         }
       }
 
-      .moon {
+      /* The Milky Way: a band of light and a dark dust lane. Its stars are drawn on the canvas. */
+      .galaxy {
         position: absolute;
-        top: 14%;
-        right: 7%;
-        width: clamp(120px, 18vw, 250px);
-        aspect-ratio: 1;
+        top: 50%;
+        left: 74%;
         z-index: -1;
-        border-radius: 50%;
-        background: radial-gradient(circle at 36% 32%, #f4f9ff, #d4e4f2 42%, #a0bcd6 78%, #6f8aa8);
-        box-shadow:
-          0 0 90px 24px rgba(143, 191, 230, 0.18),
-          inset -22px -16px 50px rgba(15, 35, 60, 0.55);
-        animation: floaty 14s ease-in-out infinite;
+        width: 150vmax;
+        height: 44vmin;
+        translate: -50% -50%;
+        rotate: -58deg;
+        pointer-events: none;
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='700'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .011' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .72 0 0 0 0 .82 0 0 0 0 .95 3.4 0 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")
+            center / 100% 100%,
+          radial-gradient(22% 40% at 50% 50%, rgba(234, 241, 248, 0.42), transparent),
+          radial-gradient(50% 46% at 50% 50%, rgba(124, 143, 212, 0.42), transparent);
+        mask-image: radial-gradient(50% 50% at 50% 50%, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+        opacity: 0.55;
+        filter: blur(2px);
       }
-      @keyframes floaty {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-16px);
-        }
+
+      .reserve-card .checked {
+        min-height: 1.6em;
+        margin: 1rem auto 0;
       }
 
       .hero-grid {
@@ -762,11 +781,40 @@
 
       /* ============ RESPONSIVE ============ */
       @media (max-width: 860px) {
-        .navlinks {
-          display: none;
-        }
         .menu-tog {
           display: block;
+        }
+        .navlinks {
+          display: none;
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0;
+          padding: 0.5rem clamp(1.5rem, 5vw, 4rem) 1.75rem;
+          background: var(--ink);
+          border-bottom: 1px solid var(--line);
+        }
+        .navlinks a:not(.btn) {
+          padding: 0.9rem 0;
+          font-size: 1.05rem;
+          color: var(--cream);
+        }
+        .navlinks a.btn {
+          margin-top: 1rem;
+          padding-block: 1.1em;
+          text-align: center;
+        }
+        nav.open {
+          background: var(--ink);
+        }
+        nav.open .navlinks {
+          display: flex;
+        }
+        header.hero {
+          overflow-x: clip;
         }
         .stats {
           grid-template-columns: repeat(2, 1fr);
@@ -777,10 +825,9 @@
         .offer .meta {
           display: none;
         }
-        .moon {
-          top: 8%;
-          right: -6%;
-          opacity: 0.55;
+        .galaxy {
+          left: 88%;
+          opacity: 0.4;
         }
         .scrollcue {
           display: none;
@@ -805,19 +852,28 @@
     <!-- NAV -->
     <nav id="nav">
       <div class="brand">MERIDIAN</div>
-      <div class="navlinks">
+      <div class="navlinks" id="navlinks">
         <a href="#experience">The Experience</a>
         <a href="#stays">Stays</a>
         <a href="#sky">The Sky</a>
         <a href="#reserve" class="btn"><span>Reserve a night</span></a>
       </div>
-      <button class="menu-tog" aria-label="Menu">☰</button>
+      <button
+        class="menu-tog"
+        id="menuTog"
+        type="button"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="navlinks"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18" /></svg>
+      </button>
     </nav>
 
     <!-- HERO -->
     <header class="hero">
       <div class="meridian"></div>
-      <div class="moon"></div>
+      <div class="galaxy"></div>
       <div class="wrap">
         <div class="hero-grid">
           <span class="eyebrow reveal">By reservation · High Desert</span>
@@ -906,7 +962,7 @@
             </div>
             <div class="meta">Nightly · 21:00<br /><span class="arrow">↗</span></div>
           </article>
-          <article class="offer reveal" data-stagger style="--i: 1">
+          <article class="offer reveal" id="stays" data-stagger style="--i: 1">
             <span class="idx">02</span>
             <div>
               <h3>The Glasshouse</h3>
@@ -952,7 +1008,8 @@
             We open the calendar one season at a time, and only around the darkest nights. Reserve before the next
             window closes.
           </p>
-          <a href="#" class="btn"><span>Check availability</span></a>
+          <button type="button" class="btn" id="check"><span>Check availability</span></button>
+          <p class="checked" id="checked" role="status"></p>
           <div class="season">
             <div>Next window · <b>Sept 12–18</b></div>
             <div>From · <b>$1,400 / night</b></div>
@@ -1001,14 +1058,39 @@
     </footer>
 
     <script>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
+
+      /** @typedef {{ x: number, y: number, r: number, a: number, tw: number, dir: number, hue: string }} Star */
+      /** @typedef {{ x: number, y: number, len: number, max: number, sp: number, a: number }} Shooting */
+
+      /* ---- availability button: this is a demo, so say so ---- */
+      need("check", HTMLButtonElement).addEventListener("click", () => {
+        need("checked", HTMLElement).textContent = "Meridian is a demonstration page, so there is nothing to book.";
+      });
+
       /* ---- starfield ---- */
       (function () {
-        const c = document.getElementById("stars"),
+        const c = need("stars", HTMLCanvasElement),
           x = c.getContext("2d");
-        let stars = [],
-          shoot = null,
-          w,
-          h,
+        if (!x) return;
+        const ctx = x;
+        /** @type {Star[]} */
+        let stars = [];
+        /** @type {Shooting | null} */
+        let shoot = null;
+        let w = 0,
+          h = 0,
           dpr = Math.min(devicePixelRatio || 1, 2);
         const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
         function size() {
@@ -1026,6 +1108,22 @@
             dir: Math.random() < 0.5 ? 1 : -1,
             hue: Math.random() < 0.18 ? "143,191,230" : Math.random() < 0.5 ? "234,241,248" : "190,210,235",
           }));
+          // Fine star dust along the Milky Way: same centre and 58° tilt as .galaxy
+          const tilt = (-58 * Math.PI) / 180;
+          const cx = w * (innerWidth <= 860 ? 0.88 : 0.74);
+          for (let i = 0; i < n * 5; i++) {
+            const along = (Math.random() - 0.5) * 1.5 * Math.max(w, h);
+            const across = (Math.random() + Math.random() + Math.random() - 1.5) * 0.24 * Math.min(w, h);
+            stars.push({
+              x: cx + along * Math.cos(tilt) - across * Math.sin(tilt),
+              y: h / 2 + along * Math.sin(tilt) + across * Math.cos(tilt),
+              r: (Math.random() * 0.55 + 0.15) * dpr,
+              a: Math.random() * 0.7 + 0.15,
+              tw: 0.002,
+              dir: 1,
+              hue: "214,226,242",
+            });
+          }
         }
         function maybeShoot() {
           if (shoot || reduce || Math.random() > 0.012) return;
@@ -1039,7 +1137,7 @@
           };
         }
         function draw() {
-          x.clearRect(0, 0, w, h);
+          ctx.clearRect(0, 0, w, h);
           for (const s of stars) {
             s.a += s.tw * s.dir;
             if (s.a > 1) {
@@ -1049,10 +1147,10 @@
               s.a = 0.15;
               s.dir = 1;
             }
-            x.beginPath();
-            x.arc(s.x, s.y, s.r, 0, 7);
-            x.fillStyle = `rgba(${s.hue},${s.a})`;
-            x.fill();
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, 7);
+            ctx.fillStyle = `rgba(${s.hue},${s.a})`;
+            ctx.fill();
           }
           maybeShoot();
           if (shoot) {
@@ -1061,15 +1159,15 @@
             s.y += s.sp * 0.4;
             s.len = Math.min(s.len + s.sp, s.max);
             s.a -= 0.012;
-            const g = x.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.4);
+            const g = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y - s.len * 0.4);
             g.addColorStop(0, `rgba(234,241,248,${s.a})`);
             g.addColorStop(1, "rgba(234,241,248,0)");
-            x.strokeStyle = g;
-            x.lineWidth = 1.6 * dpr;
-            x.beginPath();
-            x.moveTo(s.x, s.y);
-            x.lineTo(s.x - s.len, s.y - s.len * 0.4);
-            x.stroke();
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 1.6 * dpr;
+            ctx.beginPath();
+            ctx.moveTo(s.x, s.y);
+            ctx.lineTo(s.x - s.len, s.y - s.len * 0.4);
+            ctx.stroke();
             if (s.a <= 0 || s.x > w) shoot = null;
           }
           requestAnimationFrame(draw);
@@ -1081,7 +1179,7 @@
 
       /* ---- cursor glow ---- */
       (function () {
-        const cur = document.getElementById("cursor");
+        const cur = need("cursor", HTMLElement);
         if (matchMedia("(hover:none)").matches) {
           cur.remove();
           return;
@@ -1103,8 +1201,26 @@
       })();
 
       /* ---- nav shrink ---- */
-      const nav = document.getElementById("nav");
+      const nav = need("nav", HTMLElement);
       addEventListener("scroll", () => nav.classList.toggle("shrink", scrollY > 40), { passive: true });
+
+      /* ---- small-screen menu ---- */
+      const menuTog = need("menuTog", HTMLButtonElement);
+      /** @param {boolean} open */
+      function setMenu(open) {
+        nav.classList.toggle("open", open);
+        menuTog.setAttribute("aria-expanded", String(open));
+      }
+      menuTog.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+      need("navlinks", HTMLElement).addEventListener("click", (e) => {
+        if (e.target instanceof Element && e.target.closest("a")) setMenu(false);
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+          setMenu(false);
+          menuTog.focus();
+        }
+      });
 
       /* ---- reveal on scroll ---- */
       const io = new IntersectionObserver(

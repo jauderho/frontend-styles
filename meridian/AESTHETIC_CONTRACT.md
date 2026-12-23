@@ -236,7 +236,7 @@ shadows. Card and CTA "shadows" are accent-tinted: `0 14px 40px -12px rgba(143,1
   with one italic accent phrase) and a right supporting paragraph (`max-width:34ch`,
   `--muted`). Collapses to stacked on narrow screens.
 - **Asymmetry & grid-breaking:** the hero content is left-weighted within a max
-  `60rem` grid; the moon orb bleeds toward the top-right edge; offering cards translate
+  `60rem` grid; the Milky Way crosses the right-hand side at 58°; offering cards translate
   on hover. Avoid centered-everything except for the deliberate climactic moments
   (the quote and the reserve card, which _are_ centered for contrast).
 - **Radii:** stat grid `14px`, cards `16px`, reserve card `24px`, pills/CTAs `100px`.
@@ -285,7 +285,6 @@ after firing** (reveal once, never replay).
 ### Ambient (infinite, subtle)
 
 - **Meridian line** `breathe` — opacity .45↔.95 over 6s.
-- **Moon** `floaty` — `translateY(0↔-16px)` over 14s.
 - **Marquee** `scroll` — `translateX(0→-50%)` over 38s linear; **pause on hover**;
   edges masked with a transparent→opaque→transparent `mask-image`.
 - **Scroll cue** `drop` — a 1px accent line that scales vertically, 2.2s.
@@ -327,8 +326,7 @@ desktop; restored to `auto` under `(hover:none)`.
 Fixed, transparent at top. On `scrollY > 40` adds `.shrink`: reduced vertical padding,
 `rgba(6,10,18,.72)` + `backdrop-filter:blur(14px)`, and a `--line` bottom border.
 Left: tracked wordmark. Right: link cluster + one primary CTA pill. Below 860px the
-link cluster hides and a `☰` toggle appears (the toggle is currently presentational —
-wire it up if the app needs a real menu).
+link cluster hides and a menu button appears. It opens the same links in a panel under the bar, and Escape closes it.
 
 > **Button legibility rule (mandatory).** `.navlinks a` sets `color: var(--muted)` for the
 > text links, which by specificity overrides `.btn`'s `color: var(--ink)`. Left unchecked,
@@ -345,9 +343,10 @@ wire it up if the app needs a real menu).
 ### 7.2 Hero
 
 `min-height:100svh`, vertically centered. Contains the **meridian line** (1px vertical
-accent gradient down `left:50%`, glowing `rgba(143,191,230,.5)`, breathing), the **moon**
-orb (cool blue-white radial sphere `#f4f9ff→#d4e4f2→#a0bcd6→#6f8aa8` with a cold inset
-shadow `rgba(15,35,60,.55)` and accent glow, floating), the staggered text stack (eyebrow
+accent gradient down `left:50%`, glowing `rgba(143,191,230,.5)`, breathing), the
+**Milky Way** (`.galaxy`: a blurred band with a dark dust lane, plus fine star dust drawn
+on the canvas along the same line; no moon, because the retreat sells new-moon nights),
+the staggered text stack (eyebrow
 → H1 with one italic-accent phrase and one `--muted` phrase → lede → CTA row), and the
 corner instrumentation (coords, scroll cue).
 
@@ -399,7 +398,7 @@ mono copyright on the left and coordinates on the right — closing the viewfind
   hover affordances must have a usable resting state (they do).
 - **Breakpoints.** Verify at **390px, 768px, 1280px**. Defined behavior:
   - `≤860px`: nav links → `☰`; stat grid 4→2; offering card 3→2 cols, meta hidden;
-    moon bleeds off-edge at reduced opacity; scroll cue hidden.
+    the Milky Way moves right at reduced opacity; scroll cue hidden.
   - `≤480px`: stat grid → 1 col; one trailing coordinate hidden.
 - **Semantics.** Real landmarks (`<nav> <header> <section> <footer>`), `<article>` per
   offering, `<blockquote>`/`<cite>`, `aria-label` on icon-only controls.
