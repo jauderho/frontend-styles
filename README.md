@@ -15,7 +15,7 @@ catfu        cassette-futurism — a machined instrument panel
 cyberdeck    deep-space telemetry — mission control
 meridian     cinematic dark-luxury — descending into the dark
 quiet-gilt   restrained heirloom-ledger — quiet wealth
-micrografix  anime line art — the markings are the interface
+micrografix  anime line art — a white fighter in four views
 ```
 
 All five share a common floor: **dark-first** (with a light/dark toggle everywhere
@@ -112,7 +112,7 @@ aligned numbers use tabular figures on the sans face.
 
 > _Reference page: the ground-crew guide to a **fictional two-seat interceptor**._
 
-A white, inked aircraft with a few realistic markings, treated as a real interface. One
+A white, inked aircraft with a few realistic markings, and a service guide to go with it. One
 3D model supplies the three-quarter hero and a top, side and front sheet at a single
 scale; pick an area and its outline thickens in every view beside its service instruction.
 Markings are sized by **reading distance** (30 metres, 3 metres, 30 centimetres). Includes

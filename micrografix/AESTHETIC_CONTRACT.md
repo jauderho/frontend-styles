@@ -113,6 +113,8 @@ The drawings are `aria-hidden`; the picker, the service answer and the captions 
 
 ## 12. Voice
 
+Headings name the thing: "KR-07 Kestrel", "General arrangement", "Marking sizes". No slogans, no questions and no lines about what the markings mean.
+
 Service-manual English: imperative, specific, with numbers and units. "Turn the red handle a quarter left, then stand clear." No lore, no hype, no invented acronyms.
 
 ## 13. Budget
