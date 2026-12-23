@@ -49,11 +49,7 @@ Nielsen heuristics, 0 to 4 each. Heuristics that don't apply to a page are left 
 
 ### catfu
 
-- **P2** 28 groups of text are under 11px, down to 6px (_measured_). The contract allows 9px, so raise it there first.
-- **P2** The active nav link turns blue on blue when hovered, 1.8:1 (_measured_).
-- **P2** "spec" and "system" disappear from the phone header, with no menu.
-- **P2** Blinking lights and three timers keep running under reduced motion.
-- **P3** The "p" in "sampler" nearly touches the paragraph below.
+Rebuilt as an admin dashboard after this review, so its score above is for the old page. The review's findings are fixed: no text under 11px, readable active links, every page reachable on a phone, and no blinking. A first rebuild, a flat dark job scheduler, was dropped for looking like any dashboard; the page is now one physical machine. Not yet scored again.
 
 ### cyberdeck
 
@@ -90,8 +86,8 @@ Rebuilt as an admin dashboard after this review, so its score above is for the o
 
 ## Biggest opportunity
 
-Make each page behave like one believable product. The same three faults recurred: buttons that do nothing, navigation that disappears on phones (still true of catfu), and claims the page contradicts. Adding those three checks to every contract would lift the whole set.
+Make each page behave like one believable product. The same three faults recurred: buttons that do nothing, navigation that disappears on phones, and claims the page contradicts. Adding those three checks to every contract would lift the whole set.
 
 ## Detector results set aside
 
-Most remaining detector hits are deliberate: LED and CRT glow in catfu and cyberdeck, miniatures of other styles in the gallery, and padding warnings on tables and segmented controls. Not tested: quiet-gilt's Chinese mode by measurement, and real screen readers.
+Most remaining detector hits are deliberate: miniatures of other styles in the gallery, and padding warnings on tables and segmented controls. Not tested: quiet-gilt's Chinese mode by measurement, and real screen readers.

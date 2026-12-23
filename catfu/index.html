@@ -1,2277 +1,2544 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cobalt — cm‑1 field sampler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cobalt cm-1: backup deck</title>
+    <meta
+      name="description"
+      content="catfu: a cassette-futurist admin dashboard, built as one cobalt machine that backs up to tape."
+    />
     <script>
-      /* set theme before paint to avoid flash */
-      (function () {
-        try {
-          var s = localStorage.getItem("cobalt-theme");
-          if (!s) {
-            s = "dark";
-          }
-          document.documentElement.setAttribute("data-theme", s);
-        } catch {
-          document.documentElement.setAttribute("data-theme", "dark");
-        }
-      })();
+      // Before the first paint, so that the page never flashes the wrong theme.
+      try {
+        const saved = localStorage.getItem("cobalt-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+      } catch {
+        // Storage is off: use the default.
+      }
     </script>
-    <meta name="description" content="cm‑1 field sampler. portable audio computer. the whole studio, one hand." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=IBM+Plex+Mono:wght@300;400;500;600&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
-      /* ============================================================
-   cobalt cm‑1 — cassette futurism landing page
-   palette sampled from tm-4 field sampler (blue chassis)
-   ============================================================ */
-      :root,
-      html[data-theme="dark"] {
-        /* surfaces — dark instrument panel */
-        --bg: #121316;
-        --chrome: #0e0f11; /* status bar / ticker / footer */
-        --panel: #1a1a18;
-        --panel-2: #202123;
-        --panel-3: #2a2b2e;
-        /* ink — contrast tuned to apple hig: small text targets >=4.5:1 */
-        --ink: #efece5; /* ~13:1 on --bg */
-        --ink-dim: #b2b2ac; /* ~8.6:1 — secondary copy & labels */
-        --ink-faint: #909089; /* ~5.8:1 — smallest labels / fine print */
-        --line: #303134;
-        --line-2: #43444a;
-        --alu: #d4d4d4;
+      /* ============ TOKENS ============ */
+      :root {
+        /* The machine. It is the same cobalt in both themes; only the desk it stands on changes. */
+        --body-hi: #2368b2;
+        --body: #1d5fa6;
+        --body-lo: #18528f;
+        --well: #154a83;
+        --seam: #0a2b4f;
+        --cap-hi: #3a8ad8;
+        --cap-lo: #1f66b0;
+        --silk: #ffffff;
+        --silk-dim: #dbeafa;
+        --lit: #f1f9ff;
+        --unlit: rgba(241, 249, 255, 0.1);
+        --orange: #ff6a2b;
+        --on-orange: #1d0a00;
+        --cream: #ece8dd;
+        --cream-lo: #cfc9ba;
+        --on-cream: #14202c;
+        --teal: #1c93a8;
+        --glass: #0a1018;
+        --amber: #ff9a3d;
+        --amber-dim: #d07a2c;
+        --tape: #47342b;
 
-        /* blue system — from the device */
-        --blue: #2e7dc4; /* primary accent / cta */
-        --blue-bright: #5fb0f0; /* lit highlight / glow — readable on dark */
-        --blue-core: #235594; /* signature chassis blue */
-        --blue-deep: #15364f; /* navy fill */
-        --blue-dim: #2a5e93;
-        --blue-ghost: #0e2235;
-        --cyan: #58c8df; /* keycap cyan */
-        --cta-ink: #04101c; /* text on a blue button */
-        --screen-blue: #6bb6f5; /* lit displays & leds — always bright, both themes */
-
-        /* secondary crt semantics (true cassette-futurism) */
-        --amber: #ff6a00;
-        --green: #36e27b;
-        --brass: #c9a24b;
-
-        /* background texture */
-        --scan: rgba(255,255,255,0.012);
-        --dot: rgba(95,176,240,0.05);
-
-        --grid: 8px;
-        --maxw: 1320px;
+        --sans: "Archivo", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+        --press: 70ms;
       }
-
-      /* ============================================================
-   LIGHT THEME — cream chassis, aluminium panels, blue accent
-   (screens stay dark — pure black reserved for displays)
-   ============================================================ */
-      html[data-theme="light"] {
-        --bg: #ece7dc; /* aged off-white chassis */
-        --chrome: #f4f0e7; /* lighter panel for chrome */
-        --panel: #f6f2ea;
-        --panel-2: #fbf8f1;
-        --panel-3: #ffffff;
-        --ink: #1a1a18; /* ~13:1 on --bg */
-        --ink-dim: #54544d; /* ~6.6:1 — secondary copy & labels */
-        --ink-faint: #61615a; /* ~5.3:1 — smallest labels / fine print */
-        --line: #cfc9bb;
-        --line-2: #b3ac9b;
-        --alu: #6b6b62;
-
-        --blue: #1f6fb8; /* primary accent / cta on cream */
-        --blue-bright: #145ea6; /* readouts / numbers — ~5.6:1 on cream */
-        --blue-core: #235594;
-        --blue-deep: #15364f;
-        --blue-dim: #4a6e93;
-        --cta-ink: #f6fbff;
-        /* amber/green/brass + screen-blue inherit bright values — leds & displays glow in both themes */
-
-        --scan: rgba(0,0,0,0.018);
-        --dot: rgba(35,85,148,0.07);
+      [data-theme="dark"] {
+        --desk: #0f1216;
+        --desk-2: #191e24;
+        --desk-line: #39424c;
+        --ink: #eef1f3;
+        --ink-dim: #a9b4be;
+        --alarm: #ff8a57;
+        --drop: rgba(0, 0, 0, 0.75);
+        color-scheme: dark;
+      }
+      [data-theme="light"] {
+        --desk: #e4e5e3;
+        --desk-2: #d5d7d5;
+        --desk-line: #a3a9ac;
+        --ink: #14202c;
+        --ink-dim: #4a5661;
+        --alarm: #a83508;
+        --drop: rgba(20, 32, 44, 0.42);
+        color-scheme: light;
       }
 
       * {
         box-sizing: border-box;
-      }
-      html {
-        scroll-behavior: auto;
+        margin: 0;
       }
       body {
-        margin: 0;
-        background: var(--bg);
+        background: var(--desk);
         color: var(--ink);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-weight: 300;
-        font-size: 14px;
-        line-height: 1.4;
+        font: 400 14px/1.5 var(--mono);
         text-transform: lowercase;
-        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
         -webkit-font-smoothing: antialiased;
-        /* PCB dot grid + faint scanlines */
-        background-image:
-          linear-gradient(var(--scan) 1px, transparent 1px), radial-gradient(var(--dot) 1px, transparent 1px);
-        background-size:
-          100% 3px,
-          26px 26px;
-        background-position:
-          0 0,
-          0 0;
-        overflow-x: hidden;
       }
-
-      /* selection + scrollbar */
-      ::selection {
-        background: var(--blue);
-        color: var(--cta-ink);
-      }
-      ::-webkit-scrollbar {
-        width: 10px;
-        height: 10px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #0c0d0f;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: var(--line-2);
-        border: 2px solid #0c0d0f;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--blue-dim);
-      }
-
-      a {
+      button,
+      input,
+      select {
+        font: inherit;
         color: inherit;
-        text-decoration: none;
+        text-transform: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      button:disabled {
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 3px solid var(--lit);
+        outline-offset: 2px;
+      }
+      .desk :focus-visible {
+        outline-color: var(--ink);
       }
       h1,
       h2,
-      h3,
-      h4,
-      p {
-        margin: 0;
+      h3 {
+        font-family: var(--sans);
+        font-stretch: 118%;
+        font-weight: 650;
+        line-height: 1.15;
       }
-
-      .wrap {
-        max-width: var(--maxw);
-        margin: 0 auto;
-        padding: 0 24px;
-      }
-
-      /* ---- silk-screen label ---- */
-      .lbl {
-        font-size: 9px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--ink-dim);
-        user-select: none;
-        font-weight: 400;
-      }
-      .lbl.blue {
-        color: var(--blue-bright);
-      }
-      .lbl.dim {
-        color: var(--ink-faint);
-      }
-
-      /* monospace readout */
-      .read {
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.04em;
-      }
-
-      /* ============================================================
-   STATUS BAR (function-key row)
-   ============================================================ */
-      .status {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        display: flex;
-        align-items: stretch;
-        background: var(--chrome);
-        border-bottom: 1px solid var(--line-2);
-        height: 38px;
-        backdrop-filter: saturate(120%);
-      }
-      .status .seg {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 14px;
-        border-right: 1px solid var(--line);
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
         white-space: nowrap;
       }
-      .status .brand {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 800;
-        letter-spacing: 0.02em;
-        text-transform: lowercase;
-        font-size: 15px;
-        color: var(--ink);
-        display: flex;
-        align-items: center;
-        gap: 9px;
+      [hidden] {
+        display: none !important;
       }
-      .mark {
-        width: 14px;
-        height: 14px;
-        position: relative;
-        display: inline-block;
-        background: var(--blue);
-      }
-      .mark::after {
-        content: "";
+      .skip {
         position: absolute;
-        inset: 4px;
-        background: var(--chrome);
+        left: 16px;
+        top: -60px;
+        z-index: 9;
+        padding: 12px 16px;
+        background: var(--cream);
+        color: var(--on-cream);
       }
-      .status nav {
-        display: flex;
-        margin-left: auto;
-      }
-      .status nav a {
-        display: flex;
-        align-items: center;
-        padding: 0 16px;
-        border-left: 1px solid var(--line);
-        font-size: 11px;
-        color: var(--ink-dim);
-        transition: none;
-      }
-      .status nav a:hover {
-        background: var(--blue);
-        color: var(--cta-ink);
-      }
-      .status nav a.active {
-        color: var(--blue-bright);
+      .skip:focus {
+        top: 8px;
       }
 
-      .led {
-        width: 7px;
+      /* ============ THE MACHINE ============ */
+      .bench {
+        max-width: 1400px;
+        margin-inline: auto;
+        padding: 28px clamp(12px, 3vw, 44px) 56px;
+      }
+      .machine {
+        position: relative;
+        padding: 0 14px 14px;
+        border-radius: 16px;
+        color: var(--silk);
+        background: linear-gradient(172deg, var(--body-hi), var(--body) 26%, var(--body-lo));
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+          inset 1.5px 0 0 rgba(255, 255, 255, 0.12),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+          0 3px 0 #0e3763,
+          0 34px 50px -22px var(--drop);
+      }
+      /* Two rubber feet of the volume wheel, on the top edge */
+      .machine::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        right: 9%;
+        width: 74px;
         height: 7px;
-        background: var(--ink-faint);
-        display: inline-block;
+        border-radius: 3px 3px 0 0;
+        background: linear-gradient(90deg, var(--body-lo) 0 26px, transparent 26px 46px, var(--body-lo) 46px);
       }
-      .led.on {
-        background: var(--green);
-        box-shadow: 0 0 6px var(--green);
-      }
-      .led.rec {
-        background: var(--amber);
-        box-shadow: 0 0 6px var(--amber);
-        animation: blink 1.1s step-end infinite;
-      }
-      .led.blue {
-        background: var(--screen-blue);
-        box-shadow: 0 0 7px var(--screen-blue);
-      }
-
-      @keyframes blink {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.12;
-        }
-      }
-
-      .clock {
-        color: var(--blue-bright);
-        font-size: 12px;
-      }
-
-      /* ---- hardware light/dark rocker ---- */
-      .theme-seg {
-        padding: 0 12px;
-      }
-      .tog {
-        position: relative;
-        width: 56px;
-        height: 22px;
-        border: 1px solid var(--line-2);
-        background: var(--panel-2);
-        padding: 0;
-        display: flex;
-        cursor: pointer;
-        transition: none;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      }
-      .tog:hover {
-        background: var(--panel-3);
-      }
-      .tog:active {
-        transform: translateY(1px);
-      }
-      .tog .ic {
-        flex: 1;
+      .strip {
         display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        line-height: 1;
-        z-index: 2;
-        color: var(--ink-dim);
-        user-select: none;
-      }
-      .tog-knob {
-        position: absolute;
-        top: 1px;
-        bottom: 1px;
-        left: 1px;
-        width: 26px;
-        background: var(--blue);
-        z-index: 1;
-        transition: none;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      }
-      html[data-theme="light"] .tog-knob {
-        left: auto;
-        right: 1px;
-      }
-      html[data-theme="dark"] .tog .moon {
-        color: var(--cta-ink);
-      }
-      html[data-theme="light"] .tog .sun {
-        color: var(--cta-ink);
-      }
-      @media (max-width: 780px) {
-        .theme-seg .lbl {
-          display: none;
-        }
-      }
-
-      .hide-sm {
-      }
-      @media (max-width: 780px) {
-        .status .hide-sm {
-          display: none;
-        }
-        .status .seg.clock-seg {
-          display: none;
-        }
-      }
-
-      /* ============================================================
-   HERO
-   ============================================================ */
-      .hero {
-        border-bottom: 1px solid var(--line-2);
-        position: relative;
-        overflow: hidden;
-      }
-      .hero .wrap {
-        display: grid;
-        grid-template-columns: 1.02fr 1.18fr;
-        gap: 48px;
-        padding-top: 54px;
-        padding-bottom: 54px;
-        align-items: center;
-      }
-      @media (max-width: 980px) {
-        .hero .wrap {
-          grid-template-columns: 1fr;
-          gap: 36px;
-        }
-      }
-
-      .kicker {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 22px;
-      }
-      .kicker .tag {
-        font-size: 9px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        border: 1px solid var(--line-2);
-        padding: 4px 8px;
-        color: var(--ink-dim);
-      }
-      .kicker .tag.blue {
-        border-color: var(--blue-dim);
-        color: var(--blue-bright);
-      }
-
-      .designation {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 900;
-        text-transform: lowercase;
-        font-size: clamp(56px, 9vw, 128px);
-        line-height: 0.86;
-        letter-spacing: -0.03em;
-        color: var(--ink);
-        margin: 0 0 6px;
-      }
-      .designation .em {
-        color: var(--blue-bright);
-      }
-      .subline {
-        font-family: "Archivo", sans-serif;
-        font-weight: 500;
-        font-size: clamp(15px, 1.6vw, 19px);
-        color: var(--ink-dim);
-        letter-spacing: 0;
-        margin-bottom: 26px;
-        max-width: 42ch;
-        line-height: 1.45;
-      }
-      .subline b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-
-      .cta-row {
-        display: flex;
-        gap: 0;
-        flex-wrap: wrap;
-        margin-bottom: 30px;
-      }
-      .btn {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        padding: 13px 22px;
-        border: 1px solid var(--line-2);
-        background: var(--panel-2);
-        color: var(--ink);
-        cursor: pointer;
-        transition: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        border-radius: 0;
-      }
-      .btn + .btn {
-        border-left: none;
-      }
-      .btn:hover {
-        background: var(--panel-3);
-      }
-      .btn.primary {
-        background: var(--blue);
-        color: var(--cta-ink);
-        border-color: var(--blue);
-        font-weight: 600;
-      }
-      .btn.primary:hover {
-        background: var(--blue-bright);
-        border-color: var(--blue-bright);
-      }
-      .btn:active {
-        transform: translateY(1px);
-      }
-
-      /* hero spec strip */
-      .hstats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        border: 1px solid var(--line);
-        border-bottom: none;
-      }
-      .hstats .cell {
-        padding: 11px 12px;
-        border-bottom: 1px solid var(--line);
-        border-right: 1px solid var(--line);
-      }
-      .hstats .cell:nth-child(4n) {
-        border-right: none;
-      }
-      .hstats .v {
-        font-size: 18px;
-        color: var(--blue-bright);
-        letter-spacing: 0.01em;
-      }
-      .hstats .k {
-        font-size: 8.5px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ink-faint);
-        margin-top: 3px;
-      }
-      @media (max-width: 520px) {
-        .hstats {
-          grid-template-columns: repeat(2, 1fr);
-        }
-        .hstats .cell:nth-child(4n) {
-          border-right: 1px solid var(--line);
-        }
-        .hstats .cell:nth-child(2n) {
-          border-right: none;
-        }
-      }
-
-      /* ============================================================
-   THE DEVICE (cm-1, rendered in css)
-   ============================================================ */
-      .device-stage {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .device-stage::before {
-        /* soft contact shadow */
-        content: "";
-        position: absolute;
-        left: 6%;
-        right: 6%;
-        bottom: 2%;
-        height: 30px;
-        background: #000;
-        filter: blur(26px);
-        opacity: 0.55;
-        z-index: 0;
-      }
-      .device {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        max-width: 560px;
-        aspect-ratio: 540 / 250;
-        background: var(--blue-core);
-        border: 1px solid #2c69ad;
-        box-shadow:
-          inset 0 1px 0 #3d83c6,
-          inset 0 -2px 0 #173d6b,
-          inset 2px 0 0 #1d4d85,
-          inset -2px 0 0 #1d4d85;
-        display: grid;
-        grid-template-columns: 78px 1fr 46px 118px 16px;
-        gap: 8px;
-        padding: 10px;
-      }
-      @media (max-width: 560px) {
-        .device {
-          grid-template-columns: 64px 1fr 36px;
-          grid-auto-rows: min-content;
-        }
-        .device .col-right,
-        .device .col-grille {
-          display: none;
-        }
-      }
-
-      .dlabel {
-        font-size: 7px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: #bcd9f5;
-        opacity: 0.85;
-        user-select: none;
-        margin-bottom: 3px;
-      }
-
-      /* column: button grid (2x4) */
-      .col-pads {
-        display: flex;
-        flex-direction: column;
-      }
-      .pads {
-        flex: 1;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: repeat(4, 1fr);
-        gap: 6px;
-      }
-      .pad {
-        background: var(--blue-dim);
-        border: 1px solid #2f6aae;
-        box-shadow:
-          inset 0 1px 0 #3a7cc0,
-          inset 0 -2px 0 #143a64;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: none;
-        position: relative;
-        min-height: 0;
-      }
-      .pad:hover {
-        background: #246098;
-      }
-      .pad:active {
-        background: var(--blue-bright);
-        box-shadow: inset 0 0 0 1px #fff;
-      }
-      .pad i {
-        width: 9px;
-        height: 9px;
-        display: block;
-        opacity: 0.8;
-        background: #cfe6fb;
-      }
-      .pad.dot i {
-        border-radius: 50%;
-      }
-      .pad.rec i {
-        background: var(--amber);
-        border-radius: 50%;
-        box-shadow: 0 0 5px var(--amber);
-      }
-      .pad.tri i {
-        width: 0;
-        height: 0;
-        background: transparent;
-        border-left: 8px solid #cfe6fb;
-        border-top: 5px solid transparent;
-        border-bottom: 5px solid transparent;
-      }
-
-      /* column: center (LCD + 2 knobs) */
-      .col-center {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        min-width: 0;
-      }
-      .lcd {
-        background: #06121f;
-        border: 1px solid #0a3252;
-        box-shadow:
-          inset 0 0 0 1px #0a2238,
-          inset 0 0 18px rgba(0, 0, 0, 0.7);
-        position: relative;
-        overflow: hidden;
-        height: 64px;
-        display: flex;
-        align-items: stretch;
-      }
-      .lcd canvas {
-        width: 100%;
-        height: 100%;
-        display: block;
-        image-rendering: pixelated;
-      }
-      .lcd .lcd-tag {
-        position: absolute;
-        top: 4px;
-        left: 6px;
-        z-index: 2;
-        font-family: "Press Start 2P", monospace;
-        font-size: 6px;
-        color: var(--screen-blue);
-        text-shadow: 0 0 6px var(--screen-blue);
-        letter-spacing: 0;
-      }
-      .lcd .lcd-rec {
-        position: absolute;
-        top: 5px;
-        right: 6px;
-        z-index: 2;
-        width: 6px;
-        height: 6px;
-        background: var(--amber);
-        border-radius: 50%;
-        box-shadow: 0 0 6px var(--amber);
-        animation: blink 1.1s step-end infinite;
-      }
-      .center-knobs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        flex: 1;
-      }
-      .knobwrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-      }
-
-      /* knob */
-      .knob {
-        --rot: -130deg;
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 50% 38%, #3a7cc0 0%, #235594 46%, #173d6b 100%);
-        border: 1px solid #2c69ad;
-        box-shadow:
-          0 2px 4px rgba(0, 0, 0, 0.5),
-          inset 0 1px 0 #4a8ace,
-          inset 0 -3px 6px #133458;
-        position: relative;
-        cursor: grab;
-        flex: none;
-      }
-      .knob.lg {
-        width: 58px;
-        height: 58px;
-      }
-      .knob::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 6px;
-        width: 2px;
-        height: 38%;
-        background: #dcecfb;
-        transform: translateX(-50%);
-        transform-origin: bottom center;
-        box-shadow: 0 0 4px rgba(220, 236, 251, 0.7);
-      }
-      .knob {
-        transform: rotate(var(--rot));
-      }
-      .knob::after {
-        /* indicator rotates with knob via parent rotate */
-      }
-      .ticks {
-        position: absolute;
-        inset: -7px;
-        border-radius: 50%;
-        background: conic-gradient(from -135deg, transparent 0, transparent 0);
-      }
-
-      /* column: fader */
-      .col-fader {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      }
-      .fader-track {
-        flex: 1;
-        width: 8px;
-        background: #0c2438;
-        border: 1px solid #0a3252;
-        position: relative;
-        margin: 6px 0;
-        box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6);
-      }
-      .fader-cap {
-        position: absolute;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 30px;
-        height: 16px;
-        top: 38%;
-        background: linear-gradient(#3a7cc0, #1d4d85);
-        border: 1px solid #2c69ad;
-        box-shadow:
-          0 2px 4px rgba(0, 0, 0, 0.5),
-          inset 0 1px 0 #4a8ace;
-        cursor: ns-resize;
-      }
-      .fader-cap::after {
-        content: "";
-        position: absolute;
-        left: 4px;
-        right: 4px;
-        top: 50%;
-        height: 2px;
-        background: #0c2438;
-      }
-
-      /* column: right (big knob + vu) */
-      .col-right {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .rblock {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-      }
-      .vu {
-        display: flex;
-        gap: 2px;
-        align-items: flex-end;
-        height: 30px;
-      }
-      .vu .seg {
-        width: 6px;
-        height: 100%;
-        background: #123451;
-      }
-      .vu .seg.on {
-        background: var(--green);
-      }
-      .vu .seg.mid {
-        background: var(--screen-blue);
-      }
-      .vu .seg.peak {
-        background: var(--amber);
-      }
-
-      /* column: grille */
-      .col-grille {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 3px;
-      }
-      .col-grille .hole {
-        height: 3px;
-        background: #163e69;
-        box-shadow: inset 0 1px 0 #0e2c4d;
-      }
-
-      .device-foot {
-        position: absolute;
-        right: 14px;
-        bottom: 7px;
-        z-index: 2;
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 700;
-        font-size: 11px;
-        color: #bcd9f5;
-        letter-spacing: 0.06em;
-        opacity: 0.8;
-      }
-
-      /* ============================================================
-   TICKER
-   ============================================================ */
-      .ticker {
-        border-bottom: 1px solid var(--line-2);
-        background: var(--chrome);
-        overflow: hidden;
-        white-space: nowrap;
-        height: 34px;
-        display: flex;
-        align-items: center;
-      }
-      .ticker-track {
-        display: inline-flex;
-        gap: 0;
-        animation: marquee 38s linear infinite;
-      }
-      .ticker-track span {
-        font-size: 10px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ink-dim);
-        padding: 0 22px;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .ticker-track span b {
-        color: var(--blue-bright);
-        font-weight: 500;
-      }
-      .ticker .star {
-        color: var(--amber);
-      }
-      @keyframes marquee {
-        from {
-          transform: translateX(0);
-        }
-        to {
-          transform: translateX(-50%);
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .ticker-track {
-          animation: none;
-        }
-      }
-
-      /* ============================================================
-   SECTION SCAFFOLD
-   ============================================================ */
-      .section {
-        border-bottom: 1px solid var(--line-2);
-      }
-      .section-head {
+        gap: 6px 24px;
+        min-height: 52px;
+        padding: 4px 6px;
+      }
+      .name {
         display: flex;
         align-items: baseline;
-        gap: 16px;
-        padding: 18px 0 16px;
-        border-bottom: 1px solid var(--line);
-        flex-wrap: wrap;
-      }
-      .section-head .no {
-        font-family: "Archivo", sans-serif;
+        gap: 10px;
+        font-family: var(--sans);
         font-stretch: 125%;
-        font-weight: 800;
-        font-size: 13px;
-        color: var(--blue-bright);
+        font-weight: 750;
+        font-size: 19px;
+        letter-spacing: -0.01em;
       }
-      .section-head h2 {
-        font-family: "Archivo", sans-serif;
-        font-weight: 700;
-        text-transform: lowercase;
-        font-size: clamp(22px, 3vw, 34px);
-        letter-spacing: -0.02em;
-        color: var(--ink);
+      .name span {
+        font-weight: 450;
+        font-size: 14px;
+        color: var(--silk-dim);
+        letter-spacing: 0.02em;
       }
-      .section-head .meta {
-        margin-left: auto;
+      .said {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        min-width: 0;
+      }
+      .clock {
+        white-space: nowrap;
+      }
+      .front {
+        display: grid;
+        grid-template-columns: 156px minmax(0, 1fr);
+        gap: 3px;
+        padding: 3px;
+        border-radius: 6px;
+        background: var(--seam);
+      }
+      /* A module: one plate screwed into the front, with a seam round it */
+      .mod {
+        position: relative;
+        min-width: 0;
+        border-radius: 4px;
+        background: linear-gradient(174deg, var(--body-hi), var(--body) 45%, var(--body-lo));
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      }
+      .pad {
+        padding: 18px 20px 20px;
+      }
+      .mod h1,
+      .mod h2 {
+        font-size: 17px;
+      }
+      .page {
+        display: grid;
+        gap: 3px;
+        align-content: stretch;
+        min-width: 0;
       }
 
-      /* ============================================================
-   SPEC GRID
-   ============================================================ */
-      .specgrid {
+      /* ============ ROUND KEYS ============ */
+      .keys {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: repeat(4, 118px) minmax(150px, 1fr);
+        gap: 3px;
+      }
+      /* How full the shelf is: one bar for each twentieth */
+      .shelfmeter {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 34px;
+        gap: 12px;
+        padding: 16px 16px 18px;
+        font-size: 13px;
+      }
+      .shelfmeter strong {
+        display: block;
+        font: 650 19px var(--sans);
+        font-stretch: 118%;
+      }
+      .shelfmeter .bars {
+        max-height: 268px;
+        display: grid;
+        gap: 3px;
+        padding: 5px;
+        border-radius: 4px;
+        background: #0a2747;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+      }
+      .shelfmeter i {
+        border-radius: 1px;
+        background: #143a64;
+      }
+      .shelfmeter i.on {
+        background: var(--lit);
+      }
+      .shelfmeter i.high {
+        background: var(--orange);
+      }
+      .keys nav,
+      .keys .side {
+        display: contents;
+      }
+      .key {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 7px;
+        color: var(--silk);
+        text-decoration: none;
+        font-size: 12px;
+        line-height: 1;
+        touch-action: manipulation;
+      }
+      .dome {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(150deg, var(--cap-hi), var(--cap-lo) 70%);
+        box-shadow:
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+          inset 0 -2px 2px rgba(0, 0, 0, 0.18),
+          0 0 0 1px rgba(10, 43, 79, 0.5),
+          0 5px 0 -1px #11406f,
+          0 9px 9px -2px rgba(5, 22, 42, 0.65);
+        transition: translate var(--press) linear;
+      }
+      .dome svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+      }
+      .key:hover .dome {
+        background: linear-gradient(150deg, #4a98e2, #2670bd 70%);
+      }
+      .key:active .dome,
+      .key[aria-current="page"] .dome,
+      .key[aria-pressed="true"] .dome {
+        translate: 0 4px;
+        box-shadow:
+          inset 0 2px 5px rgba(5, 22, 42, 0.55),
+          0 0 0 1px rgba(10, 43, 79, 0.7),
+          0 1px 0 #11406f;
+      }
+      /* A key that is on stays down and lights up */
+      .key[aria-current="page"] .dome,
+      .key[aria-pressed="true"] .dome {
+        background: var(--lit);
+        color: #123d6b;
+        box-shadow:
+          inset 0 1px 3px rgba(5, 22, 42, 0.4),
+          0 0 0 1px rgba(10, 43, 79, 0.7),
+          0 0 16px rgba(214, 236, 255, 0.55);
+      }
+      .key[aria-current="page"] {
+        font-weight: 600;
+      }
+
+      /* ============ LAMPS, SLABS, BUTTONS ============ */
+      .lamp {
+        flex: none;
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #0f3a68;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+      }
+      .lamp.on {
+        background: var(--lit);
+        box-shadow: 0 0 8px rgba(214, 236, 255, 0.9);
+      }
+      .lamp.bad {
+        background: var(--orange);
+        box-shadow:
+          0 0 0 2px #0a2747,
+          0 0 9px rgba(255, 106, 43, 0.8);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 5px;
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--silk);
+        background: linear-gradient(175deg, #2f78c4, #1f61a6);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.4),
+          0 3px 0 #0e3763,
+          0 0 0 1px rgba(10, 43, 79, 0.8);
+        transition: translate var(--press) linear;
+      }
+      .btn:hover:not(:disabled) {
+        background: #2f74bb;
+      }
+      .btn.main {
+        color: var(--on-cream);
+        background: linear-gradient(175deg, #f8f5ec, var(--cream));
+        box-shadow:
+          inset 0 1px 0 #fff,
+          0 3px 0 #a29b89,
+          0 0 0 1px rgba(10, 43, 79, 0.8);
+      }
+      .btn.main:hover:not(:disabled) {
+        background: #fff;
+      }
+      .btn:active:not(:disabled),
+      .btn[aria-pressed="true"] {
+        translate: 0 3px;
+        box-shadow:
+          inset 0 1px 3px rgba(5, 22, 42, 0.5),
+          0 0 0 1px rgba(10, 43, 79, 0.8);
+      }
+      .btn[aria-pressed="true"] {
+        color: #123d6b;
+        background: var(--lit);
+      }
+      .btn:disabled,
+      .slab:disabled {
+        color: #a9c6e4;
+        background: var(--body-lo);
+        box-shadow: inset 0 0 0 1px rgba(10, 43, 79, 0.8);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* ============ DECK ============ */
+      .deck {
+        grid-template-columns: minmax(0, 11fr) minmax(0, 9fr) 124px 158px;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .bay {
+        grid-row: span 2;
+        display: grid;
+        grid-template-rows: 1fr auto;
+      }
+      .slot {
+        padding: 18px 20px 14px;
+        display: grid;
+        gap: 14px;
+        align-content: center;
+      }
+      /* The recess the cartridge sits in */
+      .cradle {
+        padding: 12px;
+        border-radius: 10px;
+        background: #0c2d51;
+        box-shadow:
+          inset 0 5px 10px rgba(2, 12, 24, 0.75),
+          0 1px 0 rgba(255, 255, 255, 0.25);
+      }
+      .cradle svg {
+        display: block;
+        width: 100%;
+        max-height: 300px;
+        margin-inline: auto;
+      }
+      .cradle.in svg {
+        animation: drop 160ms steps(5, end);
+      }
+      @keyframes drop {
+        from {
+          translate: 0 -26px;
+        }
+      }
+      .tell {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+      }
+      .tell > p:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+      .counter {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        white-space: nowrap;
+      }
+      .counter b {
+        display: grid;
+        place-items: center;
+        width: 21px;
+        height: 30px;
+        border-radius: 2px;
+        font-weight: 500;
+        font-size: 18px;
+        color: #f4f4f0;
+        background: linear-gradient(#0a0c0f, #2a2f35 48%, #14171b 52%, #07090b);
+      }
+      .counter b.tenth {
+        color: var(--on-cream);
+        background: linear-gradient(#b9b3a4, #fbf8f0 48%, #e9e4d7 52%, #a8a292);
+      }
+      .counter i {
+        font-style: normal;
+        margin-left: 8px;
+      }
+      .slabs {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        border-left: 1px solid var(--line);
+        gap: 3px;
+        padding-top: 3px;
+        background: var(--seam);
       }
-      @media (max-width: 880px) {
-        .specgrid {
-          grid-template-columns: repeat(2, 1fr);
-        }
+      .slab {
+        display: grid;
+        gap: 10px;
+        align-content: space-between;
+        justify-items: start;
+        min-height: 82px;
+        padding: 12px 14px;
+        text-align: left;
+        line-height: 1.2;
+        background: linear-gradient(176deg, #2c74bf, #2467b0 60%, #1d5a9d);
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -5px 0 rgba(8, 38, 72, 0.5);
       }
-      @media (max-width: 460px) {
-        .specgrid {
-          grid-template-columns: 1fr;
-        }
+      .slab:first-child {
+        border-radius: 0 0 0 4px;
       }
-      .spec {
-        border-right: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-        padding: 18px 16px 16px;
-        position: relative;
-        min-height: 128px;
+      .slab:last-child {
+        border-radius: 0 0 4px 0;
+      }
+      .slab svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+      .slab:not(:disabled) svg.rec {
+        color: var(--orange);
+      }
+      .slab:hover:not(:disabled) {
+        background: #2f78c4;
+      }
+      .slab:active:not(:disabled),
+      .slab[aria-pressed="true"] {
+        padding-top: 16px;
+        box-shadow:
+          inset 0 4px 6px rgba(5, 22, 42, 0.5),
+          inset 0 -1px 0 rgba(8, 38, 72, 0.5);
+      }
+
+      .screen {
+        padding: 16px 18px 14px;
+      }
+      .screen canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 96 / 47;
+      }
+      .legend {
         display: flex;
-        flex-direction: column;
+        flex-wrap: wrap;
+        gap: 2px 18px;
+        margin-bottom: 12px;
+        font-size: 12px;
       }
-      .spec:hover {
-        background: var(--panel);
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
       }
-      .spec .idx {
+      .needs {
+        display: grid;
+        align-content: center;
+        gap: 14px;
+      }
+      .need {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+      }
+      .need .lamp {
+        margin-top: 6px;
+      }
+      .need h2,
+      .need p,
+      .need .row {
+        grid-column: 2;
+      }
+      .need .lamp {
+        grid-row: 1;
+        grid-column: 1;
+      }
+      .need .row {
+        margin-top: 8px;
+      }
+      .need + .need {
+        padding-top: 14px;
+        border-top: 1px solid rgba(10, 43, 79, 0.75);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      /* Fader and dials: a native range input does the work, invisibly, on top of the moulding */
+      .ctl {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        padding: 16px 8px 14px;
+        text-align: center;
+      }
+      .ctl label {
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .ctl output {
+        font-family: var(--sans);
+        font-stretch: 118%;
+        font-weight: 650;
+        font-size: 17px;
+        line-height: 1.1;
+      }
+      .ctl small {
+        display: block;
+        font: 400 12px/1.3 var(--mono);
+        color: var(--silk-dim);
+      }
+      .ctl input {
         position: absolute;
-        top: 10px;
-        right: 12px;
-        font-size: 9px;
-        color: var(--ink-faint);
-        letter-spacing: 0.1em;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        opacity: 0;
+        cursor: grab;
       }
-      .spec .k {
-        font-size: 9px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+      .ctl input:active {
+        cursor: grabbing;
+      }
+      .ctl :has(> input:focus-visible) {
+        outline: 3px solid var(--lit);
+        outline-offset: 4px;
+      }
+      .fader {
+        grid-row: span 2;
+        grid-template-rows: auto 1fr auto;
+      }
+      .track {
+        position: relative;
+        width: 76px;
+        min-height: 210px;
+        height: 100%;
+        border-radius: 6px;
+      }
+      .track::before {
+        content: "";
+        position: absolute;
+        inset: 0 calc(50% - 6px);
+        border-radius: 6px;
+        background: var(--glass);
+        box-shadow:
+          inset 0 3px 5px #000,
+          0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      .track::after {
+        content: "";
+        position: absolute;
+        inset: 17px 6px;
+        background:
+          repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px calc((100% - 1px) / 6))
+            left / 14px 100% no-repeat,
+          repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px calc((100% - 1px) / 6))
+            right / 14px 100% no-repeat;
+      }
+      .track input {
+        writing-mode: vertical-lr;
+        direction: rtl;
+        z-index: 2;
+      }
+      .thumb {
+        position: absolute;
+        z-index: 1;
+        left: 2px;
+        right: 2px;
+        height: 34px;
+        bottom: calc(var(--at) * (100% - 34px));
+        border-radius: 8px;
+        background: linear-gradient(175deg, #4c9ae4, #2a70ba 55%, #1f60a5);
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+          0 7px 10px -1px rgba(3, 16, 32, 0.75),
+          0 0 0 1px rgba(10, 43, 79, 0.6);
+      }
+      .thumb::after {
+        content: "";
+        position: absolute;
+        inset: 15px 8px auto;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--lit);
+      }
+      .dial {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        background: var(--seam);
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      .dial i {
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        background: linear-gradient(150deg, #469 0, #4796e1 0, #2369b4 65%);
+        box-shadow:
+          inset 0 2px 1px rgba(255, 255, 255, 0.5),
+          0 6px 10px rgba(3, 16, 32, 0.8);
+      }
+      /* The grip turns; the light on it doesn't */
+      .dial b {
+        position: absolute;
+        inset: 6px;
+        rotate: calc(-135deg + var(--at) * 270deg);
+      }
+      .dial b::before {
+        content: "";
+        position: absolute;
+        inset: 5px calc(50% - 11px);
+        border-radius: 11px;
+        background: #2f7ac8;
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.28),
+          0 0 7px rgba(3, 16, 32, 0.6);
+      }
+      .dial b::after {
+        content: "";
+        position: absolute;
+        top: 11px;
+        left: calc(50% - 4px);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lit);
+      }
+
+      /* ============ GRILLE: every hole is one night of one source ============ */
+      .grille {
+        grid-column: 1 / -1;
+      }
+      .grille header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 24px;
+        margin-bottom: 10px;
+      }
+      .holes {
+        display: grid;
+        grid-template-columns: 104px repeat(var(--nights), minmax(0, 1fr)) 92px;
+        align-items: center;
+      }
+      .holes [role="row"],
+      .holes .days {
+        display: contents;
+      }
+      .holes .day {
+        font-size: 12px;
+        text-align: center;
+        white-space: nowrap;
+        color: var(--silk-dim);
+      }
+      .holes .sum {
+        white-space: nowrap;
+        text-align: right;
+        font-size: 13px;
+      }
+      .hole {
+        display: grid;
+        place-items: center;
+        height: 26px;
+        width: 100%;
+        border-radius: 4px;
+      }
+      .hole i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #092542;
+        box-shadow:
+          inset 0 2px 2px rgba(0, 0, 0, 0.6),
+          0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      /* Good nights are the quiet ones */
+      .ok i {
+        scale: 0.78;
+        background: #c3def7;
+        box-shadow: none;
+      }
+      .failed i {
+        border-radius: 2px;
+        rotate: 45deg;
+        scale: 0.92;
+        background: var(--orange);
+        box-shadow: 0 0 0 2px #0a2747;
+      }
+      .queued i {
+        background: #092542;
+        box-shadow: inset 0 0 0 2px var(--lit);
+      }
+      .rec i {
+        background: linear-gradient(to top, var(--lit) var(--part), #092542 var(--part));
+        box-shadow: 0 0 0 2px var(--lit);
+      }
+      .hole:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .hole[aria-selected="true"] {
+        background: var(--seam);
+        box-shadow: 0 0 0 2px var(--lit);
+      }
+      .grille .legend {
+        margin: 10px 0 0;
+      }
+      .grille .legend .hole {
+        width: auto;
+        height: auto;
+      }
+
+      /* ============ ON THE DESK ============ */
+      .desk {
+        margin-top: 34px;
+      }
+      .desk header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 24px;
+        margin-bottom: 16px;
+      }
+      .desk h2 {
+        font-size: 20px;
+      }
+      .desk header p {
         color: var(--ink-dim);
       }
-      .spec .v {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 700;
-        font-size: 30px;
-        color: var(--ink);
-        margin-top: auto;
-        letter-spacing: -0.01em;
-        line-height: 1;
-      }
-      .spec .v .u {
-        font-family: "IBM Plex Mono", monospace;
-        font-weight: 400;
-        font-size: 12px;
-        color: var(--blue-bright);
-        margin-left: 5px;
-        letter-spacing: 0;
-      }
-      .spec .d {
-        font-size: 10px;
-        color: var(--ink-faint);
-        margin-top: 8px;
-        line-height: 1.45;
-      }
-
-      /* ============================================================
-   MODULES (sequencer + crt diagnostics)
-   ============================================================ */
-      .modules {
+      .tonight {
         display: grid;
-        grid-template-columns: 1.55fr 1fr;
-        gap: 0;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 20px;
+        padding: 0;
+        list-style: none;
       }
-      @media (max-width: 980px) {
-        .modules {
-          grid-template-columns: 1fr;
-        }
+      .tape {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
       }
-      .module {
-        border-right: 1px solid var(--line);
-        padding: 22px 20px;
+      .tape svg {
+        display: block;
+        width: 100%;
+        filter: drop-shadow(0 9px 8px var(--drop));
+        transition: translate var(--press) linear;
       }
-      .module:last-child {
-        border-right: none;
+      .tape:hover svg {
+        translate: 0 -5px;
       }
-      @media (max-width: 980px) {
-        .module {
-          border-right: none;
-          border-bottom: 1px solid var(--line);
-        }
+      .tape strong,
+      .tape span:not(.gone) {
+        display: block;
+      }
+      .tape strong {
+        font-weight: 600;
+      }
+      .tape span span {
+        color: var(--ink-dim);
+      }
+      .tape .alarm {
+        color: var(--alarm);
+      }
+      /* Where a cartridge was before it went in the deck */
+      .gone {
+        aspect-ratio: 250 / 254;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        border: 1.5px dashed var(--desk-line);
+        color: var(--ink-dim);
       }
 
-      .mod-head {
+      /* ============ TAPES PAGE ============ */
+      .library {
+        grid-template-columns: minmax(0, 1fr) 312px;
+        grid-template-rows: auto 1fr;
+      }
+      .library > .pad:first-child {
+        grid-column: 1 / -1;
+      }
+      .tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 14px 24px;
+      }
+      .rack {
+        padding: 6px 14px 24px;
+      }
+      .rack h2 {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 16px 0 8px;
+        font-size: 15px;
+      }
+      .rack h2 span {
+        font: 400 13px var(--mono);
+      }
+      .shelf {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 1px;
+        padding: 10px 6px 0 8px;
+        border-radius: 5px 5px 2px 2px;
+        background: #0c2d51;
+        box-shadow:
+          inset 0 6px 10px rgba(2, 12, 24, 0.7),
+          0 5px 0 #2d73ba,
+          0 6px 0 rgba(255, 255, 255, 0.2);
+      }
+      .spine {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex: 0 0 24px;
+        height: 104px;
+        padding: 9px 0 7px;
+        writing-mode: vertical-rl;
+        font-size: 12px;
+        line-height: 24px;
+        border-radius: 2px 2px 0 0;
+        color: var(--on-cream);
+        background: linear-gradient(
+          to bottom,
+          var(--cream) 0 72%,
+          #2368b2 72% 78%,
+          var(--teal) 78% 84%,
+          var(--cream) 84%
+        );
+        box-shadow:
+          inset 1px 0 0 #fff,
+          inset -1px 0 0 var(--cream-lo);
+        transition: translate var(--press) linear;
+      }
+      .spine.locked {
+        color: var(--lit);
+        background: linear-gradient(to bottom, #20292f 0 72%, #5aa7ea 72% 78%, var(--teal) 78% 84%, #20292f 84%);
+        box-shadow:
+          inset 1px 0 0 #4b5963,
+          inset -1px 0 0 #10161a;
+      }
+      .spine.failed {
+        color: var(--on-orange);
+        background: var(--orange);
+        box-shadow:
+          inset 1px 0 0 #ffa57c,
+          inset -1px 0 0 #b9410f;
+      }
+      .spine:hover {
+        translate: 0 -5px;
+      }
+      .spine[aria-pressed="true"] {
+        translate: 0 -9px;
+        outline: 2px solid var(--lit);
+        outline-offset: 0;
+      }
+      .detail {
+        display: grid;
+        align-content: start;
+        gap: 18px;
+      }
+      .detail > div {
+        position: sticky;
+        top: 16px;
+        display: grid;
+        gap: 18px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 7px 20px;
+      }
+      dt {
+        color: var(--silk-dim);
+      }
+      dd {
+        text-align: right;
+      }
+
+      /* ============ LOG PAGE ============ */
+      .glass {
+        overflow: hidden;
+        margin-top: 16px;
+        padding: 10px 20px 18px;
+        border-radius: 8px;
+        color: var(--amber);
+        background: var(--glass);
+        box-shadow:
+          inset 0 5px 12px #000,
+          0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+      .glass table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .glass th {
+        text-align: left;
+        font-weight: 500;
+        color: var(--amber-dim);
+        border-bottom: 1px solid #6d3f16;
+      }
+      .glass :is(th, td) {
+        padding: 9px 14px 9px 0;
+        vertical-align: top;
+      }
+      .glass tr + tr td {
+        border-top: 1px solid #2c1c0e;
+      }
+      .glass td:first-child {
+        white-space: nowrap;
+      }
+      .glass .bad td {
+        color: var(--on-orange);
+        background: var(--orange);
+      }
+      .glass .bad td:first-child {
+        box-shadow: -8px 0 0 var(--orange);
+      }
+      .glass p {
+        padding: 24px 0;
+      }
+
+      /* ============ FORMS ============ */
+      .field {
+        display: grid;
+        gap: 6px;
+        align-content: start;
+      }
+      .field > input,
+      .field > select {
+        min-height: 44px;
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 4px;
+        color: var(--lit);
+        background-color: #0c2d51;
+        box-shadow:
+          inset 0 2px 5px rgba(2, 12, 24, 0.8),
+          0 0 0 1px #7fb0de;
+        color-scheme: dark;
+      }
+      .field ::placeholder {
+        color: #a9c6e4;
+        opacity: 1;
+      }
+      .field [aria-invalid="true"] {
+        box-shadow:
+          inset 0 2px 5px rgba(2, 12, 24, 0.8),
+          0 0 0 3px var(--orange);
+      }
+      .field small,
+      .hint {
+        font-size: 13px;
+        color: var(--silk-dim);
+      }
+      .field .error {
+        padding: 4px 8px;
+        border-radius: 3px;
+        color: var(--on-orange);
+        background: var(--orange);
+      }
+      .setup {
+        grid-template-rows: 1fr auto;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .setup > :last-child {
+        grid-column: 1 / -1;
+      }
+      .stack {
+        display: grid;
+        gap: 20px;
+        align-content: start;
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 52px;
+      }
+      .switch + .switch {
+        border-top: 1px solid rgba(10, 43, 79, 0.75);
+      }
+      .switch small {
+        display: block;
+        color: var(--silk-dim);
+        font-size: 13px;
+      }
+      .rocker {
+        position: relative;
+        flex: none;
+        width: 66px;
+        height: 32px;
+        border-radius: 5px;
+        background: #0c2d51;
+        box-shadow:
+          inset 0 3px 6px rgba(2, 12, 24, 0.9),
+          0 1px 0 rgba(255, 255, 255, 0.25);
+      }
+      .rocker::before {
+        content: "off";
+        position: absolute;
+        inset: 3px 30px 3px 3px;
+        display: grid;
+        place-items: center;
+        border-radius: 3px;
+        font-size: 12px;
+        background: linear-gradient(175deg, #2c74bf, #2161a7);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .switch input:checked + .rocker::before {
+        content: "on";
+        inset: 3px 3px 3px 30px;
+        color: #123d6b;
+        background: var(--lit);
+      }
+      .switch input:focus-visible + .rocker {
+        outline: 3px solid var(--lit);
+        outline-offset: 2px;
+      }
+
+      /* ============ PARTS PAGE ============ */
+      .parts {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .parts > * {
+        grid-column: span 2;
+      }
+      .parts > .wide {
+        grid-column: span 3;
+      }
+      .parts > .full {
+        grid-column: 1 / -1;
+      }
+      .parts h2 {
+        margin-bottom: 14px;
+      }
+      .parts .note {
+        margin-top: 14px;
+        color: var(--silk-dim);
+        font-size: 13px;
+      }
+      .parts .trio {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .parts .trio svg,
+      .parts .trio canvas {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      .parts .key {
+        width: 92px;
+        height: 98px;
+      }
+      .parts .slabs {
+        border-radius: 4px;
+        padding: 3px;
+      }
+
+      /* ============ RESTORE DIALOG ============ */
+      dialog {
+        margin: auto;
+        width: min(470px, calc(100vw - 24px));
+        padding: 24px;
+        border: 0;
+        border-radius: 10px;
+        color: var(--silk);
+        background: linear-gradient(172deg, var(--body-hi), var(--body) 30%, var(--body-lo));
+        box-shadow:
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+          0 0 0 1px var(--seam),
+          0 30px 60px #000;
+      }
+      dialog::backdrop {
+        background: rgba(6, 12, 20, 0.72);
+      }
+      dialog h2 {
+        margin-bottom: 8px;
+        font-size: 19px;
+      }
+      dialog fieldset {
+        margin: 18px 0 22px;
+        padding: 0;
+        border: 0;
+      }
+      dialog legend {
+        margin-bottom: 4px;
+      }
+      .choice {
         display: flex;
         align-items: center;
         gap: 12px;
-        margin-bottom: 18px;
-        flex-wrap: wrap;
+        min-height: 48px;
       }
-      .mod-head h3 {
-        font-family: "Archivo", sans-serif;
-        font-weight: 700;
-        font-size: 16px;
-        text-transform: lowercase;
-        letter-spacing: -0.01em;
-      }
-      .mod-head .ctrls {
-        margin-left: auto;
-        display: flex;
-        gap: 0;
-      }
-      .tinybtn {
-        font-size: 9px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        padding: 7px 11px;
-        border: 1px solid var(--line-2);
-        background: var(--panel-2);
-        color: var(--ink);
-        cursor: pointer;
-        transition: none;
-      }
-      .tinybtn + .tinybtn {
-        border-left: none;
-      }
-      .tinybtn:hover {
-        background: var(--panel-3);
-      }
-      .tinybtn.on {
-        background: var(--blue);
-        color: var(--cta-ink);
-        border-color: var(--blue);
+      .choice input {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        accent-color: var(--orange);
       }
 
-      /* sequencer */
-      .seq {
-        background: #0c0d0f;
-        border: 1px solid var(--line-2);
-        padding: 12px;
-      }
-      /* seq is always a dark display — its inner text uses fixed screen grays */
-      .seq .rname {
-        color: #9a9b95 !important;
-      }
-      .seq .seq-ruler .nums span {
-        color: #73746f;
-      }
-      .seq .lbl {
-        color: #9a9b95;
-      }
-      .seq .lbl.dim {
-        color: #74756f;
-      }
-      .seq-rowlabels {
-      }
-      .seq-grid {
-        display: grid;
-        gap: 6px;
-      }
-      .seq-row {
-        display: grid;
-        grid-template-columns: 46px 1fr;
-        gap: 8px;
-        align-items: center;
-      }
-      .seq-row .rname {
-        font-size: 9px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--ink-dim);
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(16, 1fr);
-        gap: 4px;
-      }
-      .step {
-        aspect-ratio: 1/1;
-        background: #15171a;
-        border: 1px solid #232427;
-        cursor: pointer;
-        transition: none;
-        position: relative;
-        padding: 0;
-        min-width: 0;
-        border-radius: 0;
-      }
-      .step:focus-visible {
-        outline: 2px solid var(--amber);
-        outline-offset: 1px;
-        z-index: 1;
-      }
-      .step:nth-child(4n + 1) {
-        border-left: 1px solid #34363a;
-      }
-      .step:hover {
-        border-color: var(--blue-dim);
-      }
-      .step.on {
-        background: var(--screen-blue);
-        border-color: #9fd4ff;
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-      }
-      .step.play {
-        outline: 1px solid var(--screen-blue);
-        outline-offset: -1px;
-      }
-      .step.on.play {
-        background: #9fd4ff;
-        box-shadow: 0 0 9px var(--screen-blue);
-      }
-      /* Phones: two rows of eight, so each step is big enough to tap */
-      @media (max-width: 560px) {
-        .seq-grid {
-          gap: 12px;
+      /* ============ SMALLER SCREENS ============ */
+      @media (max-width: 1160px) {
+        .front {
+          grid-template-columns: minmax(0, 1fr);
         }
-        .seq-row {
-          grid-template-columns: 22px 1fr;
-          gap: 6px;
-        }
-        .steps {
+        .keys {
           grid-template-columns: repeat(8, 1fr);
-          gap: 3px;
+          grid-template-rows: 92px;
         }
-        .seq .seq-ruler {
+        .shelfmeter {
           display: none;
         }
-      }
-      .seq-ruler {
-        display: grid;
-        grid-template-columns: 46px 1fr;
-        gap: 8px;
-        margin-bottom: 8px;
-      }
-      .seq-ruler .nums {
-        display: grid;
-        grid-template-columns: repeat(16, 1fr);
-        gap: 4px;
-      }
-      .seq-ruler .nums span {
-        font-size: 8px;
-        color: var(--ink-faint);
-        text-align: center;
-      }
-      .seq-ruler .nums span.beat {
-        color: var(--screen-blue);
-      }
-      .transport {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-top: 14px;
-        flex-wrap: wrap;
-      }
-      .bpm {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .bpm .display {
-        background: #06121f;
-        border: 1px solid #0a3252;
-        padding: 5px 10px;
-        color: var(--screen-blue);
-        font-size: 15px;
-        letter-spacing: 0.06em;
-        text-shadow: 0 0 7px rgba(107, 182, 245, 0.55);
-        font-variant-numeric: tabular-nums;
-      }
-
-      /* crt diagnostics (amber sub-panel) */
-      .crt {
-        background: #080705;
-        border: 1px solid #1c150a;
-        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
-        padding: 14px;
-        position: relative;
-        overflow: hidden;
-        font-size: 11px;
-        color: var(--amber);
-        text-shadow: 0 0 5px rgba(255, 106, 0, 0.5);
-        letter-spacing: 0.03em;
-        min-height: 200px;
-      }
-      .crt::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: repeating-linear-gradient(rgba(255, 106, 0, 0.04) 0 1px, transparent 1px 3px);
-      }
-      .crt .crt-line {
-        display: flex;
-        justify-content: space-between;
-        padding: 2px 0;
-        border-bottom: 1px dotted rgba(255, 106, 0, 0.18);
-      }
-      .crt .crt-line .k {
-        opacity: 0.8;
-      }
-      .crt .crt-line .v {
-        color: #ffb066;
-      }
-      .crt .crt-title {
-        font-family: "Press Start 2P", monospace;
-        font-size: 8px;
-        margin-bottom: 12px;
-        color: #ffb066;
-        letter-spacing: 0;
-      }
-      .crt .crt-cursor {
-        animation: blink 0.9s step-end infinite;
-      }
-      .crt .barwrap {
-        display: flex;
-        gap: 2px;
-        margin-top: 3px;
-      }
-      .crt .barwrap i {
-        width: 5px;
-        height: 10px;
-        background: #3a2308;
-      }
-      .crt .barwrap i.on {
-        background: var(--amber);
-        box-shadow: 0 0 4px var(--amber);
-      }
-
-      /* ============================================================
-   FEATURE STRIP (three honest claims)
-   ============================================================ */
-      .features {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
-      @media (max-width: 820px) {
-        .features {
-          grid-template-columns: 1fr;
+        .deck {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          grid-template-rows: none;
+        }
+        .bay,
+        .deck > .right {
+          grid-column: span 3;
+        }
+        .bay {
+          grid-row: span 2;
+        }
+        .fader,
+        .deck > .ctl {
+          grid-column: span 2;
+          grid-row: auto;
+          order: 1;
+        }
+        .deck > .grille {
+          order: 2;
+        }
+        .parts > .wide {
+          grid-column: 1 / -1;
+        }
+        .fader .track {
+          min-height: 92px;
+          height: 92px;
+        }
+        .fader .track::after {
+          inset: 17px 6px;
+        }
+        .library {
+          grid-template-columns: minmax(0, 1fr) 300px;
+        }
+        .tonight {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 28px 24px;
         }
       }
-      .feat {
-        padding: 26px 22px;
-        border-right: 1px solid var(--line);
-      }
-      .feat:last-child {
-        border-right: none;
-      }
-      @media (max-width: 820px) {
-        .feat {
-          border-right: none;
-          border-bottom: 1px solid var(--line);
+      @media (max-width: 720px) {
+        .bench {
+          padding: 16px 8px 40px;
         }
-      }
-      .feat .fn {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 900;
-        font-size: 40px;
-        color: var(--blue-deep);
-        -webkit-text-stroke: 1px var(--blue-dim);
-        line-height: 1;
-        margin-bottom: 16px;
-      }
-      .feat h3 {
-        font-family: "Archivo", sans-serif;
-        font-weight: 700;
-        font-size: 18px;
-        text-transform: lowercase;
-        margin-bottom: 8px;
-        letter-spacing: -0.01em;
-      }
-      .feat p {
-        font-size: 12px;
-        color: var(--ink-dim);
-        line-height: 1.55;
-      }
-
-      /* ============================================================
-   ORDER
-   ============================================================ */
-      .order .wrap {
-        padding: 46px 24px;
-      }
-      .order-inner {
-        display: grid;
-        grid-template-columns: 1.3fr 1fr;
-        gap: 0;
-        border: 1px solid var(--line-2);
-      }
-      @media (max-width: 820px) {
-        .order-inner {
-          grid-template-columns: 1fr;
+        .machine {
+          padding: 0 8px 10px;
+          border-radius: 13px;
         }
-      }
-      .order-left {
-        padding: 30px 28px;
-        border-right: 1px solid var(--line-2);
-      }
-      @media (max-width: 820px) {
-        .order-left {
-          border-right: none;
-          border-bottom: 1px solid var(--line-2);
+        .strip {
+          flex-wrap: wrap;
+          justify-content: space-between;
+          padding: 10px 6px 8px;
         }
-      }
-      .order-left .price {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 900;
-        font-size: clamp(44px, 7vw, 76px);
-        line-height: 0.9;
-        letter-spacing: -0.03em;
-        color: var(--ink);
-      }
-      .order-left .price .cur {
-        color: var(--blue-bright);
-        font-size: 0.45em;
-        vertical-align: super;
-      }
-      .order-left .blurb {
-        font-size: 13px;
-        color: var(--ink-dim);
-        margin-top: 14px;
-        max-width: 36ch;
-        line-height: 1.5;
-      }
-      .order-right {
-        padding: 30px 28px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        justify-content: center;
-      }
-      .order-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px dotted var(--line-2);
-        padding-bottom: 9px;
-        font-size: 12px;
-      }
-      .order-row .k {
-        color: var(--ink-dim);
-      }
-      .order-row .v {
-        color: var(--ink);
-      }
-      .order-note {
-        min-height: 1.6em;
-        margin-top: 10px;
-        font-size: 12px;
-      }
-      .order-right .btn {
-        width: 100%;
-        justify-content: center;
-        margin-top: 8px;
-      }
-
-      /* ============================================================
-   FOOTER
-   ============================================================ */
-      footer {
-        background: var(--chrome);
-        padding: 34px 0 30px;
-      }
-      .foot-grid {
-        display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr 1fr;
-        gap: 24px;
-      }
-      @media (max-width: 820px) {
-        .foot-grid {
-          grid-template-columns: 1fr 1fr;
-          gap: 20px;
+        .said {
+          order: 3;
+          flex-basis: 100%;
+          justify-content: space-between;
         }
-      }
-      .foot-brand .mark {
-        width: 18px;
-        height: 18px;
-      }
-      .foot-brand .nm {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 800;
-        font-size: 18px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 12px;
-      }
-      .foot-brand p {
-        font-size: 11px;
-        color: var(--ink-faint);
-        line-height: 1.6;
-        max-width: 30ch;
-      }
-      .foot-col h4 {
-        font-size: 9px;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ink-dim);
-        margin-bottom: 12px;
-      }
-      .foot-col a {
-        display: block;
-        font-size: 12px;
-        color: var(--ink);
-        padding: 4px 0;
-      }
-      .foot-col a:hover {
-        color: var(--blue-bright);
-      }
-      .legal {
-        margin-top: 30px;
-        padding-top: 18px;
-        border-top: 1px solid var(--line);
-        font-size: 9px;
-        color: var(--ink-faint);
-        line-height: 1.7;
-        letter-spacing: 0.03em;
-      }
-      .legal .row {
-        display: flex;
-        justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
-        margin-bottom: 8px;
-      }
-
-      /* staggered load reveal — stepped, mechanical */
-      .reveal {
-        opacity: 0;
-        clip-path: inset(0 100% 0 0);
-        animation: swipe 0.35s steps(7, end) forwards;
-      }
-      @keyframes swipe {
-        to {
-          opacity: 1;
-          clip-path: inset(0 0 0 0);
+        .said:not(:has(#said:not(:empty))) {
+          display: none;
+        }
+        .keys {
+          grid-template-columns: repeat(4, 1fr);
+          grid-template-rows: 84px 84px;
+        }
+        .dome {
+          width: 44px;
+          height: 44px;
+        }
+        .pad {
+          padding: 16px 14px 18px;
+        }
+        .bay,
+        .deck > .right,
+        .library > *,
+        .setup > *,
+        .parts > *,
+        .parts > .wide {
+          grid-column: 1 / -1;
+        }
+        .deck > .right:nth-of-type(2) {
+          order: -1;
+        }
+        .needs {
+          order: -1;
+        }
+        .slot {
+          padding: 14px 12px 12px;
+        }
+        .cradle {
+          padding: 8px;
+        }
+        .slab {
+          padding: 10px 8px 12px;
+          font-size: 13px;
+        }
+        .dial {
+          width: 84px;
+          height: 84px;
+        }
+        .holes {
+          grid-template-columns: 78px repeat(var(--nights), minmax(0, 1fr)) 58px;
+        }
+        .tonight {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px 18px;
+        }
+        .desk {
+          padding-inline: 8px;
+        }
+        .detail > div {
+          position: static;
+        }
+        .library .detail {
+          order: 2;
+        }
+        .library .rack {
+          order: 3;
+        }
+        .rack {
+          padding: 6px 14px 20px;
+        }
+        .glass {
+          margin-inline: -6px;
+          padding-inline: 12px;
+        }
+        .glass :is(th, td) {
+          padding-right: 10px;
+        }
+        .parts .trio {
+          grid-template-columns: minmax(0, 1fr);
+          max-width: 260px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .reveal {
-          opacity: 1;
-          clip-path: none;
-          animation: none;
+        *,
+        *::before {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      @media (forced-colors: active) {
+        .hole i,
+        .lamp,
+        .thumb,
+        .dial b::after {
+          forced-color-adjust: none;
         }
       }
     </style>
   </head>
   <body>
-    <!-- ============ STATUS BAR ============ -->
-    <header class="status">
-      <div class="seg brand"><span class="mark"></span>cobalt</div>
-      <div class="seg hide-sm"><span class="led on"></span><span class="lbl">system online</span></div>
-      <div class="seg hide-sm"><span class="led rec"></span><span class="lbl">rec</span></div>
-      <nav>
-        <a href="#overview" class="active">overview</a>
-        <a href="#spec" class="hide-sm">spec</a>
-        <a href="#system" class="hide-sm">system</a>
-        <a href="#order">order</a>
-      </nav>
-      <div class="seg clock-seg">
-        <span class="lbl dim">utc</span><span class="clock read" id="clock">00:00:00</span>
-      </div>
-      <div class="seg theme-seg">
-        <span class="lbl dim">mode</span>
-        <button class="tog" id="themeTog" aria-label="toggle light and dark mode" title="toggle light / dark">
-          <span class="ic moon" aria-hidden="true">☾</span>
-          <span class="ic sun" aria-hidden="true">☀</span>
-          <span class="tog-knob"></span>
-        </button>
-      </div>
-    </header>
-
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="overview">
-      <div class="wrap">
-        <div class="hero-copy">
-          <div class="kicker reveal" style="animation-delay: 0.02s">
-            <span class="tag blue">cm‑1</span>
-            <span class="tag">field sampler</span>
-            <span class="tag">rev. d</span>
+    <a class="skip" href="#page">skip to the controls</a>
+    <div class="bench">
+      <div class="machine">
+        <header class="strip">
+          <p class="name">cobalt <span>cm-1 backup deck</span></p>
+          <div class="said">
+            <p id="said" role="status"></p>
+            <button class="btn" id="undo" type="button" hidden>undo</button>
           </div>
-          <h1 class="designation reveal" style="animation-delay: 0.06s">field<br />sampler<span class="em">.</span></h1>
-          <p class="subline reveal" style="animation-delay: 0.12s">
-            a <b>portable audio computer</b> built around a single idea — capture, shape and sequence sound anywhere,
-            with nothing between you and the signal. machined aluminium. flat keys. no menus you didn't ask for.
-          </p>
-          <div class="cta-row reveal" style="animation-delay: 0.16s">
-            <a href="#order" class="btn primary">order — $1,299</a>
-            <a href="#spec" class="btn">read the spec</a>
+          <p class="clock" id="clock"></p>
+        </header>
+        <div class="front">
+          <div class="keys">
+            <nav aria-label="pages" id="nav"></nav>
+            <div class="side" id="toggles"></div>
+            <div class="mod shelfmeter" id="room"></div>
           </div>
-          <div class="hstats reveal" style="animation-delay: 0.2s">
-            <div class="cell">
-              <div class="v read">96/24</div>
-              <div class="k">khz / bit</div>
-            </div>
-            <div class="cell">
-              <div class="v read">14 h</div>
-              <div class="k">battery</div>
-            </div>
-            <div class="cell">
-              <div class="v read">128 gb</div>
-              <div class="k">on‑board</div>
-            </div>
-            <div class="cell">
-              <div class="v read">387 g</div>
-              <div class="k">mass</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- THE DEVICE -->
-        <div class="device-stage reveal" style="animation-delay: 0.1s">
-          <div class="device" aria-label="cm-1 field sampler">
-            <!-- pad grid -->
-            <div class="col-pads">
-              <div class="dlabel">usr</div>
-              <div class="pads">
-                <div class="pad dot"><i></i></div>
-                <div class="pad"><i></i></div>
-                <div class="pad"><i></i></div>
-                <div class="pad dot"><i></i></div>
-                <div class="pad"><i></i></div>
-                <div class="pad"><i></i></div>
-                <div class="pad tri"><i></i></div>
-                <div class="pad rec"><i></i></div>
-              </div>
-            </div>
-            <!-- center -->
-            <div class="col-center">
-              <div>
-                <div class="dlabel">in &nbsp; layer &nbsp; param &nbsp; midi</div>
-                <div class="lcd">
-                  <span class="lcd-tag">cm‑1</span>
-                  <span class="lcd-rec"></span>
-                  <canvas id="lcd" width="220" height="64"></canvas>
-                </div>
-              </div>
-              <div class="center-knobs">
-                <div class="knobwrap"><div class="knob" style="--rot: -95deg"></div></div>
-                <div class="knobwrap"><div class="knob" style="--rot: 60deg"></div></div>
-              </div>
-            </div>
-            <!-- fader -->
-            <div class="col-fader">
-              <div class="dlabel">out</div>
-              <div class="fader-track"><div class="fader-cap" id="fcap"></div></div>
-            </div>
-            <!-- right -->
-            <div class="col-right">
-              <div class="rblock">
-                <div class="dlabel">volume</div>
-                <div class="knob lg" style="--rot: 30deg"></div>
-              </div>
-              <div class="rblock">
-                <div class="vu" id="vu">
-                  <span class="seg on"></span><span class="seg on"></span><span class="seg on"></span>
-                  <span class="seg mid"></span><span class="seg mid"></span><span class="seg"></span>
-                  <span class="seg"></span><span class="seg peak"></span>
-                </div>
-                <div class="dlabel">level</div>
-              </div>
-            </div>
-            <!-- grille -->
-            <div class="col-grille">
-              <span class="hole"></span><span class="hole"></span><span class="hole"></span> <span class="hole"></span
-              ><span class="hole"></span><span class="hole"></span> <span class="hole"></span><span class="hole"></span
-              ><span class="hole"></span>
-            </div>
-            <div class="device-foot">cm‑1</div>
-          </div>
+          <main id="page" tabindex="-1"></main>
         </div>
       </div>
-    </section>
-
-    <!-- ============ TICKER ============ -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track" id="ticker">
-        <span><b>cm‑1</b> field sampler <span class="star">✳</span></span>
-        <span>96khz / 24bit converters <span class="star">✳</span></span>
-        <span>insite 332 dsp <span class="star">✳</span></span>
-        <span>14‑hour field battery <span class="star">✳</span></span>
-        <span>cnc aluminium chassis <span class="star">✳</span></span>
-        <span>balanced i/o <span class="star">✳</span></span>
-        <span>ships worldwide <span class="star">✳</span></span>
-      </div>
+      <section class="desk" id="desk" aria-labelledby="deskTitle"></section>
     </div>
 
-    <!-- ============ SPEC GRID ============ -->
-    <section class="section" id="spec">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="no">01</span>
-          <h2>specification</h2>
-          <span class="meta lbl dim">model cm‑1 / rev. d / 2047</span>
+    <dialog id="restore" aria-labelledby="restoreTitle">
+      <form method="dialog" id="restoreForm">
+        <h2 id="restoreTitle"></h2>
+        <p id="restoreNote"></p>
+        <fieldset>
+          <legend>put the files in</legend>
+          <label class="choice"
+            ><input type="radio" name="to" value="new" checked />
+            <span>a new folder, next to the originals</span></label
+          >
+          <label class="choice"
+            ><input type="radio" name="to" value="over" />
+            <span>the original folder, replacing newer files</span></label
+          >
+        </fieldset>
+        <div class="row">
+          <button class="btn main" value="go">restore</button>
+          <button class="btn" value="no" formnovalidate>cancel</button>
         </div>
-      </div>
-      <div class="wrap" style="padding: 0 24px">
-        <div class="specgrid">
-          <div class="spec">
-            <span class="idx">[01]</span>
-            <div class="k">converters</div>
-            <div class="v">96<span class="u">khz·24b</span></div>
-            <div class="d">8‑channel a/d·d/a, 118 db dynamic range, dc‑coupled.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[02]</span>
-            <div class="k">processor</div>
-            <div class="v">insite<span class="u">332</span></div>
-            <div class="d">22 mhz dsp core. zero‑latency monitoring path.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[03]</span>
-            <div class="k">storage</div>
-            <div class="v">128<span class="u">gb</span></div>
-            <div class="d">crystal solid‑state. ~190 hrs uncompressed capture.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[04]</span>
-            <div class="k">battery</div>
-            <div class="v">14<span class="u">hours</span></div>
-            <div class="d">nuclear‑grade cell. usb‑c pd, charges while running.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[05]</span>
-            <div class="k">display</div>
-            <div class="v">240<span class="u">×64</span></div>
-            <div class="d">transflective dot‑matrix. sunlight legible.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[06]</span>
-            <div class="k">i / o</div>
-            <div class="v">trs<span class="u">×4</span></div>
-            <div class="d">balanced in/out, midi, sync, line, headphone.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[07]</span>
-            <div class="k">controls</div>
-            <div class="v">17<span class="u">keys</span></div>
-            <div class="d">flat membrane pads, 3 endless encoders, 1 fader.</div>
-          </div>
-          <div class="spec">
-            <span class="idx">[08]</span>
-            <div class="k">mass</div>
-            <div class="v">387<span class="u">grams</span></div>
-            <div class="d">single‑billet aluminium. 152 × 71 × 18 mm.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ MODULES ============ -->
-    <section class="section" id="system">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="no">02</span>
-          <h2>live system</h2>
-          <span class="meta lbl dim">interactive — try the controls</span>
-        </div>
-      </div>
-      <div class="wrap" style="padding: 0">
-        <div class="modules">
-          <!-- SEQUENCER -->
-          <div class="module">
-            <div class="mod-head">
-              <span class="led blue"></span>
-              <h3>16‑step sequencer</h3>
-              <div class="ctrls">
-                <button class="tinybtn" id="playBtn">play</button>
-                <button class="tinybtn" id="clrBtn">clr</button>
-                <button class="tinybtn" id="rndBtn">rnd</button>
-                <button class="tinybtn" id="sndBtn">snd</button>
-              </div>
-            </div>
-            <div class="seq">
-              <div class="seq-ruler">
-                <span></span>
-                <div class="nums" id="ruler"></div>
-              </div>
-              <div class="seq-grid" id="seqGrid"></div>
-              <div class="transport">
-                <div class="bpm">
-                  <span class="lbl">bpm</span>
-                  <button class="tinybtn" id="bpmDn">−</button>
-                  <span class="display read" id="bpmVal">120</span>
-                  <button class="tinybtn" id="bpmUp">+</button>
-                </div>
-                <div class="bpm">
-                  <span class="lbl">step</span>
-                  <span class="display read" id="stepVal">01</span>
-                </div>
-                <span class="lbl dim" style="margin-left: auto">click cells to program · snd = audio on</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- CRT DIAGNOSTICS -->
-          <div class="module">
-            <div class="mod-head">
-              <span class="led" style="background: var(--amber); box-shadow: 0 0 6px var(--amber)"></span>
-              <h3>diagnostics</h3>
-              <div class="ctrls"><span class="lbl">crt&nbsp;·&nbsp;amber phosphor</span></div>
-            </div>
-            <div class="crt" id="crt">
-              <div class="crt-title">cm‑1 :: system monitor</div>
-              <div class="crt-line"><span class="k">core temp</span><span class="v read" id="dTemp">41°c</span></div>
-              <div class="crt-line"><span class="k">dsp load</span><span class="v read" id="dLoad">23%</span></div>
-              <div class="crt-line"><span class="k">buffer</span><span class="v read" id="dBuf">64 smp</span></div>
-              <div class="crt-line"><span class="k">battery</span><span class="v read" id="dBatt">14.0 h</span></div>
-              <div class="crt-line"><span class="k">storage</span><span class="v read">128 / 128 gb</span></div>
-              <div class="crt-line">
-                <span class="k">signal</span>
-                <span class="v"><span class="barwrap" id="dBars"></span></span>
-              </div>
-              <div style="margin-top: 14px; font-size: 10px; line-height: 1.6; opacity: 0.85">
-                &gt; armed. monitoring input 01<br />
-                &gt; clock locked · internal<br />
-                &gt; ready_<span class="crt-cursor">█</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FEATURES ============ -->
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="no">03</span>
-          <h2>why one box</h2>
-        </div>
-      </div>
-      <div class="wrap" style="padding: 0 24px">
-        <div class="features">
-          <div class="feat">
-            <div class="fn">01</div>
-            <h3>signal first</h3>
-            <p>
-              every control maps to one function. no nested menus, no modal traps. what you touch is what changes — the
-              way an instrument should answer.
-            </p>
-          </div>
-          <div class="feat">
-            <div class="fn">02</div>
-            <h3>built to be carried</h3>
-            <p>
-              one billet of aluminium, flat membrane keys, a transflective display you can read in the sun. it survives
-              the bag and the rain and the year.
-            </p>
-          </div>
-          <div class="feat">
-            <div class="fn">03</div>
-            <h3>nothing in the way</h3>
-            <p>
-              record, slice, sequence and resample without leaving the device. the studio collapses to one hand and the
-              take is always rolling.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ ORDER ============ -->
-    <section class="section order" id="order">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="no">04</span>
-          <h2>acquire</h2>
-          <span class="meta lbl dim">in stock · ships in 5 days</span>
-        </div>
-        <div class="order-inner" style="margin-top: 24px">
-          <div class="order-left">
-            <div class="lbl blue" style="margin-bottom: 14px">cm‑1 field sampler — complete</div>
-            <div class="price"><span class="cur">$</span>1,299</div>
-            <p class="blurb">
-              includes device, usb‑c cable, field strap and one year of firmware. all you will need, in one hand.
-            </p>
-          </div>
-          <div class="order-right">
-            <div class="order-row"><span class="k">finish</span><span class="v">cobalt blue</span></div>
-            <div class="order-row"><span class="k">warranty</span><span class="v">36 months</span></div>
-            <div class="order-row"><span class="k">shipping</span><span class="v">worldwide · free</span></div>
-            <div class="order-row"><span class="k">returns</span><span class="v">45 days</span></div>
-            <button type="button" class="btn primary" id="order-btn">add to order</button>
-            <a href="#spec" class="btn">compare configs</a>
-            <p class="order-note" id="orderNote" role="status"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ FOOTER ============ -->
-    <footer>
-      <div class="wrap">
-        <div class="foot-grid">
-          <div class="foot-brand">
-            <div class="nm"><span class="mark"></span>cobalt</div>
-            <p>
-              field instruments for sound. designed and machined for people who record where the work actually happens.
-            </p>
-          </div>
-          <div class="foot-col">
-            <h4>product</h4>
-            <a href="#overview">cm‑1 sampler</a>
-            <a href="#spec">specification</a>
-            <a href="#system">live system</a>
-            <a href="#order">order</a>
-          </div>
-          <div class="foot-col">
-            <h4>support</h4>
-            <a href="#">firmware</a>
-            <a href="#">manual</a>
-            <a href="#">repairs</a>
-            <a href="#">contact</a>
-          </div>
-          <div class="foot-col">
-            <h4>company</h4>
-            <a href="#">about</a>
-            <a href="#">press</a>
-            <a href="#">stockists</a>
-            <a href="#">careers</a>
-          </div>
-        </div>
-        <div class="legal">
-          <div class="row">
-            <span>© 2047 cobalt field instruments. all rights reserved.</span>
-            <span class="read">lat 47.6062 · lon ‑122.3321 · node 04</span>
-          </div>
-          <div>
-            all specifications and availability are subject to change. cm‑1 ships with the cobalt field strap and usb‑c
-            cable as standard; insite 332 dsp, crystal solid‑state storage and nuclear‑grade cell are integral to the
-            unit and not user serviceable. all brands and model designations are illustrative. this is a fictional
-            product rendered as a design exercise.
-          </div>
-        </div>
-      </div>
-    </footer>
+      </form>
+    </dialog>
 
     <script>
+      "use strict";
+      /** @typedef {"ok" | "failed" | "queued" | "rec"} State */
+      /** @typedef {{ id: string, name: string, path: string, gb: number, on: boolean }} Source */
       /**
-       * Look up an element that must exist, checked against its expected type.
-       * @template {Element} T
-       * @param {string} id
-       * @param {new () => T} type
-       * @returns {T}
+       * One night of one source.
+       * @typedef {object} Tape
+       * @property {string} id
+       * @property {string} source
+       * @property {number} night days from the first night of the demo; 0 is tonight
+       * @property {number} gb size when finished
+       * @property {number} done gigabytes written so far
+       * @property {State} state
+       * @property {number} start demo time, ms
+       * @property {number} end demo time, ms
+       * @property {boolean} locked
+       * @property {string} why
        */
+      /** @typedef {{ kind: "backup" | "restore", tape: string, moved: number, over?: boolean }} Job */
+      /** @typedef {{ at: number, bad: boolean, text: string, tape?: string }} Entry */
+      /** @typedef {"deck" | "tapes" | "log" | "setup" | "parts"} Page */
+      /** @typedef {{ start: string, keep: number, speed: number, email: string }} Setup */
+
+      /** @template {Element} T @param {string} id @param {new () => T} type @returns {T} */
       function need(id, type) {
         const el = document.getElementById(id);
-        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        if (!(el instanceof type)) throw new Error(`#${id} is missing`);
         return el;
       }
 
-      /* ---------- light / dark toggle ---------- */
-      (function () {
-        var btn = document.getElementById("themeTog");
-        if (!btn) return;
-        btn.addEventListener("click", function () {
-          var cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-          var next = cur === "light" ? "dark" : "light";
-          document.documentElement.setAttribute("data-theme", next);
-          try {
-            localStorage.setItem("cobalt-theme", next);
-          } catch {
-            /* storage is blocked: keep going without it */
+      /* ============ DEMO DATA ============ */
+      const DAY = 86_400_000;
+      const TONIGHT = Date.UTC(2026, 11, 23);
+      const SHOWN = 30; // nights in the history
+      const CAPACITY = 18_000; // gigabytes on the shelf
+      const KEEPS = [7, 14, 30, 45, 60];
+      const SPEEDS = [40, 60, 80, 100, 120, 140, 160];
+
+      /** @type {Source[]} */
+      let sources = [
+        { id: "db", name: "database", path: "/srv/postgres", gb: 38, on: true },
+        { id: "docs", name: "documents", path: "/home/shared", gb: 61, on: true },
+        { id: "mail", name: "mail", path: "/var/mail", gb: 24, on: true },
+        { id: "photos", name: "photos", path: "/srv/photos", gb: 212, on: true },
+        { id: "sites", name: "websites", path: "/var/www", gb: 17, on: true },
+        { id: "laptops", name: "laptops", path: "14 computers", gb: 143, on: true },
+      ];
+      /** @type {Setup} */
+      let setup = { start: "01:00", keep: 45, speed: 120, email: "ops@example.com" };
+
+      const OFFLINE = "only 9 of 14 laptops were online.";
+      const OPEN = "another program had the mailbox open.";
+      /** Nights that went wrong. @type {Record<string, string>} */
+      const FAULTS = {
+        "laptops:-3": OFFLINE,
+        "laptops:-4": OFFLINE,
+        "laptops:-18": OFFLINE,
+        "mail:-12": OPEN,
+        "photos:-21": "the network dropped for 14 minutes.",
+      };
+
+      /** The same small variation every time the page loads. @param {string} seed */
+      function wobble(seed) {
+        let h = 2166136261;
+        for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+        return ((h >>> 0) % 1000) / 1000;
+      }
+      /** @param {number} night @param {string} time */
+      const clockOn = (night, time) => {
+        const [h = 0, m = 0] = time.split(":").map(Number);
+        return TONIGHT + night * DAY + (h * 60 + m) * 60_000;
+      };
+
+      /** @type {Map<string, Tape>} */
+      const tapes = new Map();
+      /** @param {Source} source @param {number} night @returns {Tape} */
+      function blank(source, night) {
+        const id = `${source.id}:${night}`;
+        const gb = Math.round(source.gb * (0.88 + 0.24 * wobble(id)) * 10) / 10;
+        return { id, source: source.id, night, gb, done: 0, state: "queued", start: 0, end: 0, locked: false, why: "" };
+      }
+      for (let night = 1 - SHOWN; night < 0; night++) {
+        let t = clockOn(night, setup.start);
+        for (const source of sources) {
+          const tape = blank(source, night);
+          const why = FAULTS[tape.id];
+          tape.state = why ? "failed" : "ok";
+          tape.why = why ?? "";
+          tape.done = why ? tape.gb * 0.4 : tape.gb;
+          tape.start = t;
+          t += (tape.done / 0.108) * 1000;
+          tape.end = t;
+          // The first night of each month is kept for good.
+          tape.locked = !why && new Date(tape.start).getUTCDate() === 1;
+          tapes.set(tape.id, tape);
+        }
+      }
+      let now = clockOn(0, "02:14") + 20_000;
+      /** Fixed times for tonight: database, documents and mail have been, photos is on. */
+      const SO_FAR = [
+        ["db", "01:00", "01:06", 1],
+        ["docs", "01:06", "01:16", 1],
+        ["mail", "01:16", "01:18", 0.31],
+        ["photos", "01:55", "", 0.64],
+      ];
+      for (const source of sources) {
+        const tape = blank(source, 0);
+        const row = SO_FAR.find(([id]) => id === source.id);
+        if (row) {
+          const [, start, end, part] = row;
+          tape.start = clockOn(0, String(start));
+          tape.done = tape.gb * Number(part);
+          tape.state = end ? (part === 1 ? "ok" : "failed") : "rec";
+          if (end) tape.end = clockOn(0, String(end));
+          if (tape.state === "failed") tape.why = OPEN;
+        }
+        tapes.set(tape.id, tape);
+      }
+
+      /** What the deck does now, then next. @type {Job[]} */
+      let queue = ["photos:0", "sites:0", "laptops:0"].map((tape) => ({
+        kind: "backup",
+        tape,
+        moved: tapes.get(tape)?.done ?? 0,
+      }));
+      let tonight = 0;
+      let fast = false;
+      let loaded = "photos:0";
+      let picked = "photos:-1"; // on the tapes page
+      let find = "";
+      let onlyBad = false;
+      /** @type {Page} */
+      let page = "deck";
+      /** @type {number[]} */
+      let speeds = Array.from({ length: 96 }, (_, i) => 84 + 36 * wobble(`s${i}`));
+
+      /** @type {Entry[]} */
+      const entries = [];
+      for (const tape of tapes.values()) {
+        if (tape.night < -7 || tape.state === "queued") continue;
+        const name = nameOf(tape);
+        if (tape.night === 0) entries.push({ at: tape.start, bad: false, text: `${name} started`, tape: tape.id });
+        if (tape.state === "ok")
+          entries.push({ at: tape.end, bad: false, text: `${name} finished, ${size(tape.gb)}`, tape: tape.id });
+        if (tape.state === "failed")
+          entries.push({
+            at: tape.end,
+            bad: true,
+            text: `${name} stopped at ${part(tape)}. ${tape.why}`,
+            tape: tape.id,
+          });
+      }
+      entries.sort((a, b) => b.at - a.at);
+
+      /* ============ WORDS AND NUMBERS ============ */
+      /** @param {Tape} tape */
+      function nameOf(tape) {
+        return sources.find((s) => s.id === tape.source)?.name ?? tape.source;
+      }
+      /** @param {number} gb */
+      function size(gb) {
+        return gb >= 1000 ? `${Number((gb / 1000).toFixed(1))} tb` : `${gb.toFixed(1)} gb`;
+      }
+      /** @param {Tape} tape */
+      function part(tape) {
+        return `${Math.floor((tape.done / tape.gb) * 100)}%`;
+      }
+      /** @param {number} ms */
+      const hhmm = (ms) => new Date(ms).toISOString().slice(11, 16);
+      /** @param {number} night */
+      function date(night, long = true) {
+        const d = new Date(TONIGHT + night * DAY);
+        /** @type {Intl.DateTimeFormatOptions} */
+        const day = { timeZone: "UTC", day: "numeric", month: "short" };
+        return d
+          .toLocaleDateString("en-GB", long ? { ...day, weekday: "short" } : day)
+          .replace(",", "")
+          .toLowerCase();
+      }
+      /** @param {number} minutes */
+      function span(minutes) {
+        const m = Math.max(1, Math.round(minutes));
+        return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+      }
+      /** @param {string} text */
+      const esc = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      /** Minutes to move this much at the current limit. @param {number} gb */
+      const minutesFor = (gb) => gb / (setup.speed * 0.85 * 0.06);
+      const nightly = () => sources.filter((s) => s.on).reduce((sum, s) => sum + s.gb, 0);
+      const used = () => [...tapes.values()].reduce((sum, t) => sum + t.done, 0);
+
+      /* ============ DRAWING: LTO CARTRIDGE ============ */
+      const HUB = 27;
+      const FULL = 72;
+      /** The radius of the wound tape when this share of it is on the reel. The area is what grows. @param {number} share */
+      const wound = (share) => Math.sqrt(HUB ** 2 + Math.min(1, Math.max(0, share)) * (FULL ** 2 - HUB ** 2));
+      const [BLANK, WRITTEN] = ["#7b5d4b", "#2f5480"];
+      const teeth = Array.from(
+        { length: 12 },
+        (_, i) => `<path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(${i * 30})"/>`,
+      ).join("");
+      /** The metal plate that the drive grips, with one orange tooth so that you can see it turn. */
+      const hub = `<circle r="${HUB}" fill="#f4f1e8"/><circle r="22" fill="#0a1018"/><g fill="#c9d2da">${teeth}</g><circle r="9" fill="#c9d2da"/><circle r="3.5" fill="#0a1018"/><path d="M-2.6-21h5.2l-1 6h-3.2z" fill="#ff6a2b"/>`;
+      /** From the cartridge, over the head, to the reel in the machine. @param {number} share */
+      const thread = (share) =>
+        `M125 ${(158 - wound(1 - share)).toFixed(1)}L238 91 262 86 286 91 348 ${(158 - wound(share)).toFixed(1)}`;
+      /**
+       * An LTO cartridge. It has one reel. Blank tape is brown and written tape is blue.
+       * On the shelf the tape is all wound back, so what is written is the outer ring.
+       * In the deck it runs over the head to a second reel, which belongs to the machine.
+       * @param {{ name: string, note?: string, share: number, look?: "" | "locked" | "failed", deck?: "" | "loaded" | "running" }} options
+       */
+      function cartridge({ name, note = "", share, look = "", deck = "" }) {
+        const dark = look === "locked";
+        const shell = dark ? "#20292f" : "#ece8dd";
+        const edge = dark ? "#4b5963" : "#ffffff";
+        const line = dark ? "#0f1417" : "#bdb6a5";
+        const plate = dark ? "#2b363d" : "#dcd6c7";
+        const running = deck === "running";
+        const ribs = [0, 1, 2, 3, 4, 5].map((i) => `M7 ${112 + i * 14}h11`).join("");
+        return `<svg viewBox="0 0 ${deck ? 424 : 250} 254" aria-hidden="true">
+          ${
+            deck
+              ? `<clipPath id="open"><circle cx="125" cy="158" r="${FULL + 5}"/><path d="M247 60h177v120H247z"/></clipPath>
+          <circle cx="348" cy="158" r="${FULL + 4}" fill="#061528" stroke="#3a78b8" stroke-width="1.5"/>
+          <circle cx="348" cy="158" r="${running ? wound(share).toFixed(1) : HUB}" fill="${WRITTEN}" data-wound="right"/>
+          <circle cx="348" cy="158" r="${FULL}" fill="none" stroke="#dbeafa" stroke-opacity="0.35" stroke-dasharray="2 5"/>
+          <g transform="translate(348 158)"><g data-reel="right">${hub}</g></g>`
+              : ""
           }
+          <path d="M12 1H238a11 11 0 0 1 11 11V242a11 11 0 0 1-11 11H24L1 230V12A11 11 0 0 1 12 1z" fill="${shell}" stroke="${line}" stroke-width="2"/>
+          <path d="M13 3.5H237" stroke="${edge}" stroke-width="2.5"/>
+          <path d="${ribs}" stroke="${line}" stroke-width="3"/>
+          <path d="M228 84h20v92h-20z" fill="${plate}" stroke="${line}" stroke-width="2"/><path d="M234 100v60M241 100v60" stroke="${line}" stroke-width="2"/>
+          <rect x="22" y="13" width="206" height="59" rx="5" fill="#fbf9f2"/>
+          <path d="M22 57h206v5H22z" fill="#2368b2"/><path d="M22 62h206v5H22z" fill="#1c93a8"/><path d="M22 67h206a5 5 0 0 1-5 5H27a5 5 0 0 1-5-5z" fill="${look === "failed" ? "#ff6a2b" : "#ece8dd"}"/>
+          <text x="31" y="${note ? 35 : 45}" fill="#14202c" style="font:700 ${note ? 22 : 28}px Archivo,sans-serif;font-stretch:118%">${esc(name)}</text>
+          ${note ? `<text x="31" y="51" fill="#3b4853" style="font:500 13.5px 'IBM Plex Mono',monospace">${esc(note)}</text>` : ""}
+          <circle cx="125" cy="158" r="${FULL + 6}" fill="#0f1b28" stroke="${line}" stroke-width="2.5"/>
+          <g transform="translate(125 158)">${
+            running
+              ? `<circle r="${wound(1 - share).toFixed(1)}" fill="${BLANK}" data-wound="left"/>`
+              : `<circle r="${FULL}" fill="${share > 0 ? WRITTEN : BLANK}"/>${share < 1 ? `<circle r="${wound(1 - share).toFixed(1)}" fill="${BLANK}"/>` : ""}`
+          }<g ${running ? `data-reel="left"` : ""}>${hub}</g>
+          <path d="M-55-55A78 78 0 0 1 55-55L-55 55A78 78 0 0 1-55-55z" fill="#fff" opacity="0.06"/></g>
+          <g fill="${line}"><circle cx="238" cy="13" r="4"/><circle cx="12" cy="13" r="4"/><circle cx="238" cy="241" r="4"/></g>
+          <path d="M196 232h30v13h-30z" fill="#0a1018"/><path d="M${dark ? 211 : 197} 233h14v11h-14z" fill="${dark ? "#5aa7ea" : "#fbf9f2"}"/>
+          ${dark ? `<path d="M200 30h17v17h-17zM203.5 30v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#14202c" stroke-width="2.5"/>` : ""}
+          ${
+            deck
+              ? `<g fill="#2f7ac8" stroke="#8fc0ee" stroke-width="1.5"><circle cx="240" cy="98" r="7"/><circle cx="284" cy="98" r="7"/><path d="M252 88h20v26h-20z"/></g><path d="M260 90h4v10h-4z" fill="${running ? "#ff6a2b" : "#0a2b4f"}"/>
+          ${running ? `<path data-thread clip-path="url(#open)" d="${thread(share)}" fill="none" stroke="#a88672" stroke-width="2.5" stroke-linejoin="round"/>` : ""}`
+              : ""
+          }
+        </svg>`;
+      }
+      /** @param {Tape} tape @returns {"" | "locked" | "failed"} */
+      const look = (tape) => (tape.state === "failed" ? "failed" : tape.locked ? "locked" : "");
+      /** How far a tape is wound. A restore plays it from the start again. @param {Tape} tape */
+      function windOf(tape) {
+        const job = queue[0];
+        return (job?.kind === "restore" && job.tape === tape.id ? job.moved : tape.done) / tape.gb;
+      }
+
+      /* ============ DRAWING: DOT DISPLAY ============ */
+      /** Five columns of seven dots for each character from space to z. */
+      const FONT =
+        "0000000000|00005f0000|0007000700|147f147f14|242a7f2a12|2313086462|3649562050|0008070300|001c224100|0041221c00|2a1c7f1c2a|08083e0808|0080703000|0808080808|0000606000|2010080402|3e5149453e|00427f4000|7249494946|2141494d33|1814127f10|2745454539|3c4a494931|4121110907|3649494936|464949291e|0000140000|0040340000|0008142241|1414141414|0041221408|0201590906|3e415d594e|7c1211127c|7f49494936|3e41414122|7f4141413e|7f49494941|7f09090901|3e41415173|7f0808087f|00417f4100|2040413f01|7f08142241|7f40404040|7f021c027f|7f0408107f|3e4141413e|7f09090906|3e4151215e|7f09192946|2649494932|03017f0103|3f4040403f|1f2040201f|3f4038403f|6314081463|0304780403|6159494d43|007f414141|0204081020|004141417f|0402010204|4040404040|0003070800|2054547840|7f28444438|3844444428|384444287f|3854545418|00087e0902|18a4a49c78|7f08040478|00447d4000|2040403d00|7f10284400|00417f4000|7c04780478|7c08040478|3844444438|fc18242418|18242418fc|7c08040408|4854545424|04043f4424|3c4040207c|1c2040201c|3c4030403c|4428102844|4c9090907c|4464544c44"
+          .split("|")
+          .map((glyph) => (glyph.match(/../g) ?? []).map((byte) => Number.parseInt(byte, 16)));
+      const [COLS, ROWS] = [96, 47];
+      /**
+       * @param {HTMLCanvasElement} canvas
+       * @param {(lit: (x: number, y: number) => void, say: (text: string, x: number, y: number, scale?: number) => void) => void} draw
+       */
+      function dots(canvas, draw) {
+        const pen = canvas.getContext("2d");
+        const wide = canvas.clientWidth;
+        if (!pen || !wide) return;
+        const ratio = Math.min(3, Math.max(1, devicePixelRatio));
+        const pitch = (wide * ratio) / COLS;
+        const [w, h] = [Math.round(wide * ratio), Math.round(pitch * ROWS)];
+        if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
+        /** @type {Set<number>} */
+        const on = new Set();
+        const lit = (/** @type {number} */ x, /** @type {number} */ y) => {
+          if (x >= 0 && x < COLS && y >= 0 && y < ROWS) on.add(y * COLS + x);
+        };
+        draw(lit, (text, x, y, scale = 1) => {
+          for (const [i, c] of [...text].entries())
+            for (const [column, bits] of (FONT[c.charCodeAt(0) - 32] ?? []).entries())
+              for (let row = 0; row < 8; row++)
+                if (bits & (1 << row))
+                  for (let a = 0; a < scale; a++)
+                    for (let b = 0; b < scale; b++) lit(x + (i * 6 + column) * scale + a, y + row * scale + b);
         });
-      })();
+        pen.clearRect(0, 0, w, h);
+        const dot = (/** @type {number} */ i, /** @type {number} */ r) => {
+          const [x, y] = [((i % COLS) + 0.5) * pitch, (Math.floor(i / COLS) + 0.5) * pitch];
+          pen.moveTo(x + r, y);
+          pen.arc(x, y, r, 0, 7);
+        };
+        pen.beginPath();
+        for (let i = 0; i < COLS * ROWS; i++) if (!on.has(i)) dot(i, pitch * 0.3);
+        pen.fillStyle = "rgba(6, 32, 62, 0.34)";
+        pen.fill();
+        pen.beginPath();
+        for (const i of on) dot(i, pitch * 0.42);
+        pen.fillStyle = "#f1f9ff";
+        pen.shadowColor = "rgba(190, 226, 255, 0.95)";
+        pen.shadowBlur = pitch * 1.6;
+        pen.fill();
+        pen.shadowBlur = 0;
+      }
 
-      /* ---------- live utc clock ---------- */
-      (function () {
-        var el = need("clock", HTMLElement);
-        /** @param {number} n */
-        function pad(n) {
-          return (n < 10 ? "0" : "") + n;
+      /** What the display says, as lines for the dots and as a sentence for screen readers. */
+      function reading() {
+        const job = queue[0];
+        const tape = job && tapes.get(job.tape);
+        if (!job || !tape) {
+          const wait = Math.max(1, Math.round((nextRun() - now) / 60_000));
+          const small = wait < 60 ? `${wait} min` : `${Math.round(wait / 60)} h`;
+          return {
+            top: "next run in",
+            big: setup.start,
+            small,
+            share: 0,
+            say: `idle. next run at ${setup.start}, in ${span(wait)}.`,
+          };
         }
-        function tick() {
-          var d = new Date();
-          el.textContent = pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
-        }
-        tick();
-        setInterval(tick, 1000);
-      })();
-
-      /* ---------- duplicate ticker for seamless loop ---------- */
-      (function () {
-        var t = need("ticker", HTMLElement);
-        t.innerHTML += t.innerHTML;
-      })();
-
-      /* ---------- LCD dot-matrix equalizer ---------- */
-      (function () {
-        var c = need("lcd", HTMLCanvasElement);
-        var ctx = c.getContext("2d");
-        if (!ctx) return;
-        var x = ctx;
-        var W = c.width,
-          H = c.height;
-        var cols = 28,
-          rows = 10,
-          cw = W / cols,
-          ch = H / rows;
-        var vals = new Float64Array(cols),
-          tgt = new Float64Array(cols);
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-        function frame() {
-          x.fillStyle = "#06121f";
-          x.fillRect(0, 0, W, H);
-          for (var i = 0; i < cols; i++) {
-            if (Math.random() < 0.12) tgt[i] = Math.random();
-            var prev = vals[i] ?? 0;
-            var val = prev + ((tgt[i] ?? 0) - prev) * 0.25;
-            vals[i] = val;
-            var lit = Math.round(val * rows);
-            for (var j = 0; j < rows; j++) {
-              var on = j >= rows - lit;
-              var px = Math.floor(i * cw) + 1,
-                py = Math.floor(j * ch) + 1;
-              var sz = Math.max(1, Math.floor(cw) - 2);
-              var szy = Math.max(1, Math.floor(ch) - 2);
-              if (on) {
-                var top = j < rows - lit + 2;
-                x.fillStyle = j < 2 ? "#ff6a00" : top ? "#9fd4ff" : "#2e7dc4";
-              } else {
-                x.fillStyle = "#0c2538";
-              }
-              x.fillRect(px, py, sz, szy);
-            }
+        const share = job.moved / tape.gb;
+        const left = span(minutesFor(tape.gb - job.moved));
+        const verb = job.kind === "restore" ? "restoring" : "recording";
+        return {
+          top: nameOf(tape),
+          big: `${Math.floor(share * 100)}%`,
+          small: `${left} left`,
+          share,
+          say: `${verb} ${nameOf(tape)}, ${Math.floor(share * 100)}%, ${left} left.`,
+        };
+      }
+      function paintScreen() {
+        const canvas = document.getElementById("screen");
+        if (!(canvas instanceof HTMLCanvasElement)) return;
+        const { top, big, small, share } = reading();
+        dots(canvas, (lit, say) => {
+          say(top, 1, 1);
+          say(big, 1, 11, 2);
+          // Drop words until what is left fits beside the big number.
+          let words = small;
+          for (const spare of [" left", " min"])
+            if ((big.length * 2 + words.length) * 6 > COLS - 4) words = words.replace(spare, "");
+          say(words, COLS + 1 - words.length * 6, 18);
+          // Speed over the last while, one column of dots a sample, against the limit
+          const busy = queue.length > 0;
+          for (let x = 0; x < COLS; x++) {
+            const tall = busy ? Math.round(((speeds[x] ?? 0) / 160) * 13) : 0;
+            for (let y = 0; y < tall; y++) lit(x, 43 - y);
           }
-          if (!reduce) requestAnimationFrame(frame);
-        }
-        if (reduce) {
-          for (var i = 0; i < cols; i++) {
-            vals[i] = tgt[i] = Math.random();
-          }
-          frame();
-        } else frame();
-      })();
+          // The whole tape along the bottom
+          for (let x = 0; x < COLS; x++) if (x / COLS < share || x % 8 === 0) lit(x, 46);
+        });
+        const words = document.getElementById("screenWords");
+        const { say } = reading();
+        if (words && words.textContent !== say) words.textContent = say;
+      }
 
-      /* ---------- hero VU meter (stepped) ---------- */
-      (function () {
-        var vu = document.getElementById("vu");
-        if (!vu) return;
-        var segs = Array.from(vu.children);
-        setInterval(function () {
-          var level = Math.floor(Math.random() * segs.length);
-          if (Math.random() < 0.3) level = segs.length - 1; // occasional peak
-          segs.forEach(function (s, i) {
-            s.classList.remove("on", "mid", "peak");
-            if (i <= level) {
-              if (i >= segs.length - 1) s.classList.add("peak");
-              else if (i >= segs.length - 3) s.classList.add("mid");
-              else s.classList.add("on");
-            }
+      /* ============ ACTIONS ============ */
+      /** @type {(() => void) | undefined} */
+      let takeBack;
+      const said = need("said", HTMLElement);
+      const undo = need("undo", HTMLButtonElement);
+      /** @param {string} text @param {() => void} [back] */
+      function tell(text, back) {
+        said.textContent = text;
+        takeBack = back;
+        undo.hidden = !back;
+      }
+      /** @param {string} text @param {boolean} [bad] @param {string} [tape] */
+      function log(text, bad = false, tape) {
+        entries.unshift({ at: now, bad, text, tape });
+      }
+      function nextRun() {
+        const today = clockOn(tonight, setup.start);
+        return today > now ? today : today + DAY;
+      }
+
+      /** Put a source's tape for tonight in the queue, after what is on now. @param {string} id */
+      function backUp(id) {
+        const tape = tapes.get(id);
+        if (!tape || queue.some((j) => j.tape === id)) return;
+        const before = { ...tape };
+        const spot = queue.length ? 1 : 0;
+        Object.assign(tape, { state: "queued", done: 0, why: "" });
+        queue.splice(spot, 0, { kind: "backup", tape: id, moved: 0 });
+        tell(`${nameOf(tape)} is ${spot ? "next" : "starting"}.`, () => {
+          queue = queue.filter((j) => j.tape !== id);
+          tapes.set(id, before);
+        });
+      }
+      /** @param {string} why */
+      function stopNow(why) {
+        const job = queue.shift();
+        const tape = job && tapes.get(job.tape);
+        if (!job || !tape) return;
+        const name = nameOf(tape);
+        if (job.kind === "backup") {
+          Object.assign(tape, { state: "failed", end: now, why });
+          log(`${name} stopped at ${part(tape)}. ${why}`, true, tape.id);
+        } else log(`restore of ${name} stopped. ${why}`, true, tape.id);
+        return { job, tape };
+      }
+      /** @param {number} keep */
+      function setKeep(keep) {
+        const before = setup.keep;
+        if (keep === before) return;
+        setup.keep = keep;
+        const old = [...tapes.values()].filter((t) => !t.locked && t.night <= tonight - keep);
+        const freed = old.reduce((sum, t) => sum + t.done, 0);
+        tell(
+          old.length
+            ? `keeping ${keep} nights. ${old.length} older tapes go at the next run, ${size(freed)}.`
+            : `keeping ${keep} nights.`,
+          () => (setup.keep = before),
+        );
+      }
+      /** @param {number} speed */
+      function setSpeed(speed) {
+        const before = setup.speed;
+        if (speed === before) return;
+        setup.speed = speed;
+        tell(`limit is ${speed} mb/s.`, () => (setup.speed = before));
+      }
+      /** @param {string} start */
+      function setStart(start) {
+        const before = setup.start;
+        if (start === before) return;
+        setup.start = start;
+        tell(`the next run starts at ${start}.`, () => (setup.start = before));
+      }
+
+      /** Move the demo on. @param {number} seconds of demo time */
+      function pass(seconds) {
+        const run = nextRun();
+        now += seconds * 1000;
+        if (now >= run) startNight();
+        let changed = false;
+        for (let left = seconds; left > 0 && queue[0];) {
+          const job = queue[0];
+          const tape = tapes.get(job.tape);
+          if (!tape) {
+            queue.shift();
+            continue;
+          }
+          if (job.kind === "backup" && tape.state !== "rec") {
+            Object.assign(tape, { state: "rec", start: now });
+            if (loaded === lastDone) loaded = tape.id;
+            log(`${nameOf(tape)} started`, false, tape.id);
+            changed = true;
+          }
+          const rate = (setup.speed * (0.7 + 0.3 * wobble(String(Math.floor(now / 9000))))) / 1000;
+          const step = Math.min(tape.gb - job.moved, rate * left);
+          job.moved += step;
+          left -= Math.max(step / rate, 0.001);
+          if (job.kind === "backup") tape.done = job.moved;
+          speeds = [...speeds.slice(1), rate * 1000];
+          if (job.moved >= tape.gb - 0.0001) {
+            queue.shift();
+            changed = true;
+            if (job.kind === "backup") Object.assign(tape, { state: "ok", end: now, done: tape.gb });
+            log(
+              `${job.kind === "restore" ? "restore of " : ""}${nameOf(tape)} finished, ${size(tape.gb)}`,
+              false,
+              tape.id,
+            );
+            lastDone = tape.id;
+          }
+        }
+        return changed;
+      }
+      /** The tape that finished last. If it is still in the deck, the next one takes its place. */
+      let lastDone = "";
+
+      function startNight() {
+        tonight = Math.round((now - (now % DAY) - TONIGHT) / DAY);
+        // Anything still waiting from the night before has missed its turn.
+        for (const job of queue.splice(0)) {
+          const tape = tapes.get(job.tape);
+          if (tape && job.kind === "backup")
+            Object.assign(tape, { state: "failed", end: now, why: "the next night's run began first." });
+        }
+        for (const [id, tape] of tapes) if (!tape.locked && tape.night <= tonight - setup.keep) tapes.delete(id);
+        for (const source of sources) {
+          if (!source.on) continue;
+          const tape = blank(source, tonight);
+          tapes.set(tape.id, tape);
+          queue.push({ kind: "backup", tape: tape.id, moved: 0 });
+        }
+        loaded = queue[0]?.tape ?? loaded;
+      }
+
+      /* ============ PIECES OF THE PAGES ============ */
+      const ICON = {
+        deck: `<svg viewBox="0 0 20 20"><path d="M2.5 2.5h15v15H5l-2.5-2.5z"/><path d="M6 5.2h8"/><circle cx="10" cy="11.5" r="3.5"/></svg>`,
+        tapes: `<svg viewBox="0 0 20 20"><path d="M3 3h3.5v14H3zM8.3 3h3.5v14H8.3zM13.4 4l3.3-.8 2 13-3.3.8z"/></svg>`,
+        log: `<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9"/></svg>`,
+        setup: `<svg viewBox="0 0 20 20"><path d="M5 2.5v15M10 2.5v15M15 2.5v15"/><path d="M2.5 13h5M7.5 6h5M12.5 11h5" stroke-width="3"/></svg>`,
+        parts: `<svg viewBox="0 0 20 20"><path d="M3 3h5.5v5.5H3zM11.5 3H17v5.5h-5.5zM3 11.5h5.5V17H3z"/><circle cx="14.3" cy="14.3" r="2.8"/></svg>`,
+        light: `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor"/></svg>`,
+        fast: `<svg viewBox="0 0 20 20"><path d="M2.5 4.5 9.5 10l-7 5.5zM10 4.5 17 10l-7 5.5z" fill="currentColor"/></svg>`,
+        stop: `<svg viewBox="0 0 20 20"><path d="M4.5 4.5h11v11h-11z" fill="#ff6a2b" stroke="none"/></svg>`,
+        rec: `<svg class="rec" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>`,
+        play: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5 14.5 8 3 14.5z"/></svg>`,
+        halt: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v12H2z"/></svg>`,
+        lock: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 7h12v8H2zM4 7V5a4 4 0 0 1 8 0v2h-2V5a2 2 0 0 0-4 0v2z"/></svg>`,
+      };
+      /** @type {Page[]} */
+      const PAGES = ["deck", "tapes", "log", "setup", "parts"];
+      const dome = (/** @type {string} */ icon) => `<span class="dome" aria-hidden="true">${icon}</span>`;
+
+      function renderKeys() {
+        put(
+          "nav",
+          PAGES.map(
+            (p) =>
+              `<a class="key mod" href="#${p}" data-k="nav-${p}" ${p === page ? 'aria-current="page"' : ""}>${dome(ICON[p])}${p}</a>`,
+          ).join(""),
+        );
+        const light = document.documentElement.dataset.theme === "light";
+        put(
+          "toggles",
+          `<button class="key mod" type="button" data-do="light" data-k="light" aria-pressed="${light}">${dome(ICON.light)}light</button>
+          <button class="key mod" type="button" data-do="fast" data-k="fast" aria-pressed="${fast}" aria-label="demo clock 60 times faster">${dome(ICON.fast)}60×</button>
+          <button class="key mod" type="button" data-do="stopall" data-k="stopall">${dome(ICON.stop)}stop all</button>`,
+        );
+        const full = used() / CAPACITY;
+        put(
+          "room",
+          `<p>shelf <strong>${Math.round(full * 100)}%</strong> full</p><div class="bars" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<i class="${(19.5 - i) / 20 > full ? "" : i < 3 ? "on high" : "on"}"></i>`).join("")}</div>`,
+        );
+      }
+
+      /** @param {Tape} tape */
+      function status(tape) {
+        const place = queue.findIndex((j) => j.tape === tape.id);
+        if (place === 0) return queue[0]?.kind === "restore" ? "restoring" : "recording";
+        if (place > 0)
+          return queue[place]?.kind === "restore"
+            ? "waiting to restore"
+            : place === 1
+              ? "next"
+              : `waiting, number ${place + 1}`;
+        if (tape.state === "ok") return `finished ${hhmm(tape.end)}`;
+        return `stopped at ${part(tape)}`;
+      }
+
+      function needsYou() {
+        /** @type {string[]} */
+        const list = [];
+        const failed = [...tapes.values()].filter((t) => t.night === tonight && t.state === "failed");
+        for (const tape of failed.slice(0, 1))
+          list.push(`<div class="need"><span class="lamp bad"></span>
+            <h2>${nameOf(tape)} stopped at ${hhmm(tape.end)}</h2><p>${tape.why} ${part(tape)} is on tape.</p>
+            <div class="row"><button class="btn main" type="button" data-do="again" data-id="${tape.id}" data-k="fix">back it up again</button></div></div>`);
+        const wanted = nightly() * setup.keep;
+        if (wanted > CAPACITY) {
+          const nights = Math.max(0, Math.floor((CAPACITY - used()) / nightly()));
+          const fits = KEEPS.filter((k) => k * nightly() <= CAPACITY).at(-1) ?? KEEPS[0];
+          list.push(`<div class="need"><span class="lamp bad"></span>
+            <h2>the shelf is full in ${nights} nights</h2><p>${setup.keep} nights need ${size(wanted)}. it holds ${size(CAPACITY)}.</p>
+            <div class="row"><button class="btn ${failed.length ? "" : "main"}" type="button" data-do="keep" data-n="${fits}" data-k="fit">keep ${fits} nights</button></div></div>`);
+        }
+        return (
+          list.join("") ||
+          `<div class="need"><span class="lamp on"></span><h2>nothing needs you</h2><p>${size(CAPACITY - used())} free on the shelf.</p></div>`
+        );
+      }
+
+      /** @param {string} id @param {string} label @param {number} index @param {number} count @param {string} value @param {string} small @param {boolean} [slide] */
+      function control(id, label, index, count, value, small, slide = false) {
+        const input = `<input type="range" id="${id}" data-k="${id}" min="0" max="${count - 1}" value="${index}" aria-valuetext="${value} ${small}" />`;
+        const at = `style="--at:${index / (count - 1)}"`;
+        return `<div class="mod ctl ${slide ? "fader" : ""}"><label for="${id}">${label}</label>
+          ${slide ? `<div class="track" ${at}><span class="thumb"></span>${input}</div>` : `<div class="dial" ${at}><i></i><b></b>${input}</div>`}
+          <output for="${id}">${value}<small>${small}</small></output></div>`;
+      }
+
+      const nightsShown = () => (innerWidth <= 720 ? 9 : innerWidth <= 1160 ? 21 : SHOWN);
+      function grille() {
+        const count = nightsShown();
+        const nights = Array.from({ length: count }, (_, i) => tonight - count + 1 + i);
+        const every = count === 9 ? 4 : 7;
+        const days = nights
+          .map((n, i) =>
+            (count - 1 - i) % every === 0
+              ? `<span class="day" style="grid-column:${Math.max(2, i + 1)}/span ${i === count - 1 ? 2 : 3}">${n === tonight ? "tonight" : date(n, false)}</span>`
+              : "",
+          )
+          .join("");
+        const focus = nights.some((n) => loaded.endsWith(`:${n}`)) ? loaded : `${sources[0]?.id}:${tonight}`;
+        const rows = sources
+          .map((source) => {
+            const cells = nights.map((n) => tapes.get(`${source.id}:${n}`));
+            const good = cells.filter((t) => t?.state === "ok").length;
+            const past = cells.filter((t) => t && (t.state === "ok" || t.state === "failed")).length;
+            return `<div role="row"><span role="rowheader">${source.name}</span>${cells
+              .map((tape, i) => {
+                const id = `${source.id}:${nights[i]}`;
+                if (!tape)
+                  return `<span role="gridcell" class="hole" aria-label="${date(nights[i] ?? 0)}, no tape"><i></i></span>`;
+                return `<button role="gridcell" class="hole ${tape.state}" type="button" data-hole data-id="${id}" data-k="h-${id}" tabindex="${id === focus ? 0 : -1}" aria-selected="${id === loaded}" style="--part:${part(tape)}" aria-label="${source.name}, ${date(tape.night)}, ${status(tape)}"><i></i></button>`;
+              })
+              .join("")}<span class="sum">${good} of ${past}</span></div>`;
+          })
+          .join("");
+        return `<div class="mod pad grille"><header><h2>last ${count} nights</h2><p>select a hole to load that tape</p></header>
+          <div class="holes" role="grid" aria-label="last ${count} nights" style="--nights:${count}"><div class="days" aria-hidden="true">${days}<span class="sum day" style="grid-column:-2">good</span></div>${rows}</div>
+          <div class="legend" aria-hidden="true"><span><span class="hole ok"><i></i></span>good</span><span><span class="hole failed"><i></i></span>stopped early</span><span><span class="hole rec" style="--part:60%"><i></i></span>recording</span><span><span class="hole queued"><i></i></span>waiting</span></div></div>`;
+      }
+
+      function deck() {
+        const tape = tapes.get(loaded) ?? tapes.get(`${sources[0]?.id}:${tonight}`);
+        if (!tape) return "";
+        const job = queue[0];
+        const here = job?.tape === tape.id;
+        const waiting = queue.some((j) => j.tape === tape.id);
+        const old = tape.night !== tonight;
+        const name = nameOf(tape);
+        const live = queue[0] && tapes.get(queue[0].tape);
+        const slab = (
+          /** @type {string} */ act,
+          /** @type {string} */ icon,
+          /** @type {string} */ label,
+          /** @type {boolean} */ can,
+          pressed = "",
+        ) =>
+          `<button class="slab" type="button" data-do="${act}" data-id="${tape.id}" data-k="${act}" ${can ? "" : "disabled"} ${pressed}>${icon}${label}</button>`;
+        return `<div class="page deck"><h1 class="sr">deck</h1>
+          <section class="mod bay" aria-label="tape in the deck">
+            <div class="slot"><div class="cradle" id="cradle">${cartridge({ name, note: date(tape.night), share: windOf(tape), look: look(tape), deck: here ? "running" : "loaded" })}</div>
+              <div class="tell"><p>${
+                live && !here
+                  ? `<button class="btn" type="button" data-do="load" data-id="${live.id}" data-k="back">show ${nameOf(live)}, ${queue[0]?.kind === "restore" ? "restoring" : "recording"}</button>`
+                  : `<span class="lamp ${here ? "bad" : tape.state === "failed" ? "bad" : "on"}"></span> ${name}, ${status(tape)}`
+              }</p>
+              <p class="counter" id="counter"></p></div></div>
+            <div class="slabs">${slab("again", ICON.rec, old ? "back up tonight" : tape.state === "ok" ? "back up again" : "back up now", !waiting && !queue.some((j) => j.tape === `${tape.source}:${tonight}`))}${slab("restore", ICON.play, "restore", tape.state === "ok" && !waiting)}${slab("halt", ICON.halt, here ? "stop" : waiting ? "skip" : "stop", waiting)}${slab("lock", ICON.lock, tape.locked ? "locked" : "lock tape", tape.state === "ok", `aria-pressed="${tape.locked}"`)}</div>
+          </section>
+          <section class="mod screen right" aria-label="display">
+            <div class="legend" aria-hidden="true"><span><span class="lamp ${job?.kind === "backup" ? "bad" : ""}"></span>rec</span><span><span class="lamp ${job?.kind === "restore" ? "on" : ""}"></span>play</span><span><span class="lamp ${queue.length > 1 ? "on" : ""}"></span>${queue.length > 1 ? `${queue.length - 1} waiting` : "none waiting"}</span></div>
+            <canvas id="screen" aria-hidden="true"></canvas><p class="sr" id="screenWords"></p>
+          </section>
+          ${control("speed", "speed limit", Math.max(0, SPEEDS.indexOf(setup.speed)), SPEEDS.length, String(setup.speed), "mb/s", true)}
+          ${control("start", "run at", Number(setup.start.slice(0, 2)), 24, setup.start, "every night")}
+          <section class="mod pad needs right" aria-label="what needs you">${needsYou()}</section>
+          ${control("keep", "keep tapes", Math.max(0, KEEPS.indexOf(setup.keep)), KEEPS.length, String(setup.keep), "nights")}
+          ${grille()}</div>`;
+      }
+
+      function desk() {
+        if (page !== "deck") return "";
+        const list = sources.flatMap((s) => tapes.get(`${s.id}:${tonight}`) ?? []);
+        const left = queue.reduce((sum, j) => sum + (tapes.get(j.tape)?.gb ?? 0) - j.moved, 0);
+        return `<header><h2 id="deskTitle">tonight's tapes</h2><p>${left ? `all done about ${hhmm(now + minutesFor(left) * 60_000)}` : `next run ${setup.start}`}</p></header>
+          <ol class="tonight">${list
+            .map((tape) => {
+              const name = nameOf(tape);
+              const inside = tape.id === loaded;
+              const art = inside
+                ? `<span class="gone">in the deck</span>`
+                : cartridge({ name, share: windOf(tape), look: look(tape) });
+              return `<li><button class="tape" type="button" data-do="load" data-id="${tape.id}" data-k="t-${tape.id}" aria-label="${name}, ${size(tape.gb)}, ${status(tape)}${inside ? ", in the deck" : ""}">${art}<span><strong>${name}</strong><span class="${tape.state === "failed" ? "alarm" : ""}">${status(tape)}</span><span>${size(tape.gb)}</span></span></button></li>`;
+            })
+            .join("")}</ol>`;
+      }
+
+      function library() {
+        const word = find.trim().toLowerCase();
+        const match = (/** @type {Tape} */ t) =>
+          (!onlyBad || t.state === "failed") &&
+          (!word || `${nameOf(t)} ${date(t.night)}${t.locked ? " locked" : ""}`.includes(word));
+        const shelves = sources
+          .map((source) => {
+            const mine = [...tapes.values()]
+              .filter((t) => t.source === source.id && (t.state === "ok" || t.state === "failed") && match(t))
+              .sort((a, b) => b.night - a.night);
+            if (!mine.length) return "";
+            const total = mine.reduce((sum, t) => sum + t.done, 0);
+            return `<h2>${source.name}<span>${mine.length} ${mine.length === 1 ? "tape" : "tapes"}, ${size(total)}</span></h2><div class="shelf">${mine
+              .map(
+                (t) =>
+                  `<button class="spine ${look(t)}" type="button" data-do="pick" data-id="${t.id}" data-k="s-${t.id}" aria-pressed="${t.id === picked}" aria-label="${source.name}, ${date(t.night)}, ${t.state === "failed" ? "stopped early" : t.locked ? "locked" : "good"}">${date(t.night, false)}</button>`,
+              )
+              .join("")}</div>`;
+          })
+          .join("");
+        return `<div class="page library">
+          <div class="mod pad tools"><div><h1>tapes</h1><p>${size(used())} of ${size(CAPACITY)} used. dark tapes are locked and stay for good.</p></div>
+            <div class="row"><div class="field"><label for="find">find a tape</label><input id="find" data-k="find" type="search" placeholder="photos 12 dec" value="${esc(find)}" autocomplete="off" /></div>
+            <button class="btn" style="align-self:end" type="button" data-do="onlybad" data-k="onlybad" aria-pressed="${onlyBad}">stopped early</button></div></div>
+          <section class="mod rack" id="rack" aria-label="shelves">${shelves || `<h2>no tape matches</h2><p>try a source name or a date, like "mail" or "12 dec".</p><p><br /><button class="btn main" type="button" data-do="clear" data-k="clear">show all tapes</button></p>`}</section>
+          <section class="mod pad detail" aria-label="selected tape"><div id="detail">${detail()}</div></section></div>`;
+      }
+      function detail() {
+        const tape = tapes.get(picked);
+        if (!tape) return `<h2>no tape selected</h2><p>select one from the shelves.</p>`;
+        const good = tape.state === "ok";
+        return `<div class="cradle">${cartridge({ name: nameOf(tape), note: date(tape.night), share: tape.done / tape.gb, look: look(tape) })}</div>
+          <dl><dt>result</dt><dd>${good ? "good" : `stopped at ${part(tape)}`}</dd><dt>size</dt><dd>${size(tape.done)}</dd><dt>ran</dt><dd>${hhmm(tape.start)} to ${hhmm(tape.end)}</dd><dt>kept until</dt><dd>${tape.locked ? "you unlock it" : date(tape.night + setup.keep)}</dd></dl>
+          ${good ? "" : `<p>${tape.why}</p>`}
+          <div class="row"><button class="btn main" type="button" data-do="restore" data-id="${tape.id}" data-k="d-restore" ${good ? "" : "disabled"}>restore</button>
+          <button class="btn" type="button" data-do="lock" data-id="${tape.id}" data-k="d-lock" ${good ? "" : "disabled"}>${tape.locked ? "unlock" : "lock"}</button>
+          <button class="btn" type="button" data-do="erase" data-id="${tape.id}" data-k="d-erase" ${tape.locked || queue.some((j) => j.tape === tape.id) ? "disabled" : ""}>erase</button></div>
+          ${tape.locked ? `<p class="hint">unlock this tape before you erase it.</p>` : ""}`;
+      }
+
+      function logPage() {
+        const list = entries.filter((e) => !onlyBad || e.bad).slice(0, 60);
+        return `<div class="page"><section class="mod pad"><div class="tools"><h1>log</h1><button class="btn" type="button" data-do="onlybad" data-k="onlybad" aria-pressed="${onlyBad}">problems only</button></div>
+          <div class="glass">${
+            list.length
+              ? `<table><thead><tr><th scope="col">time</th><th scope="col">what happened</th></tr></thead><tbody>${list
+                  .map(
+                    (e) =>
+                      `<tr class="${e.bad ? "bad" : ""}"><td>${date(Math.floor((e.at - TONIGHT) / DAY), false)} ${hhmm(e.at)}</td><td>${e.text}</td></tr>`,
+                  )
+                  .join("")}</tbody></table>`
+              : "<p>nothing has gone wrong.</p>"
+          }</div></section></div>`;
+      }
+
+      function setupPage() {
+        const options = (/** @type {number[]} */ list, /** @type {number} */ value, /** @type {string} */ unit) =>
+          list.map((n) => `<option value="${n}" ${n === value ? "selected" : ""}>${n} ${unit}</option>`).join("");
+        return `<form class="page setup" id="setup" novalidate>
+          <section class="mod pad stack"><h1>setup</h1>
+            <div class="field"><label for="fStart">start the nightly run at</label><input id="fStart" name="start" type="time" step="3600" value="${setup.start}" required /></div>
+            <div class="field"><label for="fKeep">keep tapes for</label><select id="fKeep" name="keep">${options(KEEPS, setup.keep, "nights")}</select><small id="fits"></small></div>
+            <div class="field"><label for="fSpeed">speed limit</label><select id="fSpeed" name="speed">${options(SPEEDS, setup.speed, "mb/s")}</select></div>
+            <div class="field"><label for="fEmail">send problems to</label><input id="fEmail" name="email" type="email" value="${esc(setup.email)}" style="text-transform:none" autocomplete="email" aria-describedby="emailError" /><small class="error" id="emailError" hidden></small></div>
+          </section>
+          <section class="mod pad"><h2>back up</h2>${sources
+            .map(
+              (s) =>
+                `<label class="switch"><span>${s.name}<small>${s.path}, about ${s.gb} gb a night</small></span><input class="sr" type="checkbox" name="on" value="${s.id}" ${s.on ? "checked" : ""} /><span class="rocker" aria-hidden="true"></span></label>`,
+            )
+            .join("")}</section>
+          <div class="mod pad row"><button class="btn main">save</button><button class="btn" type="reset">put it back</button><p class="hint">changes to sources start with the next run.</p></div></form>`;
+      }
+
+      function partsPage() {
+        const c = (/** @type {Parameters<typeof cartridge>[0]} */ o, /** @type {string} */ text) =>
+          `<div>${cartridge(o)}${text}</div>`;
+        return `<div class="page parts">
+          <section class="mod pad full"><h1>parts</h1><p>every control on this machine, in every state. build your own panels from these.</p></section>
+          <section class="mod pad full"><h2>lto cartridge</h2><div class="trio">${c({ name: "waiting", share: 0 }, "brown tape is blank")}${c({ name: "stopped", share: 0.4, look: "failed" }, "orange edge. the blue ring is what got written")}${c({ name: "locked", share: 1, look: "locked" }, "dark shell, padlock, and the switch moved over")}</div></section>
+          <section class="mod pad full"><h2>display</h2><div class="trio"><div><canvas data-dots="loading" aria-hidden="true"></canvas>loading</div><div><canvas data-dots="nothing yet" aria-hidden="true"></canvas>empty</div><div><canvas data-dots="no signal" aria-hidden="true"></canvas>error</div></div><p class="note">the dots repeat what the page also says in words, so nothing is lost if you can't read them.</p></section>
+          <section class="mod pad"><h2>round key</h2><div class="row"><button class="key" type="button">${dome(ICON.deck)}up</button><button class="key" type="button" aria-pressed="true">${dome(ICON.deck)}down</button></div><p class="note">pages and on/off switches. down and lit means on.</p></section>
+          <section class="mod pad"><h2>button</h2><div class="row"><button class="btn main" type="button">main</button><button class="btn" type="button">other</button><button class="btn" type="button" disabled>off</button></div><p class="note">one cream button to a panel: the thing to do next.</p></section>
+          <section class="mod pad"><h2>lamp</h2><div class="legend"><span><span class="lamp"></span>off</span><span><span class="lamp on"></span>on</span><span><span class="lamp bad"></span>recording or problem</span></div><p class="note">always with words beside it.</p></section>
+          <section class="mod pad wide"><h2>slab keys</h2><div class="slabs"><button class="slab" type="button">${ICON.rec}back up</button><button class="slab" type="button">${ICON.play}restore</button><button class="slab" type="button" aria-pressed="true">${ICON.lock}pressed</button><button class="slab" type="button" disabled>${ICON.halt}disabled</button></div><p class="note">what you can do to the tape in the deck.</p></section>
+          <section class="mod pad wide"><h2>fields</h2><div class="stack"><div class="field"><label for="p1">normal</label><input id="p1" value="/srv/photos" /></div><div class="field"><label for="p2">with an error</label><input id="p2" value="ops@" aria-invalid="true" aria-describedby="p2e" /><small class="error" id="p2e">enter a full address, like ops@example.com.</small></div></div></section></div>`;
+      }
+
+      /* ============ RENDERING ============ */
+      /** Replace a part of the page if it changed, and keep the focus where it was. @param {string} id @param {string} html */
+      function put(id, html) {
+        const el = need(id, HTMLElement);
+        if (written.get(id) === html) return;
+        written.set(id, html);
+        const active = document.activeElement;
+        const key = active instanceof HTMLElement && el.contains(active) ? active.dataset.k : undefined;
+        const caret = active instanceof HTMLInputElement && active.type === "search" ? active.selectionStart : null;
+        el.innerHTML = html;
+        if (!key) return;
+        const next = el.querySelector(`[data-k="${CSS.escape(key)}"]:not(:disabled)`);
+        if (next instanceof HTMLElement) next.focus({ preventScroll: true });
+        else need("page", HTMLElement).focus({ preventScroll: true });
+        if (next instanceof HTMLInputElement && caret !== null) next.setSelectionRange(caret, caret);
+      }
+      /** @type {Map<string, string>} */
+      const written = new Map();
+
+      function render() {
+        renderKeys();
+        const view = { deck, tapes: library, log: logPage, setup: setupPage, parts: partsPage }[page];
+        // The setup form belongs to whoever is filling it in, so the clock doesn't redraw it.
+        if (page !== "setup" || !document.getElementById("setup")) put("page", view());
+        put("desk", desk());
+        need("desk", HTMLElement).hidden = page !== "deck";
+        paint();
+      }
+      /** The things that move all the time: clock, counter, reels, display. */
+      function paint() {
+        need("clock", HTMLElement).textContent =
+          `${date(Math.floor((now - TONIGHT) / DAY))} ${new Date(now).toISOString().slice(11, 19)}`;
+        const tape = tapes.get(loaded);
+        const counter = document.getElementById("counter");
+        if (!tape || !counter) return;
+        const share = windOf(tape);
+        const digits = (share * tape.gb).toFixed(1).padStart(5, "0").replace(".", "");
+        const html = `<span class="sr">${size(share * tape.gb)}</span><span class="counter" aria-hidden="true">${[...digits].map((d, i) => `<b class="${i === 3 ? "tenth" : ""}">${d}</b>`).join("")}</span><i>of ${size(tape.gb)}</i>`;
+        if (counter.innerHTML !== html) counter.innerHTML = html;
+        for (const [which, amount] of /** @type {const} */ ([
+          ["left", 1 - share],
+          ["right", share],
+        ]))
+          if (queue[0]?.tape === tape.id)
+            document.querySelector(`[data-wound="${which}"]`)?.setAttribute("r", wound(amount).toFixed(1));
+        document.querySelector("[data-thread]")?.setAttribute("d", thread(share));
+        paintScreen();
+      }
+      function paintParts() {
+        for (const canvas of document.querySelectorAll("canvas[data-dots]"))
+          if (canvas instanceof HTMLCanvasElement)
+            dots(canvas, (lit, say) => {
+              const text = canvas.dataset.dots ?? "";
+              say(text, Math.round((COLS - text.length * 6) / 2), 20);
+              if (text === "loading") for (let x = 20; x < 76; x++) if (x < 50 || x % 4 === 0) lit(x, 34);
+            });
+      }
+
+      /* Reels turn as far as the tape moves, so the fuller one turns slower. */
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      const angle = { left: 0, right: 0 };
+      let last = 0;
+      /** @param {number} time */
+      function turn(time) {
+        requestAnimationFrame(turn);
+        const dt = Math.min(0.1, (time - last) / 1000);
+        last = time;
+        const job = queue[0];
+        const tape = tapes.get(loaded);
+        if (calm.matches || page !== "deck" || !job || !tape || job.tape !== tape.id) return;
+        const moved = dt * (setup.speed / 120) * (fast ? 330 : 62);
+        const share = windOf(tape);
+        angle.left -= moved / wound(1 - share);
+        angle.right -= moved / wound(share);
+        for (const which of /** @type {const} */ (["left", "right"]))
+          document
+            .querySelector(`[data-reel="${which}"]`)
+            ?.setAttribute("transform", `rotate(${((angle[which] * 180) / Math.PI).toFixed(2)})`);
+      }
+
+      /* ============ EVENTS ============ */
+      /** @param {string} id */
+      function load(id) {
+        if (id === loaded || !tapes.has(id)) return;
+        loaded = id;
+        render();
+        need("cradle", HTMLElement).classList.add("in");
+      }
+      const dialog = need("restore", HTMLDialogElement);
+      let restoring = "";
+
+      /** @type {Record<string, (el: HTMLElement) => void>} */
+      const DO = {
+        light() {
+          const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+          document.documentElement.dataset.theme = theme;
+          try {
+            localStorage.setItem("cobalt-theme", theme);
+          } catch {
+            // Storage is off: the choice lasts until the page closes.
+          }
+        },
+        fast() {
+          fast = !fast;
+          tell(fast ? "demo clock runs 60 times faster." : "demo clock runs at normal speed.");
+        },
+        stopall() {
+          if (!queue.length) return tell("nothing is running.");
+          const before = queue.map((job) => ({ job, tape: { ...tapes.get(job.tape) } }));
+          const count = queue.length;
+          stopNow("someone pressed stop all.");
+          for (const job of queue.splice(0)) {
+            const tape = tapes.get(job.tape);
+            if (tape && job.kind === "backup")
+              Object.assign(tape, { state: "failed", end: now, why: "someone pressed stop all." });
+          }
+          tell(`stopped ${count} ${count === 1 ? "tape" : "tapes"}.`, () => {
+            queue = before.map(({ job }) => job);
+            for (const { job, tape } of before) Object.assign(tapes.get(job.tape) ?? {}, tape);
           });
-        }, 140);
-      })();
-
-      /* ---------- fader idle drift ---------- */
-      (function () {
-        var cap = need("fcap", HTMLElement);
-        var pos = 38,
-          dir = 1;
-        setInterval(function () {
-          pos += dir * (2 + Math.random() * 3);
-          if (pos > 74) {
-            pos = 74;
-            dir = -1;
+        },
+        again(el) {
+          const source = (el.dataset.id ?? "").split(":")[0];
+          const id = `${source}:${tonight}`;
+          const at = sources.find((s) => s.id === source);
+          if (at && !tapes.has(id)) tapes.set(id, blank(at, tonight));
+          backUp(id);
+        },
+        halt(el) {
+          const id = el.dataset.id ?? "";
+          const tape = tapes.get(id);
+          const spot = queue.findIndex((j) => j.tape === id);
+          const job = queue[spot];
+          if (!tape || !job) return;
+          const before = { ...tape };
+          if (spot === 0) stopNow("someone pressed stop.");
+          else {
+            queue.splice(spot, 1);
+            if (job.kind === "backup") Object.assign(tape, { state: "failed", end: now, why: "someone skipped it." });
           }
-          if (pos < 14) {
-            pos = 14;
-            dir = 1;
-          }
-          cap.style.top = pos + "%";
-        }, 420);
-      })();
-
-      /* ---------- crt diagnostics random walk ---------- */
-      (function () {
-        var temp = need("dTemp", HTMLElement),
-          load = need("dLoad", HTMLElement),
-          buf = need("dBuf", HTMLElement),
-          batt = need("dBatt", HTMLElement),
-          bars = need("dBars", HTMLElement);
-        for (var i = 0; i < 14; i++) {
-          bars.appendChild(document.createElement("i"));
-        }
-        var bi = Array.from(bars.children);
-        var b = 14.0;
-        setInterval(function () {
-          temp.textContent = 39 + Math.floor(Math.random() * 6) + "°c";
-          load.textContent = 18 + Math.floor(Math.random() * 40) + "%";
-          buf.textContent = [32, 64, 128][Math.floor(Math.random() * 3)] + " smp";
-          b = Math.max(0, b - 0.01);
-          batt.textContent = b.toFixed(1) + " h";
-          var lvl = 4 + Math.floor(Math.random() * 10);
-          bi.forEach(function (x, i) {
-            x.classList.toggle("on", i < lvl);
+          tell(`${nameOf(tape)} ${spot ? "skipped" : "stopped"}.`, () => {
+            Object.assign(tape, before);
+            queue.splice(spot, 0, job);
           });
-        }, 900);
-      })();
-
-      /* ---------- order button: this is a demo, so say so ---------- */
-      need("order-btn", HTMLButtonElement).addEventListener("click", function () {
-        need("orderNote", HTMLElement).textContent = "demo page: the cm‑1 is fictional, so nothing was ordered.";
+        },
+        lock(el) {
+          const tape = tapes.get(el.dataset.id ?? "");
+          if (!tape) return;
+          tape.locked = !tape.locked;
+          tell(
+            tape.locked ? "locked. this tape stays until you unlock it." : "unlocked.",
+            () => (tape.locked = !tape.locked),
+          );
+        },
+        erase(el) {
+          const tape = tapes.get(el.dataset.id ?? "");
+          if (!tape) return;
+          tapes.delete(tape.id);
+          tell(`erased ${nameOf(tape)}, ${date(tape.night)}.`, () => {
+            tapes.set(tape.id, tape);
+            picked = tape.id;
+          });
+        },
+        restore(el) {
+          const tape = tapes.get(el.dataset.id ?? "");
+          if (!tape) return;
+          restoring = tape.id;
+          need("restoreTitle", HTMLElement).textContent = `restore ${nameOf(tape)} from ${date(tape.night)}`;
+          need("restoreNote", HTMLElement).textContent =
+            `${size(tape.gb)}, about ${span(minutesFor(tape.gb))}.${queue.length ? " it starts when the tape in the deck is done." : ""}`;
+          need("restoreForm", HTMLFormElement).reset();
+          dialog.returnValue = "";
+          dialog.showModal();
+        },
+        load: (el) => load(el.dataset.id ?? ""),
+        pick(el) {
+          picked = el.dataset.id ?? "";
+        },
+        keep: (el) => setKeep(Number(el.dataset.n)),
+        onlybad() {
+          onlyBad = !onlyBad;
+        },
+        clear() {
+          [find, onlyBad] = ["", false];
+        },
+      };
+      document.addEventListener("click", (event) => {
+        if (!(event.target instanceof Element)) return;
+        const hole = event.target.closest("[data-hole]");
+        if (hole instanceof HTMLElement) return load(hole.dataset.id ?? "");
+        const el = event.target.closest("[data-do]");
+        if (!(el instanceof HTMLElement)) return;
+        DO[el.dataset.do ?? ""]?.(el);
+        render();
+      });
+      undo.addEventListener("click", () => {
+        const back = takeBack;
+        tell("undone.");
+        back?.();
+        render();
+        need("page", HTMLElement).focus({ preventScroll: true });
+      });
+      dialog.addEventListener("close", () => {
+        const tape = tapes.get(restoring);
+        if (dialog.returnValue !== "go" || !tape) return;
+        const over = new FormData(need("restoreForm", HTMLFormElement)).get("to") === "over";
+        /** @type {Job} */
+        const job = { kind: "restore", tape: tape.id, moved: 0, over };
+        queue.splice(queue.length ? 1 : 0, 0, job);
+        log(`restore of ${nameOf(tape)}, ${date(tape.night)}, asked for`, false, tape.id);
+        tell(
+          `${nameOf(tape)} ${queue[0] === job ? "is being restored" : "is restored next"}, to ${over ? "the original folder" : "a new folder"}.`,
+          () => {
+            queue = queue.filter((j) => j !== job);
+          },
+        );
+        render();
       });
 
-      /* ---------- 16-step sequencer ---------- */
-      (function () {
-        var STEPS = 16,
-          ROWS = [
-            { name: "kick", short: "kk", seed: [0, 4, 8, 12] },
-            { name: "snare", short: "sn", seed: [4, 12] },
-            { name: "hat", short: "hh", seed: [0, 2, 4, 6, 8, 10, 12, 14] },
-            { name: "perc", short: "pc", seed: [7, 15] },
-          ];
-        var grid = need("seqGrid", HTMLElement);
-        var ruler = need("ruler", HTMLElement);
+      const main = need("page", HTMLElement);
+      main.addEventListener("input", (event) => {
+        const el = event.target;
+        if (el instanceof HTMLSelectElement && el.name === "keep") showFit();
+        if (!(el instanceof HTMLInputElement)) return;
+        const i = Number(el.value);
+        if (el.id === "find") find = el.value;
+        else if (el.id === "speed") setSpeed(SPEEDS[i] ?? setup.speed);
+        else if (el.id === "keep") setKeep(KEEPS[i] ?? setup.keep);
+        else if (el.id === "start") setStart(`${String(i).padStart(2, "0")}:00`);
+        else return;
+        // Redrawing a slider would end the drag, so move its own parts and leave the rest for when it is let go.
+        if (el.type !== "range") return render();
+        const box = el.closest(".ctl");
+        const [value, unit] = {
+          speed: [setup.speed, "mb/s"],
+          keep: [setup.keep, "nights"],
+          start: [setup.start, "every night"],
+        }[/** @type {"speed" | "keep" | "start"} */ (el.id)];
+        el.parentElement?.style.setProperty("--at", String(i / Number(el.max)));
+        el.setAttribute("aria-valuetext", `${value} ${unit}`);
+        const out = box?.querySelector("output");
+        if (out) out.innerHTML = `${value}<small>${unit}</small>`;
+        paint();
+      });
+      main.addEventListener("change", (event) => {
+        if (event.target instanceof HTMLInputElement && event.target.type === "range") render();
+      });
+      let dragging = false;
+      main.addEventListener("pointerdown", (event) => {
+        dragging = event.target instanceof HTMLInputElement && event.target.type === "range";
+      });
+      for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => (dragging = false));
 
-        // each cell holds its own on/off state, so what you see is what plays
-        /** @param {Element} cell */
-        function isOn(cell) {
-          return cell.classList.contains("on");
+      function showFit() {
+        const el = document.getElementById("fKeep");
+        const text = document.getElementById("fits");
+        if (!(el instanceof HTMLSelectElement) || !text) return;
+        const wanted = Number(el.value) * nightly();
+        text.textContent = `needs ${size(wanted)} of ${size(CAPACITY)}${wanted > CAPACITY ? ". that does not fit." : "."}`;
+      }
+      main.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        const data = new FormData(form);
+        const email = String(data.get("email") ?? "").trim();
+        const field = need("fEmail", HTMLInputElement);
+        const error = need("emailError", HTMLElement);
+        const bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        field.setAttribute("aria-invalid", String(bad));
+        error.hidden = !bad;
+        error.textContent = email
+          ? "enter a full address, like ops@example.com."
+          : "enter an address, or nobody hears about problems.";
+        if (bad) return field.focus();
+        const [oldSetup, oldSources] = [setup, sources];
+        const on = data.getAll("on").map(String);
+        setup = {
+          start: String(data.get("start") || setup.start),
+          keep: Number(data.get("keep")),
+          speed: Number(data.get("speed")),
+          email,
+        };
+        sources = sources.map((s) => ({ ...s, on: on.includes(s.id) }));
+        tell("saved.", () => {
+          [setup, sources] = [oldSetup, oldSources];
+          written.delete("page");
+          document.getElementById("setup")?.remove();
+        });
+        render();
+      });
+      main.addEventListener("reset", () => {
+        need("emailError", HTMLElement).hidden = true;
+        need("fEmail", HTMLInputElement).removeAttribute("aria-invalid");
+        queueMicrotask(showFit);
+      });
+      /* Arrow keys walk the grille */
+      main.addEventListener("keydown", (event) => {
+        const from = event.target;
+        if (!(from instanceof HTMLElement) || !("hole" in from.dataset)) return;
+        const [source = "", night = "0"] = (from.dataset.id ?? "").split(":");
+        let [row, n] = [sources.findIndex((s) => s.id === source), Number(night)];
+        if (event.key === "ArrowLeft") n--;
+        else if (event.key === "ArrowRight") n++;
+        else if (event.key === "ArrowUp") row--;
+        else if (event.key === "ArrowDown") row++;
+        else if (event.key === "Home") n = tonight - nightsShown() + 1;
+        else if (event.key === "End") n = tonight;
+        else return;
+        event.preventDefault();
+        const next = main.querySelector(`[data-hole][data-id="${sources[row]?.id}:${n}"]`);
+        if (next instanceof HTMLElement) {
+          from.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
         }
-        /** @param {Element} cell @param {boolean} on */
-        function setOn(cell, on) {
-          cell.classList.toggle("on", on);
-          cell.setAttribute("aria-pressed", String(on));
-        }
+      });
 
-        // ruler
-        for (var i = 0; i < STEPS; i++) {
-          var s = document.createElement("span");
-          s.textContent = String(i + 1);
-          if (i % 4 === 0) s.className = "beat";
-          ruler.appendChild(s);
+      function route() {
+        const asked = PAGES.find((p) => `#${p}` === location.hash);
+        if (!asked && location.hash) return;
+        const moved = (asked ?? "deck") !== page;
+        page = asked ?? "deck";
+        onlyBad = false;
+        document.title = `cobalt cm-1: ${page}`;
+        render();
+        if (page === "parts") paintParts();
+        if (page === "setup") showFit();
+        if (moved) {
+          scrollTo(0, 0);
+          main.focus({ preventScroll: true });
         }
-        // grid, seeded with a tasteful default pattern
-        /** @type {HTMLButtonElement[][]} */
-        var cellRefs = ROWS.map(function (r, ri) {
-          var row = document.createElement("div");
-          row.className = "seq-row";
-          var name = document.createElement("div");
-          name.className = "rname";
-          name.textContent = r.short;
-          var steps = document.createElement("div");
-          steps.className = "steps";
-          steps.setAttribute("role", "group");
-          steps.setAttribute("aria-label", r.name + " steps, use arrow keys");
-          var refs = Array.from({ length: STEPS }, function (_, i) {
-            var cell = document.createElement("button");
-            cell.type = "button";
-            cell.className = "step";
-            cell.setAttribute("aria-label", r.name + ", step " + (i + 1));
-            cell.tabIndex = i === 0 ? 0 : -1; // one tab stop per row; arrow keys move within it
-            setOn(cell, r.seed.includes(i));
-            cell.addEventListener("click", function () {
-              setOn(cell, !isOn(cell));
-              if (isOn(cell) && audioOn) beep(ri);
-            });
-            steps.appendChild(cell);
-            return cell;
-          });
-          steps.addEventListener("keydown", function (e) {
-            var at = refs.findIndex(function (c) {
-              return c === e.target;
-            });
-            /** @type {Record<string, number>} */
-            var moves = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: STEPS - 1 };
-            var to = moves[e.key];
-            if (at < 0 || to === undefined) return;
-            e.preventDefault();
-            refs[(to + STEPS) % STEPS]?.focus();
-          });
-          steps.addEventListener("focusin", function (e) {
-            refs.forEach(function (c) {
-              c.tabIndex = c === e.target ? 0 : -1;
-            });
-          });
-          row.appendChild(name);
-          row.appendChild(steps);
-          grid.appendChild(row);
-          return refs;
-        });
+      }
+      addEventListener("hashchange", route);
+      let width = innerWidth;
+      addEventListener("resize", () => {
+        if (innerWidth === width) return;
+        width = innerWidth;
+        render();
+        if (page === "parts") paintParts();
+      });
 
-        // transport
-        /** @type {ReturnType<typeof setInterval> | undefined} */
-        var timer;
-        var playing = false,
-          cur = 0,
-          bpm = 120,
-          audioOn = false;
-        var playBtn = need("playBtn", HTMLButtonElement),
-          bpmVal = need("bpmVal", HTMLElement),
-          stepVal = need("stepVal", HTMLElement);
-
-        /** @param {number} n */
-        function pad2(n) {
-          return (n < 10 ? "0" : "") + n;
-        }
-        function clearPlay() {
-          cellRefs.forEach(function (r) {
-            r.forEach(function (c) {
-              c.classList.remove("play");
-            });
-          });
-        }
-        function interval() {
-          return 60000 / bpm / 4;
-        } // 16th notes
-
-        function step() {
-          clearPlay();
-          cellRefs.forEach(function (r, ri) {
-            var cell = r[cur];
-            if (!cell) return;
-            cell.classList.add("play");
-            if (isOn(cell) && audioOn) beep(ri);
-          });
-          stepVal.textContent = pad2(cur + 1);
-          cur = (cur + 1) % STEPS;
-        }
-        function start() {
-          if (playing) return;
-          playing = true;
-          playBtn.textContent = "stop";
-          playBtn.classList.add("on");
-          cur = 0;
-          step();
-          timer = setInterval(step, interval());
-        }
-        function stop() {
-          playing = false;
-          playBtn.textContent = "play";
-          playBtn.classList.remove("on");
-          clearInterval(timer);
-          clearPlay();
-          stepVal.textContent = "01";
-          cur = 0;
-        }
-        function restart() {
-          if (playing) {
-            clearInterval(timer);
-            timer = setInterval(step, interval());
-          }
-        }
-
-        playBtn.addEventListener("click", function () {
-          playing ? stop() : start();
-        });
-        need("clrBtn", HTMLButtonElement).addEventListener("click", function () {
-          cellRefs.flat().forEach(function (c) {
-            setOn(c, false);
-          });
-        });
-        need("rndBtn", HTMLButtonElement).addEventListener("click", function () {
-          cellRefs.flat().forEach(function (c) {
-            setOn(c, Math.random() < 0.28);
-          });
-        });
-        var sndBtn = need("sndBtn", HTMLButtonElement);
-        sndBtn.addEventListener("click", function () {
-          audioOn = !audioOn;
-          sndBtn.classList.toggle("on", audioOn);
-          if (audioOn) ensureAudio();
-        });
-        need("bpmUp", HTMLButtonElement).addEventListener("click", function () {
-          bpm = Math.min(200, bpm + 4);
-          bpmVal.textContent = String(bpm);
-          restart();
-        });
-        need("bpmDn", HTMLButtonElement).addEventListener("click", function () {
-          bpm = Math.max(60, bpm - 4);
-          bpmVal.textContent = String(bpm);
-          restart();
-        });
-
-        // tiny web-audio voices
-        /** @type {{ f: number, type: OscillatorType, d: number, v: number, fend?: number }[]} */
-        var VOICES = [
-          { f: 120, type: "sine", d: 0.18, v: 0.5, fend: 45 }, // kick
-          { f: 220, type: "triangle", d: 0.14, v: 0.28 }, // snare
-          { f: 9000, type: "square", d: 0.04, v: 0.12 }, // hat
-          { f: 520, type: "sawtooth", d: 0.1, v: 0.18 }, // perc
-        ];
-        /** @type {AudioContext | null} */
-        var actx = null;
-        function ensureAudio() {
-          if (!actx) {
-            try {
-              // older Safari only has the prefixed name
-              /** @type {{ webkitAudioContext?: typeof AudioContext }} */
-              var prefixed = Object(window);
-              var Context = window.AudioContext || prefixed.webkitAudioContext;
-              if (Context) actx = new Context();
-            } catch {
-              /* no audio device: the sequencer still runs silently */
-            }
-          }
-          if (actx && actx.state === "suspended") actx.resume();
-        }
-        /** @param {number} voice */
-        function beep(voice) {
-          var cfg = VOICES[voice];
-          if (!actx || !cfg) return;
-          var t = actx.currentTime,
-            o = actx.createOscillator(),
-            g = actx.createGain();
-          o.connect(g);
-          g.connect(actx.destination);
-          o.type = cfg.type;
-          o.frequency.setValueAtTime(cfg.f, t);
-          if (cfg.fend) o.frequency.exponentialRampToValueAtTime(cfg.fend, t + cfg.d);
-          g.gain.setValueAtTime(cfg.v, t);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + cfg.d);
-          o.start(t);
-          o.stop(t + cfg.d + 0.02);
-        }
-      })();
-
-      /* ---------- nav active state on scroll ---------- */
-      (function () {
-        var links = Array.from(document.querySelectorAll(".status nav a"));
-        var sections = links.flatMap(function (a) {
-          var el = document.getElementById((a.getAttribute("href") ?? "").slice(1));
-          return el ? [{ a: a, el: el }] : [];
-        });
-        function onScroll() {
-          var y = window.scrollY + 120,
-            bestTop = -1;
-          /** @type {Element | null} */
-          var best = null;
-          for (var section of sections) {
-            var top = section.el.offsetTop;
-            if (top <= y && top > bestTop) {
-              bestTop = top;
-              best = section.a;
-            }
-          }
-          links.forEach(function (a) {
-            a.classList.toggle("active", a === best);
-          });
-        }
-        window.addEventListener("scroll", onScroll, { passive: true });
-        onScroll();
-      })();
+      let beat = performance.now();
+      setInterval(() => {
+        const time = performance.now();
+        const seconds = Math.min(2, (time - beat) / 1000) * (fast ? 60 : 1);
+        beat = time;
+        const minute = Math.floor(now / 60_000);
+        const changed = pass(seconds);
+        if (dragging) return paint();
+        if (changed || Math.floor(now / 60_000) !== minute) render();
+        else paint();
+      }, 250);
+      requestAnimationFrame(turn);
+      route();
+      document.fonts.ready.then(paint);
     </script>
   </body>
 </html>

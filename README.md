@@ -11,7 +11,7 @@ A curated gallery of all five lives at the repo root — open it
 [`index.html`](index.html).
 
 ```
-catfu        cassette-futurism — a machined instrument panel
+catfu        cassette-futurism — a cobalt backup deck
 cyberdeck    deep-space telemetry — mission control
 meridian     cinematic dark-luxury — descending into the dark
 quiet-gilt   restrained heirloom-ledger — quiet wealth
@@ -29,20 +29,25 @@ honored, and no chart libraries — every data visualization is hand-built CSS/S
 
 ### catfu — cassette-futurism
 
-> _Reference page: the cobalt **cm-1 field sampler**._
+> _Reference page: a **backup deck**, an admin dashboard for nightly backups._
 
-A machined instrument panel realized in software. The governing mental model is a
-physical device: every pixel is a function, a label, a lit display, or a control.
-The discipline is total — **zero border-radius** on structure (enclosures are
-machined, not molded), **no drop shadows or gradient fills** (matte polycarbonate
-and phosphor screens have neither), and **mechanical motion only** (`steps()`
-easing, 50–80ms snaps, blink as the primary animation — never an eased curve).
+The whole page is one machine: a cobalt desktop unit in the manner of late-70s and 80s hardware,
+standing on a dark or pale desk. Controls are moulded, lit from one side, and move when you press
+them. Every part of the hardware carries real information:
 
-|            |                                                                                         |
-| ---------- | --------------------------------------------------------------------------------------- |
-| **Accent** | Cobalt blue `#2e7dc4`, sampled pixel-for-pixel from a real device                       |
-| **Type**   | Archivo / Archivo Expanded (display), IBM Plex Mono (body), Press Start 2P (LCD accent) |
-| **Feel**   | Dense, functional, tactile — information density as a feature                           |
+- **The LTO cartridge** is the progress bar. Tape winds from its one reel, over the head, to the machine's own reel, by area, as in a real drive. On the shelf, the blue ring is what has been written.
+- **The speaker grille** is the history: one hole for each source and night.
+- **The dot display** shows what the deck is doing now, with its speed over time.
+- **The fader and dials** set the speed limit, start time and how long tapes are kept.
+- **A locked tape** has a dark shell and can't be erased.
+
+The Parts page shows every control in every state, for reuse in other dashboards.
+
+|            |                                                                                |
+| ---------- | ------------------------------------------------------------------------------ |
+| **Accent** | Cobalt `#1d5fa6` for the whole machine; orange `#ff6a2b` for recording, faults |
+| **Type**   | Archivo Expanded (headings), IBM Plex Mono (body), dot-matrix (display)        |
+| **Feel**   | Solid, tactile, a little playful; a thing, not a screen                        |
 
 → [view live](https://jauderho.github.io/frontend-styles/catfu/) · [contract](catfu/AESTHETIC_CONTRACT.md)
 

@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Curator chrome + every specimen's own faces, loaded once. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@300;400;500;600&family=Press+Start+2P&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Spline+Sans:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@400;500;600;700&family=Saira:wdth,wght@75..125,700..800&family=Saira+Stencil+One&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Archivo:wdth,wght@118,700&family=IBM+Plex+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Spline+Sans:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Hanken+Grotesk:wght@400;500;600;700&family=Saira:wdth,wght@75..125,700..800&family=Saira+Stencil+One&display=swap"
       rel="stylesheet"
     />
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@800&display=swap" rel="stylesheet" />
@@ -561,185 +561,73 @@
    SPECIMEN 01 — catfu (cassette-futurism). Tokens scoped & authentic.
    ═══════════════════════════════════════════════════════════════════ */
       .w-catfu {
-        --cf-bg: #121316;
-        --cf-panel: #1a1a18;
-        --cf-line: #303134;
-        --cf-line2: #43444a;
-        --cf-ink: #efece5;
-        --cf-dim: #b2b2ac;
-        --cf-blue: #2e7dc4;
-        --cf-core: #235594;
-        --cf-screen: #6bb6f5;
-        --cf-amber: #ff6a00;
-        --cf-green: #36e27b;
-        background: var(--cf-bg);
-        background-image: radial-gradient(rgba(95, 176, 240, 0.06) 1px, transparent 1px);
-        background-size: 13px 13px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 54px 54px;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+        gap: 2px;
+        padding: 10px;
+        background: linear-gradient(172deg, #2368b2, #1d5fa6 26%, #18528f);
         font-family: "IBM Plex Mono", ui-monospace, monospace;
-        color: var(--cf-ink);
         text-transform: lowercase;
-        padding: 14px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
+        color: #fff;
       }
-      .w-catfu .cf-bar {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        border-bottom: 1px solid var(--cf-line);
-        padding-bottom: 9px;
+      .w-catfu .cf-mod {
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 3px;
+        background: linear-gradient(174deg, #2368b2, #1d5fa6 45%, #18528f);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.28),
+          0 0 0 1px #0a2b4f;
       }
-      .w-catfu .led {
+      .w-catfu .cf-bay {
+        grid-row: span 2;
+        padding: 10px;
+      }
+      .w-catfu .cf-bay svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-height: 190px;
+      }
+      .w-catfu .cf-fader {
+        grid-row: span 2;
+        background:
+          linear-gradient(175deg, #4c9ae4, #1f60a5) center 30% / 36px 20px no-repeat,
+          linear-gradient(#0a1018, #0a1018) center / 7px 84% no-repeat,
+          linear-gradient(174deg, #2368b2, #1d5fa6 45%, #18528f);
+      }
+      .w-catfu .cf-dial {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 3px solid #0a2b4f;
+        background:
+          radial-gradient(circle at 30% 68%, #f1f9ff 0 2.5px, transparent 3px),
+          linear-gradient(150deg, #4796e1, #2369b4 65%);
+      }
+      .w-catfu .cf-holes {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(24, 1fr);
+        gap: 5px 0;
+        padding: 9px 8px;
+      }
+      .w-catfu .cf-holes i {
         width: 7px;
         height: 7px;
-        flex: 0 0 auto;
-        background: var(--cf-line2);
-      }
-      .w-catfu .led.on {
-        background: var(--cf-green);
-        box-shadow: 0 0 6px var(--cf-green);
-      }
-      .w-catfu .led.rec {
-        background: var(--cf-amber);
-        box-shadow: 0 0 6px var(--cf-amber);
-        animation: cf-blink 1s step-end infinite;
-      }
-      .w-catfu .cf-name {
-        font-size: 10px;
-        letter-spacing: 0.04em;
-        color: var(--cf-dim);
-        margin-left: 2px;
-      }
-      .w-catfu .cf-mode {
-        margin-left: auto;
-        font-size: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.16em;
-        color: #909089;
-      }
-      .w-catfu .cf-mid {
-        display: flex;
-        gap: 12px;
-        align-items: stretch;
-      }
-      .w-catfu .lcd {
-        background: #06121f;
-        border: 1px solid #0a3252;
-        padding: 9px 11px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 4px;
-      }
-      .w-catfu .lcd .tag {
-        font-family: "Press Start 2P", monospace;
-        font-size: 6px;
-        color: var(--cf-amber);
-        text-shadow: 0 0 6px rgba(255, 106, 0, 0.6);
-        text-transform: uppercase;
-      }
-      .w-catfu .lcd .val {
-        font-family: "Archivo", sans-serif;
-        font-stretch: 125%;
-        font-weight: 900;
-        font-size: 30px;
-        line-height: 1;
-        color: var(--cf-screen);
-        text-shadow: 0 0 9px rgba(107, 182, 245, 0.55);
-        font-variant-numeric: tabular-nums;
-      }
-      .w-catfu .lcd .val small {
-        font-family: "IBM Plex Mono", monospace;
-        font-weight: 400;
-        font-size: 11px;
-        color: var(--cf-screen);
-        opacity: 0.8;
-        margin-left: 4px;
-      }
-      .w-catfu .knob {
-        width: 46px;
-        height: 46px;
         border-radius: 50%;
-        flex: 0 0 auto;
-        align-self: center;
-        background: radial-gradient(circle at 38% 32%, #3a6fa0, var(--cf-core) 60%, #14304a);
-        border: 1px solid #14304a;
-        position: relative;
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.18),
-          inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+        background: #c3def7;
       }
-      .w-catfu .knob::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 5px;
-        width: 2px;
-        height: 15px;
-        background: var(--cf-screen);
-        transform: translateX(-50%);
-        box-shadow: 0 0 5px var(--cf-screen);
+      .w-catfu .cf-holes .bad {
+        border-radius: 1px;
+        rotate: 45deg;
+        background: #ff6a2b;
       }
-      .w-catfu .lbl {
-        font-size: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.14em;
-        color: #909089;
-        user-select: none;
-      }
-      .w-catfu .seq {
-        background: #0c0d0f;
-        border: 1px solid var(--cf-line2);
-        padding: 6px;
-        display: grid;
-        grid-template-columns: repeat(16, 1fr);
-        gap: 3px;
-      }
-      .w-catfu .seq i {
-        aspect-ratio: 1;
-        background: #15171a;
-        border: 1px solid #232427;
-      }
-      .w-catfu .seq i.on {
-        background: var(--cf-screen);
-        border-color: #9fd4ff;
-        box-shadow: 0 0 5px rgba(107, 182, 245, 0.6);
-      }
-      .w-catfu .vu {
-        display: flex;
-        gap: 2px;
-        align-items: flex-end;
-        height: 14px;
-      }
-      .w-catfu .vu i {
-        flex: 1;
-        background: #202022;
-      }
-      .w-catfu .vu i.g {
-        background: var(--cf-green);
-      }
-      .w-catfu .vu i.b {
-        background: var(--cf-screen);
-      }
-      .w-catfu .vu i.a {
-        background: var(--cf-amber);
-      }
-      .w-catfu .cf-foot {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: auto;
-      }
-      @keyframes cf-blink {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.12;
-        }
+      .w-catfu .cf-holes .wait {
+        background: #092542;
+        box-shadow: 0 0 0 1.5px #f1f9ff;
       }
 
       /* ═══════════════════════════════════════════════════════════════════
@@ -1432,35 +1320,25 @@
                   <div class="spec-no tnum">01</div>
                   <div class="spec-id">
                     <h3>catfu</h3>
-                    <p class="concept">cassette-futurism — a machined instrument panel</p>
+                    <p class="concept">cassette-futurism — a backup deck you could pick up</p>
                   </div>
                 </div>
 
                 <div class="window w-catfu" aria-hidden="true">
-                  <div class="cf-bar">
-                    <span class="led on"></span><span class="led rec"></span>
-                    <span class="cf-name">cm-1 · field sampler</span>
-                    <span class="cf-mode">rec</span>
+                  <div class="cf-mod cf-bay">
+                    <!-- prettier-ignore -->
+                    <svg viewBox="0 0 424 254"><clipPath id="cfw"><circle cx="125" cy="158" r="77"/><path d="M247 60h177v120H247z"/></clipPath><circle cx="348" cy="158" r="76" fill="#061528" stroke="#3a78b8" stroke-width="1.5"/><circle cx="348" cy="158" r="59.8" fill="#2f5480"/><g transform="translate(348 158)"><circle r="27" fill="#f4f1e8"/><circle r="22" fill="#0a1018"/><g fill="#c9d2da"><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(0)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(30)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(60)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(90)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(120)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(150)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(180)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(210)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(240)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(270)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(300)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(330)"/></g><circle r="9" fill="#c9d2da"/><circle r="3.5" fill="#0a1018"/><path d="M-2.6-21h5.2l-1 6h-3.2z" fill="#ff6a2b"/></g><path d="M12 1H238a11 11 0 0 1 11 11V242a11 11 0 0 1-11 11H24L1 230V12A11 11 0 0 1 12 1z" fill="#ece8dd" stroke="#bdb6a5" stroke-width="2"/><path d="M7 112h11M7 126h11M7 140h11M7 154h11M7 168h11M7 182h11" stroke="#bdb6a5" stroke-width="3"/><path d="M228 84h20v92h-20z" fill="#dcd6c7" stroke="#bdb6a5" stroke-width="2"/><rect x="22" y="13" width="206" height="59" rx="5" fill="#fbf9f2"/><path d="M22 57h206v5H22z" fill="#2368b2"/><path d="M22 62h206v5H22z" fill="#1c93a8"/><text x="31" y="45" fill="#14202c" style="font:700 28px Archivo,sans-serif;font-stretch:118%">photos</text><circle cx="125" cy="158" r="78" fill="#0f1b28" stroke="#bdb6a5" stroke-width="2.5"/><g transform="translate(125 158)"><circle r="48.3" fill="#7b5d4b"/><circle r="27" fill="#f4f1e8"/><circle r="22" fill="#0a1018"/><g fill="#c9d2da"><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(0)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(30)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(60)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(90)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(120)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(150)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(180)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(210)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(240)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(270)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(300)"/><path d="M-2.6-21h5.2l-1 6h-3.2z" transform="rotate(330)"/></g><circle r="9" fill="#c9d2da"/><circle r="3.5" fill="#0a1018"/><path d="M-2.6-21h5.2l-1 6h-3.2z" fill="#ff6a2b"/></g><g fill="#2f7ac8" stroke="#8fc0ee" stroke-width="1.5"><circle cx="240" cy="98" r="7"/><circle cx="284" cy="98" r="7"/><path d="M252 88h20v26h-20z"/></g><path d="M260 90h4v10h-4z" fill="#ff6a2b"/><path clip-path="url(#cfw)" d="M125 109.7L238 91 262 86 286 91 348 98.2" fill="none" stroke="#a88672" stroke-width="2.5"/></svg>
                   </div>
-                  <div class="cf-mid">
-                    <div class="lcd">
-                      <span class="tag">tempo · lock</span>
-                      <span class="val tnum">120.0<small>bpm</small></span>
-                    </div>
-                    <div style="display: flex; flex-direction: column; align-items: center; gap: 5px">
-                      <span class="knob"></span><span class="lbl">gain</span>
-                    </div>
-                  </div>
-                  <div class="seq" aria-hidden="true">
-                    <i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i> <i class="on"></i
-                    ><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i>
-                  </div>
-                  <div class="cf-foot">
-                    <span class="lbl">vu</span>
-                    <div class="vu">
-                      <i class="g"></i><i class="g"></i><i class="g"></i><i class="b"></i><i class="b"></i
-                      ><i class="b"></i><i class="a"></i><i></i>
-                    </div>
+                  <div class="cf-mod cf-fader"></div>
+                  <div class="cf-mod"><span class="cf-dial"></span></div>
+                  <div class="cf-mod"><span class="cf-dial" style="rotate: 150deg"></span></div>
+                  <div class="cf-mod cf-holes">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i class="bad"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="wait"></i><i></i><i></i><i></i><i></i
+                    ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+                    ><i class="bad"></i><i class="bad"></i><i></i><i></i><i></i><i class="wait"></i>
                   </div>
                 </div>
 
@@ -1468,18 +1346,18 @@
                   <div
                     class="swatches"
                     role="img"
-                    aria-label="catfu palette: panel, chassis blue, cobalt, screen blue, amber, green"
+                    aria-label="catfu palette: deep seam, cobalt, light cobalt, display white, cartridge cream, record orange"
                   >
-                    <span style="background: #121316"></span><span style="background: #235594"></span>
-                    <span style="background: #2e7dc4"></span><span style="background: #6bb6f5"></span>
-                    <span style="background: #ff6a00"></span><span style="background: #36e27b"></span>
+                    <span style="background: #0a2b4f"></span><span style="background: #1d5fa6"></span>
+                    <span style="background: #3a8ad8"></span><span style="background: #f1f9ff"></span>
+                    <span style="background: #ece8dd"></span><span style="background: #ff6a2b"></span>
                   </div>
                   <div class="metarow">
-                    <span>Type · <b>Archivo Expanded · IBM&nbsp;Plex&nbsp;Mono · Press&nbsp;Start&nbsp;2P</b></span>
+                    <span>Type · <b>Archivo Expanded · IBM&nbsp;Plex&nbsp;Mono</b></span>
                   </div>
                 </div>
                 <div class="spec-foot">
-                  <span class="tag">Motif · CSS-rendered cobalt instrument</span>
+                  <span class="tag">Motif · Tape reels as the progress bar</span>
                   <span class="open">Open <span class="ar" aria-hidden="true">↗</span></span>
                 </div>
               </a>
