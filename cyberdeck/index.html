@@ -56,19 +56,19 @@
         --t1: #0f1b35;
         --t2: #4a6585;
         --t3: #4f6580;
-        --sky: #0284c7;
+        --sky: #02588a;
         --skyD: rgba(2,132,199,.13);
-        --green: #059669;
+        --green: #046a4c;
         --greenD: rgba(5,150,105,.13);
-        --amber: #d97706;
+        --amber: #8a3e06;
         --amberD: rgba(217,119,6,.13);
-        --rose: #e11d48;
+        --rose: #ab1035;
         --roseD: rgba(225,29,72,.13);
-        --purple: #7c3aed;
+        --purple: #6d28d9;
         --purpleD: rgba(124,58,237,.13);
-        --teal: #0d9488;
+        --teal: #0d5f59;
         --tealD: rgba(13,148,136,.13);
-        --orange: #ea580c;
+        --orange: #99330a;
         --orangeD: rgba(234,88,12,.13);
         --glow: rgba(2,132,199,.04);
         --shadow: 0 8px 32px rgba(13,27,53,.08);
@@ -481,6 +481,7 @@
         overflow: hidden;
       }
       .bar-fill {
+        display: block;
         height: 100%;
         border-radius: 4px;
         width: 0;
@@ -741,6 +742,7 @@
         overflow: hidden;
       }
       .cov-fill {
+        display: block;
         height: 100%;
         border-radius: 4px;
         width: 0;
@@ -1215,7 +1217,7 @@
             </div>
             <div class="foot-cell">
               <div class="k">Open alerts</div>
-              <div class="v tnum" style="color: var(--green)">0</div>
+              <div class="v tnum" style="color: var(--rose)" data-open-alerts>3</div>
             </div>
           </div>
         </div>
@@ -1235,8 +1237,8 @@
         </div>
         <div class="stat">
           <div class="label">Open alerts</div>
-          <div class="value tnum" style="color: var(--green)">0</div>
-          <div class="meta">all clear</div>
+          <div class="value tnum" style="color: var(--rose)" data-open-alerts>3</div>
+          <div class="meta">1 high: disk failing on nas-pool-0</div>
         </div>
         <div class="stat">
           <div class="label">Data points</div>
@@ -1270,7 +1272,7 @@
           </button>
           <button class="tab" role="tab" aria-selected="false" data-tab="network">🌐 Network</button>
           <button class="tab" role="tab" aria-selected="false" data-tab="alerts">
-            🔔 Alerts <span class="cnt">3</span>
+            🔔 Alerts <span class="cnt" data-open-alerts>3</span>
           </button>
         </div>
 
@@ -1370,7 +1372,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr data-open>
                   <td>
                     <span class="sig" style="--accent: var(--rose)">
                       <span class="ico">⚠</span>
@@ -1381,18 +1383,18 @@
                   <td><span class="pill" style="--accent: var(--rose)">High</span></td>
                   <td><span class="cov-check">✓</span></td>
                 </tr>
-                <tr>
+                <tr data-open>
                   <td>
                     <span class="sig" style="--accent: var(--amber)">
                       <span class="ico">◔</span>
-                      <span class="txt"><b>Memory pressure</b><small>swap active 6m</small></span>
+                      <span class="txt"><b>Pool nearly full</b><small>94% used, limit 90%</small></span>
                     </span>
                   </td>
-                  <td class="hide-sm"><span class="path">node-07:9100</span></td>
+                  <td class="hide-sm"><span class="path">/pool/vm-store</span></td>
                   <td><span class="pill" style="--accent: var(--amber)">Medium</span></td>
                   <td><span class="cov-check">✓</span></td>
                 </tr>
-                <tr>
+                <tr data-open>
                   <td>
                     <span class="sig" style="--accent: var(--sky)">
                       <span class="ico">◷</span>
@@ -1589,14 +1591,34 @@
     </footer>
 
     <script>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
+
       (function () {
         "use strict";
         var root = document.documentElement;
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        /* ---- Open alerts: every count on the page comes from the alerts table ---- */
+        var openAlerts = document.querySelectorAll("#tab-alerts tr[data-open]").length;
+        document.querySelectorAll("[data-open-alerts]").forEach(function (el) {
+          el.textContent = String(openAlerts);
+        });
+
         /* ---- Theme: persist via localStorage, apply data-theme on <html> ---- */
         var KEY = "cyberdeck-theme";
-        var btn = document.getElementById("themeBtn");
+        var btn = need("themeBtn", HTMLButtonElement);
+        /** @param {string} t */
         function applyTheme(t) {
           root.setAttribute("data-theme", t);
           btn.textContent = t === "dark" ? "☾" : "☀";
@@ -1605,18 +1627,22 @@
         var stored;
         try {
           stored = localStorage.getItem(KEY);
-        } catch (e) {}
+        } catch {
+          /* storage is blocked: keep going without it */
+        }
         applyTheme(stored === "light" || stored === "dark" ? stored : "dark");
         btn.addEventListener("click", function () {
           var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
           applyTheme(next);
           try {
             localStorage.setItem(KEY, next);
-          } catch (e) {}
+          } catch {
+            /* storage is blocked: keep going without it */
+          }
         });
 
         /* ---- Tabs: instant display-toggle swap (§6) ---- */
-        var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+        var tabs = Array.from(document.querySelectorAll(".tab"));
         tabs.forEach(function (tab) {
           tab.addEventListener("click", function () {
             tabs.forEach(function (t) {
@@ -1626,7 +1652,7 @@
             document.querySelectorAll(".tabpanel").forEach(function (p) {
               p.classList.remove("active");
             });
-            var panel = document.getElementById("tab-" + tab.dataset.tab);
+            var panel = document.getElementById("tab-" + tab.getAttribute("data-tab"));
             if (panel) {
               panel.classList.add("active");
               animateFills(panel);
@@ -1635,7 +1661,9 @@
         });
 
         /* ---- Fills animate, numbers don't (§6/§8) ---- */
+        /** @param {ParentNode} scope */
         function animateFills(scope) {
+          /** @type {NodeListOf<HTMLElement>} */
           var fills = scope.querySelectorAll(".bar-fill, .cov-fill");
           fills.forEach(function (f) {
             var w = f.getAttribute("data-w") + "%";
@@ -1651,16 +1679,17 @@
             });
           });
           var arc = scope.querySelector("#healthArc");
-          if (arc) {
+          if (arc instanceof SVGElement) {
+            var ring = arc;
             var circ = 339.292,
               pct = 0.94;
-            var target = circ * (1 - pct);
+            var target = String(circ * (1 - pct));
             if (reduce) {
-              arc.style.strokeDashoffset = target;
+              ring.style.strokeDashoffset = target;
             } else {
               requestAnimationFrame(function () {
                 requestAnimationFrame(function () {
-                  arc.style.strokeDashoffset = target;
+                  ring.style.strokeDashoffset = target;
                 });
               });
             }
@@ -1668,15 +1697,16 @@
         }
 
         /* hero animates immediately; below-fold sections animate on first view */
-        animateFills(document.querySelector(".hero"));
+        var hero = document.querySelector(".hero");
+        if (hero) animateFills(hero);
         var io =
           "IntersectionObserver" in window
             ? new IntersectionObserver(
-                function (entries) {
+                function (entries, observer) {
                   entries.forEach(function (en) {
                     if (en.isIntersecting) {
                       animateFills(en.target);
-                      io.unobserve(en.target);
+                      observer.unobserve(en.target);
                     }
                   });
                 },
@@ -1690,6 +1720,7 @@
 
         /* ---- Copy buttons on mono command chips ---- */
         document.querySelectorAll(".copy").forEach(function (c) {
+          if (!(c instanceof HTMLElement)) return;
           c.addEventListener("click", function () {
             var text = c.getAttribute("data-copy") || "";
             if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {});

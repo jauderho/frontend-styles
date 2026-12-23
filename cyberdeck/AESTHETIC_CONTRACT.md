@@ -81,16 +81,16 @@ t2        #8ba3c5    /   #4a6585     secondary
 t3        #7a93b4    /   #4f6580     muted labels — TUNED to clear AA (≈5.5:1 dark / ≈5:1 light)
 
 /* Structural accent — sky/cyan (chrome, active, focus, links, primary) */
-sky       #38bdf8    /   #0284c7
+sky       #38bdf8    /   #02588a
 skyD      rgba(56,189,248,.12) / rgba(2,132,199,.13)
 
 /* Semantic + categorical — each with a matching -D fill (dark .12 / light .13) */
-green     #34d399    /   #059669     good / success
-amber     #fbbf24    /   #d97706     warning / medium severity
-rose      #fb7185    /   #e11d48     bad / high severity / danger
-purple    #a78bfa    /   #7c3aed     category (e.g. media) + the gradient partner to sky
-teal      #2dd4bf    /   #0d9488     category (e.g. local / apps)
-orange    #fb923c    /   #ea580c     category (e.g. cloud)
+green     #34d399    /   #046a4c     good / success
+amber     #fbbf24    /   #8a3e06     warning / medium severity
+rose      #fb7185    /   #ab1035     bad / high severity / danger
+purple    #a78bfa    /   #6d28d9     category (e.g. media) + the gradient partner to sky
+teal      #2dd4bf    /   #0d5f59     category (e.g. local / apps)
+orange    #fb923c    /   #99330a     category (e.g. cloud)
 
 glow      rgba(56,189,248,.05) / rgba(2,132,199,.04)   radial ambient glow
 
