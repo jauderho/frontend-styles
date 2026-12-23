@@ -1,0 +1,14 @@
+{
+  "name": "frontend-styles",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "bun scripts/serve.ts",
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun check && bun scripts/checkPages.ts && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/three": "0.188.0"
+  }
+}

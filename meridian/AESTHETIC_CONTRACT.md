@@ -26,7 +26,7 @@ motif, a rationed accent.
 ### Non-negotiable principles
 
 1. **One conceptual motif, executed precisely.** The signature is the glowing vertical
-   *meridian line* + a living starfield. Everything else defers to it.
+   _meridian line_ + a living starfield. Everything else defers to it.
 2. **The accent is rationed, never a field.** The ice-blue accent is < ~8% of the
    surface area. It marks, it never fills large regions.
 3. **Atmosphere over flat fills.** Backgrounds are layered radial gradients + grain,
@@ -38,7 +38,7 @@ motif, a rationed accent.
 
 ### Forbidden (anti-slop guardrails)
 
-- ❌ Inter, Roboto, Arial, system-ui as the *display* face.
+- ❌ Inter, Roboto, Arial, system-ui as the _display_ face.
 - ❌ Purple-gradient-on-white, or any light-mode default.
 - ❌ Evenly distributed rainbow palettes; "timid" color.
 - ❌ Hard pure-black `#000` or pure-white `#fff` for text or fields.
@@ -61,26 +61,26 @@ its elegance comes from a narrow, cold hue range, not contrast of hues.
 ### CSS custom properties (canonical source of truth)
 
 ```css
-:root{
+:root {
   /* Grounds — slate-blue-blacks, never pure #000 */
-  --ink:        #060a12;   /* page base */
-  --night:      #0a1424;   /* top-of-sky / elevated surface */
-  --indigo:     #0f1c30;   /* hover surface */
-  --indigo-2:   #182840;   /* deepest elevated surface */
+  --ink: #060a12; /* page base */
+  --night: #0a1424; /* top-of-sky / elevated surface */
+  --indigo: #0f1c30; /* hover surface */
+  --indigo-2: #182840; /* deepest elevated surface */
 
   /* Accent — cold ice-blue (moonlight). Use sparingly. */
-  --accent:      #8fbfe6;  /* primary accent, CTA fill, marks */
-  --accent-soft: #c2e0f5;  /* serif highlight, large display emphasis */
+  --accent: #8fbfe6; /* primary accent, CTA fill, marks */
+  --accent-soft: #c2e0f5; /* serif highlight, large display emphasis */
 
   /* Atmosphere — only ever inside gradients, never as text/fills */
-  --rose:       #7c8fd4;   /* periwinkle (the "warm" pole of a cold palette) */
-  --dawn:       #5fa8c4;   /* glacial cyan */
+  --rose: #7c8fd4; /* periwinkle (the "warm" pole of a cold palette) */
+  --dawn: #5fa8c4; /* glacial cyan */
 
   /* Ink-on-dark — cool moonlit white, never pure #fff */
-  --cream:      #eaf1f8;   /* primary text */
-  --muted:      rgba(234,241,248,.56);  /* secondary text */
-  --faint:      rgba(234,241,248,.14);  /* borders on interactive elements */
-  --line:       rgba(234,241,248,.10);  /* hairline dividers, card borders */
+  --cream: #eaf1f8; /* primary text */
+  --muted: rgba(234,241,248,.56); /* secondary text */
+  --faint: rgba(234,241,248,.14); /* borders on interactive elements */
+  --line: rgba(234,241,248,.10); /* hairline dividers, card borders */
 }
 ```
 
@@ -90,17 +90,17 @@ hexes above): accent `143,191,230` · cyan/`--dawn` `95,168,196` · periwinkle/`
 
 ### Usage rules
 
-| Token | Where it is allowed | Where it is forbidden |
-|---|---|---|
-| `--accent` | CTA fill, the meridian line, marks (`✦`), small icons, eyebrow rules, idx numbers | large text blocks, backgrounds, body copy |
-| `--accent-soft` | italic emphasis inside large display serif, stat numbers, hover-warmed text | anything below ~1.5rem |
-| `--rose`, `--dawn` | **only** as color stops inside radial gradients | text, borders, fills |
-| `--cream` | all primary text | backgrounds |
-| `--muted` | secondary copy, labels, captions | headlines, CTAs, **text on a light accent** |
-| `--ink`/`--night` | grounds & surfaces | text |
+| Token              | Where it is allowed                                                               | Where it is forbidden                       |
+| ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------- |
+| `--accent`         | CTA fill, the meridian line, marks (`✦`), small icons, eyebrow rules, idx numbers | large text blocks, backgrounds, body copy   |
+| `--accent-soft`    | italic emphasis inside large display serif, stat numbers, hover-warmed text       | anything below ~1.5rem                      |
+| `--rose`, `--dawn` | **only** as color stops inside radial gradients                                   | text, borders, fills                        |
+| `--cream`          | all primary text                                                                  | backgrounds                                 |
+| `--muted`          | secondary copy, labels, captions                                                  | headlines, CTAs, **text on a light accent** |
+| `--ink`/`--night`  | grounds & surfaces                                                                | text                                        |
 
 **Contrast:** `--cream` on `--ink` ≈ 15:1. `--muted` (.56 alpha) is reserved for
-non-essential supporting text only. The accent is *light*, so **text placed on top of an
+non-essential supporting text only. The accent is _light_, so **text placed on top of an
 accent fill must be `--ink`, never `--muted`/`--cream`** (see the button rule in §7.1).
 `--accent` as text on `--ink` passes AA at ≥ ~1.3rem; below that it is for non-text marks.
 
@@ -112,14 +112,17 @@ A distinctive optical-size serif for voice, a clean humanist grotesque for body,
 monospace for instrumentation. **Three families, three jobs.**
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Spline+Sans:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Spline+Sans:wght@300;400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap"
+  rel="stylesheet"
+/>
 ```
 
 ```css
-:root{
-  --display: "Fraunces", serif;                       /* voice */
-  --body:    "Spline Sans", system-ui, sans-serif;    /* reading */
-  --mono:    "Spline Sans Mono", monospace;           /* instrumentation */
+:root {
+  --display: "Fraunces", serif; /* voice */
+  --body: "Spline Sans", system-ui, sans-serif; /* reading */
+  --mono: "Spline Sans Mono", monospace; /* instrumentation */
 }
 ```
 
@@ -137,16 +140,16 @@ monospace for instrumentation. **Three families, three jobs.**
 
 ### Type scale (fluid, `clamp()`)
 
-| Token | Size | Use |
-|---|---|---|
-| Hero H1 | `clamp(3rem, 9.5vw, 8.4rem)` / `line-height:.96` | one per page |
-| Section H2 | `clamp(2.2rem, 5.2vw, 4.2rem)` / `1.02` | section heads |
-| Reserve/CTA H2 | `clamp(2.4rem, 6vw, 5rem)` / `1.0` | climactic CTA |
-| Card H3 | `clamp(1.7rem, 3.2vw, 2.6rem)` / `1.04` | offering titles |
-| Blockquote | `clamp(1.8rem, 4.6vw, 3.6rem)` / `1.18` italic | pull quotes |
-| Stat number | `clamp(2.6rem, 5vw, 3.8rem)` | metrics |
-| Lede | `clamp(1rem, 1.4vw, 1.18rem)` wt 300 | hero subcopy |
-| Eyebrow / label | `.66rem`–`.74rem`, mono, `.14em`–`.34em` tracking, uppercase | everywhere |
+| Token           | Size                                                         | Use             |
+| --------------- | ------------------------------------------------------------ | --------------- |
+| Hero H1         | `clamp(3rem, 9.5vw, 8.4rem)` / `line-height:.96`             | one per page    |
+| Section H2      | `clamp(2.2rem, 5.2vw, 4.2rem)` / `1.02`                      | section heads   |
+| Reserve/CTA H2  | `clamp(2.4rem, 6vw, 5rem)` / `1.0`                           | climactic CTA   |
+| Card H3         | `clamp(1.7rem, 3.2vw, 2.6rem)` / `1.04`                      | offering titles |
+| Blockquote      | `clamp(1.8rem, 4.6vw, 3.6rem)` / `1.18` italic               | pull quotes     |
+| Stat number     | `clamp(2.6rem, 5vw, 3.8rem)`                                 | metrics         |
+| Lede            | `clamp(1rem, 1.4vw, 1.18rem)` wt 300                         | hero subcopy    |
+| Eyebrow / label | `.66rem`–`.74rem`, mono, `.14em`–`.34em` tracking, uppercase | everywhere      |
 
 ### The wordmark
 
@@ -159,9 +162,23 @@ is the same at `2.6rem` / `.3em`.
 Mono, uppercase, `.34em` tracking, color `--accent`, preceded by a 26px accent hairline:
 
 ```css
-.eyebrow{ font-family:var(--mono); font-size:.72rem; letter-spacing:.34em;
-  text-transform:uppercase; color:var(--accent); display:inline-flex; gap:.7em; align-items:center; }
-.eyebrow::before{ content:""; width:26px; height:1px; background:var(--accent); opacity:.6; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  gap: 0.7em;
+  align-items: center;
+}
+.eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.6;
+}
 ```
 
 ---
@@ -175,26 +192,33 @@ Meridian backgrounds are **composed, never flat.** Four fixed layers, back to fr
    night→ink→near-black linear gradient.
 
    ```css
-   .sky{ position:fixed; inset:0; z-index:-3;
+   .sky {
+     position: fixed;
+     inset: 0;
+     z-index: -3;
      background:
-       radial-gradient(140% 90% at 78% -10%, rgba(143,191,230,.16) 0%, transparent 42%),
-       radial-gradient(120% 80% at 12% 8%, rgba(95,168,196,.20) 0%, transparent 46%),
-       radial-gradient(100% 120% at 50% 120%, rgba(124,143,212,.14) 0%, transparent 50%),
-       linear-gradient(178deg, var(--night) 0%, var(--ink) 38%, #030610 100%); }
+       radial-gradient(140% 90% at 78% -10%, rgba(143, 191, 230, 0.16) 0%, transparent 42%),
+       radial-gradient(120% 80% at 12% 8%, rgba(95, 168, 196, 0.2) 0%, transparent 46%),
+       radial-gradient(100% 120% at 50% 120%, rgba(124, 143, 212, 0.14) 0%, transparent 50%),
+       linear-gradient(178deg, var(--night) 0%, var(--ink) 38%, #030610 100%);
+   }
    ```
 
 2. **`#stars`** (`z-index:-2`) — a `<canvas>` starfield (see §6).
 3. **`.grain`** (`z-index:50`) — SVG `feTurbulence` fractal noise, `opacity:.05`,
-   `mix-blend-mode:overlay`. Sits *above* content to unify the image into one frame.
+   `mix-blend-mode:overlay`. Sits _above_ content to unify the image into one frame.
 
    ```css
-   .grain{ position:fixed; inset:0; z-index:50; pointer-events:none;
-     opacity:.05; mix-blend-mode:overlay;
-     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+   .grain {
+     position: fixed;
+     inset: 0;
+     z-index: 50;
+     pointer-events: none;
+     opacity: 0.05;
+     mix-blend-mode: overlay;
+     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+   }
    ```
-
-4. **`.cursor`** (`z-index:40`) — a soft radial ice-blue glow that trails the pointer with
-   easing (desktop/`hover` pointers only), `mix-blend-mode:screen`. See §6.
 
 Glows everywhere are **colored and radial** (`rgba(accent/cyan,…)`), never gray drop
 shadows. Card and CTA "shadows" are accent-tinted: `0 14px 40px -12px rgba(143,191,230,.55)`.
@@ -209,9 +233,9 @@ shadows. Card and CTA "shadows" are accent-tinted: `0 14px 40px -12px rgba(143,1
   with one italic accent phrase) and a right supporting paragraph (`max-width:34ch`,
   `--muted`). Collapses to stacked on narrow screens.
 - **Asymmetry & grid-breaking:** the hero content is left-weighted within a max
-  `60rem` grid; the moon orb bleeds toward the top-right edge; offering cards translate
+  `60rem` grid; the Milky Way crosses the right-hand side at 58°; offering cards translate
   on hover. Avoid centered-everything except for the deliberate climactic moments
-  (the quote and the reserve card, which *are* centered for contrast).
+  (the quote and the reserve card, which _are_ centered for contrast).
 - **Radii:** stat grid `14px`, cards `16px`, reserve card `24px`, pills/CTAs `100px`.
 - **Hairlines:** all dividers and card borders are `1px solid var(--line)`; interactive
   borders are `var(--faint)`, warming to `rgba(143,191,230,.4)` on hover.
@@ -234,10 +258,20 @@ Hero children carry `.reveal` + `data-stagger` with `--i` index; transition-dela
 delight moment — get the stagger right.
 
 ```css
-.reveal{ opacity:0; transform:translateY(30px);
-  transition:opacity 1s var(--ease), transform 1s var(--ease); }
-.reveal.in{ opacity:1; transform:none; }
-[data-stagger]{ transition-delay:calc(var(--i,0) * 90ms); }
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1s var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+[data-stagger] {
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
 ```
 
 ### Scroll reveals
@@ -248,7 +282,6 @@ after firing** (reveal once, never replay).
 ### Ambient (infinite, subtle)
 
 - **Meridian line** `breathe` — opacity .45↔.95 over 6s.
-- **Moon** `floaty` — `translateY(0↔-16px)` over 14s.
 - **Marquee** `scroll` — `translateX(0→-50%)` over 38s linear; **pause on hover**;
   edges masked with a transparent→opaque→transparent `mask-image`.
 - **Scroll cue** `drop` — a 1px accent line that scales vertically, 2.2s.
@@ -263,11 +296,13 @@ after firing** (reveal once, never replay).
   reduced-motion.
 - Re-seeds on resize. `pointer-events:none`.
 
-### Cursor glow (`.cursor`)
+### Cursor
 
-340px radial ice-blue glow `rgba(143,191,230,.16)`, `screen` blend, lerped toward pointer
-at `.14` per frame. Removed entirely on `(hover:none)` (touch). Body sets `cursor:none` on
-desktop; restored to `auto` under `(hover:none)`.
+The system cursor, always: an arrow, and a hand over anything clickable. Never hide or replace it, because people need to see exactly where they are pointing.
+
+A soft 240px pool of light (`.glow`) trails it. The light is a weight on a damped spring: it speeds up towards the pointer, slows as it arrives, runs past by a hair and settles. It is stepped at a fixed 240 per second, so it moves the same at any refresh rate, and it stops drawing once it is still. It never takes a click, fades out when the pointer leaves the window, and is off for touch and reduced motion.
+
+Text links in the header and footer carry vertical padding, so there is about 40px to hit.
 
 ### Hover signatures
 
@@ -290,23 +325,27 @@ desktop; restored to `auto` under `(hover:none)`.
 Fixed, transparent at top. On `scrollY > 40` adds `.shrink`: reduced vertical padding,
 `rgba(6,10,18,.72)` + `backdrop-filter:blur(14px)`, and a `--line` bottom border.
 Left: tracked wordmark. Right: link cluster + one primary CTA pill. Below 860px the
-link cluster hides and a `☰` toggle appears (the toggle is currently presentational —
-wire it up if the app needs a real menu).
+link cluster hides and a menu button appears. It opens the same links in a panel under the bar, and Escape closes it.
 
 > **Button legibility rule (mandatory).** `.navlinks a` sets `color: var(--muted)` for the
 > text links, which by specificity overrides `.btn`'s `color: var(--ink)`. Left unchecked,
-> the nav CTA renders translucent text on a *light* accent fill — illegible. Pin it:
+> the nav CTA renders translucent text on a _light_ accent fill — illegible. Pin it:
+>
 > ```css
-> .navlinks a.btn{ color:var(--ink); }
+> .navlinks a.btn {
+>   color: var(--ink);
+> }
 > ```
+>
 > General principle: **any text sitting on an accent fill is `--ink`.**
 
 ### 7.2 Hero
 
 `min-height:100svh`, vertically centered. Contains the **meridian line** (1px vertical
-accent gradient down `left:50%`, glowing `rgba(143,191,230,.5)`, breathing), the **moon**
-orb (cool blue-white radial sphere `#f4f9ff→#d4e4f2→#a0bcd6→#6f8aa8` with a cold inset
-shadow `rgba(15,35,60,.55)` and accent glow, floating), the staggered text stack (eyebrow
+accent gradient down `left:50%`, glowing `rgba(143,191,230,.5)`, breathing), the
+**Milky Way** (`.galaxy`: a blurred band with a dark dust lane, plus fine star dust drawn
+on the canvas along the same line; no moon, because the retreat sells new-moon nights),
+the staggered text stack (eyebrow
 → H1 with one italic-accent phrase and one `--muted` phrase → lede → CTA row), and the
 corner instrumentation (coords, scroll cue).
 
@@ -352,13 +391,13 @@ mono copyright on the left and coordinates on the right — closing the viewfind
 ## 8. Accessibility & Responsiveness
 
 - **Reduced motion is mandatory.** `@media (prefers-reduced-motion:reduce)` disables
-  *all* animation (`animation:none !important`), forces `.reveal` to its resting state,
+  _all_ animation (`animation:none !important`), forces `.reveal` to its resting state,
   and the starfield suppresses shooting stars. Content must be fully legible static.
-- **Touch.** `(hover:none)` removes the cursor glow and restores `cursor:auto`; all
+- **Touch.** `(hover:none)` needs no special cursor handling; all
   hover affordances must have a usable resting state (they do).
 - **Breakpoints.** Verify at **390px, 768px, 1280px**. Defined behavior:
   - `≤860px`: nav links → `☰`; stat grid 4→2; offering card 3→2 cols, meta hidden;
-    moon bleeds off-edge at reduced opacity; scroll cue hidden.
+    the Milky Way moves right at reduced opacity; scroll cue hidden.
   - `≤480px`: stat grid → 1 col; one trailing coordinate hidden.
 - **Semantics.** Real landmarks (`<nav> <header> <section> <footer>`), `<article>` per
   offering, `<blockquote>`/`<cite>`, `aria-label` on icon-only controls.
@@ -398,13 +437,23 @@ Use this to verify any Meridian surface is on-contract:
 
 ```css
 /* paste-ready core — Meridian / Celestine */
-:root{
-  --ink:#060a12; --night:#0a1424; --indigo:#0f1c30; --indigo-2:#182840;
-  --accent:#8fbfe6; --accent-soft:#c2e0f5; --rose:#7c8fd4; --dawn:#5fa8c4;
-  --cream:#eaf1f8; --muted:rgba(234,241,248,.56);
-  --faint:rgba(234,241,248,.14); --line:rgba(234,241,248,.10);
-  --display:"Fraunces",serif; --body:"Spline Sans",system-ui,sans-serif;
-  --mono:"Spline Sans Mono",monospace; --ease:cubic-bezier(.16,1,.3,1);
+:root {
+  --ink: #060a12;
+  --night: #0a1424;
+  --indigo: #0f1c30;
+  --indigo-2: #182840;
+  --accent: #8fbfe6;
+  --accent-soft: #c2e0f5;
+  --rose: #7c8fd4;
+  --dawn: #5fa8c4;
+  --cream: #eaf1f8;
+  --muted: rgba(234,241,248,.56);
+  --faint: rgba(234,241,248,.14);
+  --line: rgba(234,241,248,.10);
+  --display: "Fraunces",serif;
+  --body: "Spline Sans",system-ui,sans-serif;
+  --mono: "Spline Sans Mono",monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
 }
 /* rgb triples for rgba() gradients & canvas:
    accent 143,191,230 · cyan 95,168,196 · periwinkle 124,143,212 · text 234,241,248 */

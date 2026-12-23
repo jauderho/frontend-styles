@@ -4,12 +4,12 @@ on:
   pull_request: {}
   push:
     branches:
-    - main
-    - master
+      - main
+      - master
     paths:
-    - .github/workflows/semgrep.yml
+      - .github/workflows/semgrep.yml
   schedule:
-  - cron: '0 0 * * 0'
+    - cron: "0 0 * * 0"
   workflow_call:
 
 permissions: read-all
@@ -22,26 +22,25 @@ jobs:
       # Needed to upload the results to code-scanning dashboard.
       security-events: write
       actions: read
-      contents: read      
+      contents: read
     container:
       image: semgrep/semgrep:1.164.0@sha256:207983631beecdbe7fa29196c7f4a7a5f29033933cdb76c687ce4a672e07618d
-    
+
     if: (github.actor != 'dependabot[bot]')
-    
+
     steps:
-    - name: Harden Runner
-      uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-      with:
-        egress-policy: block
-        disable-telemetry: true
-        allowed-endpoints: 
-          github.com:443
-          semgrep.dev:443
-          
-    - name: Checkout Code
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-        persist-credentials: false    
-        
-    - run: semgrep scan --config auto
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          disable-telemetry: true
+          allowed-endpoints: github.com:443
+            semgrep.dev:443
+
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - run: semgrep scan --config auto

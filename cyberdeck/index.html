@@ -1,962 +1,3506 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Cyberdeck — Mission control for self-hosted infrastructure</title>
-<meta name="description" content="Cyberdeck turns every node, disk, and container into calm, precise telemetry. Self-hosted, single binary, no cloud, no agents to babysit." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-/* ============================================================
-   CYBERDECK — design tokens (single source of truth, §3)
-   ============================================================ */
-[data-theme="dark"]{
-  --bg:#07091a; --bg1:#0c1226; --bg2:#111930; --bg3:#162040;
-  --border:#1c2d4a; --borderL:#162440;
-  --t1:#e8eeff; --t2:#8ba3c5; --t3:#7a93b4;
-  --sky:#38bdf8;   --skyD:rgba(56,189,248,.12);
-  --green:#34d399; --greenD:rgba(52,211,153,.12);
-  --amber:#fbbf24; --amberD:rgba(251,191,36,.12);
-  --rose:#fb7185;  --roseD:rgba(251,113,133,.12);
-  --purple:#a78bfa;--purpleD:rgba(167,139,250,.12);
-  --teal:#2dd4bf;  --tealD:rgba(45,212,191,.12);
-  --orange:#fb923c;--orangeD:rgba(251,146,60,.12);
-  --glow:rgba(56,189,248,.05);
-  --shadow:0 8px 32px rgba(0,0,0,.15);
-  --shadow-lg:0 16px 48px rgba(0,0,0,.35);
-}
-[data-theme="light"]{
-  --bg:#f0f4fc; --bg1:#e6edf8; --bg2:#ffffff; --bg3:#f8faff;
-  --border:#cdd8ee; --borderL:#dce6f5;
-  --t1:#0f1b35; --t2:#4a6585; --t3:#4f6580;
-  --sky:#0284c7;   --skyD:rgba(2,132,199,.13);
-  --green:#059669; --greenD:rgba(5,150,105,.13);
-  --amber:#d97706; --amberD:rgba(217,119,6,.13);
-  --rose:#e11d48;  --roseD:rgba(225,29,72,.13);
-  --purple:#7c3aed;--purpleD:rgba(124,58,237,.13);
-  --teal:#0d9488;  --tealD:rgba(13,148,136,.13);
-  --orange:#ea580c;--orangeD:rgba(234,88,12,.13);
-  --glow:rgba(2,132,199,.04);
-  --shadow:0 8px 32px rgba(13,27,53,.08);
-  --shadow-lg:0 16px 48px rgba(13,27,53,.18);
-}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyberdeck: admin dashboard</title>
+    <meta
+      name="description"
+      content="Cyberdeck is an admin dashboard for self-hosted machines. It opens on whatever needs you first, and shows where it is in the rack."
+    />
+    <script>
+      try {
+        const saved = localStorage.getItem("cyberdeck-theme");
+        if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      } catch {
+        /* storage is blocked: stay dark */
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Design tokens: single source of truth (contract §3) */
+      [data-theme="dark"] {
+        --bg: #07091a;
+        --bg1: #0c1226;
+        --bg2: #111930;
+        --bg3: #162040;
+        --border: #1c2d4a;
+        --borderL: #162440;
+        --t1: #e8eeff;
+        --t2: #8ba3c5;
+        --t3: #7a93b4;
+        --sky: #38bdf8;
+        --skyD: rgba(56,189,248,.12);
+        --green: #34d399;
+        --greenD: rgba(52,211,153,.12);
+        --amber: #fbbf24;
+        --amberD: rgba(251,191,36,.12);
+        --rose: #fb7185;
+        --roseD: rgba(251,113,133,.12);
+        --purple: #a78bfa;
+        --purpleD: rgba(167,139,250,.12);
+        --teal: #2dd4bf;
+        --tealD: rgba(45,212,191,.12);
+        --orange: #fb923c;
+        --orangeD: rgba(251,146,60,.12);
+        --shadow: 0 8px 32px rgba(0,0,0,.15);
+        --shadow-lg: 0 16px 48px rgba(0,0,0,.35);
+      }
+      [data-theme="light"] {
+        --bg: #f0f4fc;
+        --bg1: #e6edf8;
+        --bg2: #ffffff;
+        --bg3: #f8faff;
+        --border: #cdd8ee;
+        --borderL: #dce6f5;
+        --t1: #0f1b35;
+        --t2: #4a6585;
+        --t3: #4f6580;
+        --sky: #02588a;
+        --skyD: rgba(2,132,199,.13);
+        --green: #046a4c;
+        --greenD: rgba(5,150,105,.13);
+        --amber: #8a3e06;
+        --amberD: rgba(217,119,6,.13);
+        --rose: #ab1035;
+        --roseD: rgba(225,29,72,.13);
+        --purple: #6d28d9;
+        --purpleD: rgba(124,58,237,.13);
+        --teal: #0d5f59;
+        --tealD: rgba(13,148,136,.13);
+        --orange: #99330a;
+        --orangeD: rgba(234,88,12,.13);
+        --shadow: 0 8px 32px rgba(13,27,53,.08);
+        --shadow-lg: 0 16px 48px rgba(13,27,53,.18);
+      }
 
-*{ margin:0; padding:0; box-sizing:border-box; }
-html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
-body{
-  font-family:'Outfit',sans-serif;
-  font-size:15px; line-height:1.6;
-  background:var(--bg); color:var(--t1);
-  -webkit-font-smoothing:antialiased;
-  transition:background .3s ease, color .3s ease;
-  overflow-x:hidden;
-}
-/* faint radial ambient glow (sanctioned flourish) */
-body::before{
-  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(120% 80% at 82% -8%, var(--glow) 0%, transparent 46%),
-    radial-gradient(90% 70% at 8% 4%, var(--glow) 0%, transparent 44%);
-}
-::selection{ background:var(--skyD); }
-a{ color:var(--sky); text-decoration:none; }
-.mono{ font-family:'JetBrains Mono',monospace; font-feature-settings:"liga" 0; }
-.tnum{ font-variant-numeric:tabular-nums; }
+      /* Base */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        accent-color: var(--sky);
+        scrollbar-color: var(--border) var(--bg);
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+      }
+      [data-theme="light"] {
+        color-scheme: light;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        background: var(--bg);
+        color: var(--t1);
+        -webkit-font-smoothing: antialiased;
+      }
+      ::selection {
+        background: color-mix(in srgb, var(--sky) 30%, transparent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--sky);
+        outline-offset: 2px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.93em;
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .muted {
+        color: var(--t2);
+      }
+      .ico {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .skip {
+        position: fixed;
+        left: 12px;
+        top: -60px;
+        z-index: 90;
+        padding: 10px 16px;
+        border-radius: 9px;
+        background: var(--bg3);
+        border: 1px solid var(--sky);
+        color: var(--t1);
+      }
+      .skip:focus {
+        top: 10px;
+      }
 
-/* ============================================================
-   Section title (eyebrow) — 3px sky tick (§5)
-   ============================================================ */
-.eyebrow{
-  display:inline-flex; align-items:center; gap:9px;
-  font-size:12px; font-weight:600; letter-spacing:.04em;
-  text-transform:uppercase; color:var(--t2);
-}
-.eyebrow::before{
-  content:""; width:3px; height:14px; border-radius:2px;
-  background:var(--sky);
-}
+      /* Shell */
+      .shell {
+        display: grid;
+        grid-template-columns: 208px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .side {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px 16px;
+        background: var(--bg1);
+        border-right: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 10px;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--t1);
+        text-decoration: none;
+      }
+      .brand svg {
+        width: 22px;
+        height: 22px;
+        color: var(--sky);
+      }
+      .nav {
+        display: grid;
+        gap: 2px;
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-height: 40px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--t2);
+        text-decoration: none;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease;
+      }
+      .nav a:hover {
+        background: var(--bg2);
+        color: var(--t1);
+      }
+      .nav a[aria-current="page"] {
+        background: var(--bg3);
+        color: var(--t1);
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sky) 50%, transparent);
+      }
+      .count {
+        margin-left: auto;
+        min-width: 22px;
+        padding: 1px 6px;
+        border-radius: 100px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 18px;
+        text-align: center;
+        background: var(--roseD);
+        color: var(--rose);
+      }
+      .side p {
+        margin-top: auto;
+        padding: 0 10px;
+        font-size: 12px;
+        color: var(--t3);
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 56px;
+        padding: 0 28px;
+        background: color-mix(in srgb, var(--bg) 84%, transparent);
+        border-bottom: 1px solid var(--borderL);
+        backdrop-filter: blur(8px);
+      }
+      .top .brand {
+        display: none;
+        margin: 0;
+        padding: 0;
+      }
+      .find {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(340px, 100%);
+        min-height: 38px;
+        padding: 0 8px 0 12px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--bg1);
+        color: var(--t2);
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .find:hover {
+        border-color: var(--sky);
+        color: var(--t1);
+      }
+      .find kbd {
+        margin-left: auto;
+      }
+      kbd {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        line-height: 20px;
+        padding: 0 6px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        color: var(--t2);
+      }
+      .stamp {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--t2);
+        white-space: nowrap;
+      }
+      main {
+        max-width: 1280px;
+        padding: 24px 28px 64px;
+      }
+      main > section:focus,
+      h1:focus {
+        outline: none;
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 6px 24px;
+        margin-bottom: 20px;
+      }
+      .head p {
+        color: var(--t2);
+        max-width: 64ch;
+      }
 
-/* ============================================================
-   Header — sticky, frosted (§4)
-   ============================================================ */
-header{
-  position:sticky; top:0; z-index:50;
-  height:56px; display:flex; align-items:center;
-  justify-content:space-between; padding:0 28px;
-  background:color-mix(in srgb, var(--bg1) 82%, transparent);
-  border-bottom:1px solid var(--border);
-  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-}
-.brand{ display:flex; align-items:center; gap:10px; }
-.glyph{
-  width:28px; height:28px; border-radius:8px; flex:none;
-  display:grid; place-items:center;
-  font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:600;
-  color:rgba(255,255,255,.95);
-  background:linear-gradient(135deg, var(--sky), var(--purple));
-  box-shadow:0 0 18px -2px color-mix(in srgb, var(--sky) 60%, transparent);
-}
-.wordmark{ font-size:16px; font-weight:600; letter-spacing:-.01em; }
-.wordmark b{ font-weight:700; }
-.nav{ display:flex; align-items:center; gap:4px; }
-.nav-link{
-  font-size:14px; font-weight:500; color:var(--t2);
-  padding:7px 12px; border-radius:8px; transition:.2s ease;
-}
-.nav-link:hover{ color:var(--t1); background:var(--bg3); }
-.right{ display:flex; align-items:center; gap:8px; }
-.btn-icon{
-  width:36px; height:36px; border-radius:8px; flex:none;
-  display:grid; place-items:center; cursor:pointer;
-  background:var(--bg2); border:1px solid var(--border); color:var(--t2);
-  font-size:16px; transition:.2s ease;
-}
-.btn-icon:hover{ background:var(--bg3); color:var(--t1); border-color:var(--sky); }
-.btn{
-  font-family:'Outfit',sans-serif; font-size:13px; font-weight:500;
-  padding:8px 15px; border-radius:9px; cursor:pointer;
-  background:var(--bg2); border:1px solid var(--border); color:var(--t1);
-  transition:.2s ease; display:inline-flex; align-items:center; gap:7px;
-}
-.btn:hover{ border-color:var(--sky); color:var(--sky); background:var(--skyD); }
-.btn-primary{ background:var(--skyD); border-color:var(--sky); color:var(--sky); font-weight:600; }
-.btn-primary:hover{ background:color-mix(in srgb, var(--sky) 18%, transparent); }
-.btn-lg{ font-size:14px; padding:11px 20px; }
+      /* Controls */
+      .btn,
+      .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 0 14px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        color: var(--t1);
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          color 0.2s ease;
+      }
+      .btn-icon {
+        width: 38px;
+        min-height: 38px;
+        padding: 0;
+        color: var(--t2);
+      }
+      .btn:hover,
+      .btn-icon:hover {
+        border-color: var(--sky);
+        background: var(--bg3);
+        color: var(--t1);
+      }
+      .btn:active {
+        background: var(--bg1);
+      }
+      .btn-primary {
+        background: var(--sky);
+        border-color: var(--sky);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      .btn-primary:hover {
+        background: color-mix(in srgb, var(--sky) 86%, var(--t1));
+        color: var(--bg);
+      }
+      .btn-primary:active {
+        background: color-mix(in srgb, var(--sky) 80%, var(--bg));
+      }
+      .btn-danger {
+        background: var(--roseD);
+        border-color: var(--rose);
+        color: var(--rose);
+        font-weight: 600;
+      }
+      .btn-danger:hover {
+        border-color: var(--rose);
+        background: color-mix(in srgb, var(--rose) 22%, transparent);
+        color: var(--rose);
+      }
+      .btn:disabled,
+      .btn[aria-busy="true"] {
+        cursor: not-allowed;
+        background: var(--bg1);
+        border-color: var(--border);
+        color: var(--t3);
+      }
+      .btn[aria-busy="true"] {
+        cursor: progress;
+      }
+      .link {
+        border: 0;
+        background: none;
+        color: var(--sky);
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      .link:hover {
+        text-decoration-color: currentColor;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg1);
+      }
+      .seg button {
+        min-height: 30px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 7px;
+        background: none;
+        color: var(--t2);
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .seg button:hover {
+        color: var(--t1);
+        background: var(--bg2);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--bg3);
+        color: var(--t1);
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sky) 50%, transparent);
+      }
+      .field {
+        min-height: 38px;
+        padding: 0 12px;
+        border-radius: 9px;
+        border: 1px solid var(--t3);
+        background: var(--bg1);
+        color: var(--t1);
+        font-size: 14px;
+      }
+      .field::placeholder {
+        color: var(--t3);
+        opacity: 1;
+      }
+      .field:hover {
+        border-color: var(--sky);
+      }
+      .field[aria-invalid="true"] {
+        border-color: var(--rose);
+      }
+      input[type="checkbox"]:not(.switch) {
+        vertical-align: middle;
+        width: 17px;
+        height: 17px;
+        cursor: pointer;
+      }
+      .switch {
+        appearance: none;
+        position: relative;
+        width: 42px;
+        height: 24px;
+        flex: none;
+        border-radius: 100px;
+        border: 1px solid var(--t3);
+        background: var(--bg1);
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      .switch::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--t3);
+        transition:
+          translate 0.2s ease,
+          background 0.2s ease;
+      }
+      .switch:checked {
+        background: var(--sky);
+        border-color: var(--sky);
+      }
+      .switch:checked::before {
+        translate: 18px 0;
+        background: var(--bg);
+      }
 
-main{ max-width:1280px; margin:0 auto; padding:0 28px 80px; }
+      /* Status: always an icon and a word, never colour alone */
+      .st {
+        --c: var(--t2);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--c);
+        white-space: nowrap;
+      }
+      .st .ico {
+        width: 16px;
+        height: 16px;
+      }
+      .high {
+        --c: var(--rose);
+        --d: var(--roseD);
+      }
+      .medium {
+        --c: var(--amber);
+        --d: var(--amberD);
+      }
+      .low {
+        --c: var(--sky);
+        --d: var(--skyD);
+      }
+      .good {
+        --c: var(--green);
+        --d: var(--greenD);
+      }
 
-/* ============================================================
-   Hero
-   ============================================================ */
-.hero{
-  display:grid; grid-template-columns:1.05fr .95fr;
-  gap:44px; align-items:center;
-  padding:64px 0 40px;
-}
-.hero h1{
-  font-size:46px; font-weight:700; line-height:1.06;
-  letter-spacing:-.02em; margin:18px 0 18px;
-}
-/* gradient is reserved for the logo glyph + ambient glow only (§9);
-   the hero keyword earns emphasis from weight and a quiet sky tick instead */
-.hero h1 .accent{ position:relative; white-space:nowrap; }
-.hero h1 .accent::after{
-  content:""; position:absolute; left:0; right:0; bottom:.06em; height:3px;
-  border-radius:2px; background:var(--sky); opacity:.85;
-}
-.lede{ font-size:17px; color:var(--t2); line-height:1.6; max-width:34em; }
-.hero-cta{ display:flex; gap:12px; margin:28px 0 22px; flex-wrap:wrap; }
-.code-chip{
-  display:inline-flex; align-items:center; gap:10px;
-  font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--t2);
-  background:var(--bg1); border:1px solid var(--border);
-  border-radius:6px; padding:9px 13px;
-}
-.code-chip .prompt{ color:var(--sky); }
-.code-chip .copy{ margin-left:4px; color:var(--t3); cursor:pointer; transition:.2s; }
-.code-chip .copy:hover{ color:var(--sky); }
-.trust{
-  display:flex; gap:20px; margin-top:24px; flex-wrap:wrap;
-  font-size:13px; color:var(--t3);
-}
-.trust span{ display:inline-flex; align-items:center; gap:7px; }
-.trust .dot{ width:6px; height:6px; border-radius:50%; background:var(--green); }
+      /* Overview: what needs you */
+      .lead {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg2);
+        margin-bottom: 20px;
+      }
+      .now {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 0 16px;
+        padding: 24px;
+      }
+      .badge {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        color: var(--c);
+        background: var(--d);
+      }
+      .badge .ico {
+        width: 22px;
+        height: 22px;
+      }
+      .now h1 {
+        padding-top: 4px;
+      }
+      .now p {
+        grid-column: 2;
+        margin-top: 8px;
+        color: var(--t2);
+        max-width: 62ch;
+      }
+      .now .acts {
+        grid-column: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .next {
+        padding: 20px 12px 12px;
+        border-left: 1px solid var(--borderL);
+      }
+      .next h2 {
+        padding: 0 12px 8px;
+        font-size: 14px;
+      }
+      .next button {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        text-align: left;
+        font-size: 14px;
+        line-height: 1.35;
+        cursor: pointer;
+      }
+      .next button:hover {
+        background: var(--bg3);
+      }
+      .next button .ico {
+        color: var(--c);
+        margin-top: 1px;
+      }
+      .next small {
+        display: block;
+        font-size: 13px;
+        color: var(--t2);
+      }
+      .next p {
+        padding: 4px 12px;
+        font-size: 14px;
+        color: var(--t2);
+      }
+      .meter {
+        position: relative;
+        height: 6px;
+        border-radius: 4px;
+        background: var(--bg1);
+      }
+      .meter i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 4px;
+        background: var(--c, var(--t3));
+        transition: width 0.4s ease;
+      }
+      .meter b {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        background: var(--t1);
+      }
 
-/* live instrument panel (hero readout) */
-.panel{
-  background:var(--bg2); border:1px solid var(--border);
-  border-radius:16px; padding:20px; box-shadow:var(--shadow);
-  position:relative; overflow:hidden;
-}
-.panel-head{
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:18px;
-}
-.panel-title{ font-size:14px; font-weight:600; }
-.live{
-  display:inline-flex; align-items:center; gap:7px;
-  font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
-  color:var(--green); background:var(--greenD);
-  padding:4px 10px; border-radius:100px;
-}
-.live::before{
-  content:""; width:6px; height:6px; border-radius:50%; background:var(--green);
-  box-shadow:0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent);
-  animation:pulse 2s ease-out infinite;
-}
-@keyframes pulse{
-  0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); }
-  70%{ box-shadow:0 0 0 7px transparent; }
-  100%{ box-shadow:0 0 0 0 transparent; }
-}
-.gauge-row{ display:flex; align-items:center; gap:22px; }
-.gauge{ position:relative; width:128px; height:128px; flex:none; }
-.gauge svg{ transform:rotate(-90deg); }
-.gauge .track{ stroke:var(--bg1); }
-.gauge .arc{
-  stroke:var(--green); stroke-linecap:round;
-  transition:stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1);
-}
-.gauge-center{
-  position:absolute; inset:0; display:grid; place-content:center; text-align:center;
-}
-.gauge-score{ font-size:38px; font-weight:700; line-height:1; }
-.gauge-out{ font-size:11px; color:var(--t3); margin-top:2px; }
-.gauge-grade{
-  font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  color:var(--green); margin-top:5px;
-}
-.bars{ flex:1; display:flex; flex-direction:column; gap:11px; }
-.bar-row{ display:grid; grid-template-columns:64px 1fr 40px; align-items:center; gap:10px; }
-.bar-label{ font-size:12px; color:var(--t2); }
-.bar-track{ height:6px; border-radius:4px; background:var(--bg1); overflow:hidden; }
-.bar-fill{ height:100%; border-radius:4px; width:0; transition:width .9s cubic-bezier(.22,1,.36,1); }
-.bar-val{ font-size:12px; color:var(--t2); text-align:right; }
-.panel-foot{
-  display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
-  margin-top:18px; padding-top:16px; border-top:1px solid var(--borderL);
-}
-.foot-cell{ text-align:left; }
-.foot-cell .k{ font-size:11px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; color:var(--t3); }
-.foot-cell .v{ font-size:16px; font-weight:700; margin-top:3px; }
+      /* The rack */
+      .deck {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg2);
+      }
+      .panel > header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        padding: 16px 18px 12px;
+      }
+      .racks {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 0 18px 18px;
+      }
+      .racks h3 {
+        margin-bottom: 6px;
+        font-size: 13px;
+        color: var(--t2);
+      }
+      .rack {
+        display: grid;
+        grid-auto-rows: 26px;
+        gap: 2px;
+        padding: 8px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg1);
+      }
+      .unit {
+        --c: var(--t3);
+        position: relative;
+        display: grid;
+        grid-template-columns: 14px minmax(0, 1fr) 32px 34px;
+        align-items: center;
+        align-content: start;
+        gap: 0 7px;
+        padding: 0 7px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        font-size: 12px;
+        line-height: 24px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .unit:hover {
+        background: var(--bg3);
+        border-color: var(--t3);
+      }
+      .unit.high,
+      .unit.medium {
+        background: color-mix(in srgb, var(--c) 12%, var(--bg2));
+        border-color: color-mix(in srgb, var(--c) 55%, var(--border));
+      }
+      .unit.high {
+        --c: var(--rose);
+      }
+      .unit.medium {
+        --c: var(--amber);
+      }
+      .unit.low {
+        --c: var(--sky);
+      }
+      .unit[aria-pressed="true"] {
+        border-color: var(--sky);
+        box-shadow: 0 0 0 1px var(--sky);
+      }
+      .unit:focus-visible {
+        outline-offset: 1px;
+        z-index: 2;
+      }
+      .unit > .ico {
+        width: 14px;
+        height: 14px;
+        color: var(--c);
+      }
+      .unit .dot {
+        width: 6px;
+        height: 6px;
+        margin-left: 4px;
+        border-radius: 50%;
+        background: var(--t3);
+      }
+      .unit .mono {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .unit .meter {
+        height: 4px;
+        background: var(--bg);
+        --c: var(--t2);
+      }
+      .unit .pct {
+        text-align: right;
+        color: var(--t2);
+      }
+      .bays {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 3px;
+        padding: 4px 0 7px;
+      }
+      .bay {
+        display: grid;
+        place-items: center;
+        height: 68px;
+        border-radius: 3px;
+        border: 1px solid var(--border);
+        background: var(--bg1);
+        color: var(--t3);
+        font-size: 11px;
+        line-height: 1;
+      }
+      .bay.high {
+        border-color: var(--rose);
+        background: var(--roseD);
+        color: var(--rose);
+        font-weight: 700;
+      }
+      .bay.medium {
+        border-color: var(--amber);
+        background: var(--amberD);
+        color: var(--amber);
+        font-weight: 700;
+      }
+      .bay.out {
+        border-style: dashed;
+        background: none;
+      }
+      .blank {
+        border-radius: 4px;
+        border: 1px dashed var(--border);
+      }
 
-/* ============================================================
-   Stats bar (§7)
-   ============================================================ */
-.statsbar{
-  display:grid; grid-template-columns:repeat(5,1fr); gap:12px;
-  margin:8px 0 16px;
-}
-.stat{
-  background:var(--bg2); border:1px solid var(--border);
-  border-radius:14px; padding:16px 18px; transition:.25s ease;
-}
-.stat:hover{ transform:translateY(-2px); box-shadow:var(--shadow); }
-.stat .label{ font-size:11px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; color:var(--t3); }
-.stat .value{ font-size:26px; font-weight:700; line-height:1.1; margin:7px 0 3px; }
-.stat .meta{ font-size:12px; color:var(--t2); }
+      /* Inspector */
+      .insp > div,
+      .insp > section {
+        padding: 16px 18px;
+        border-top: 1px solid var(--borderL);
+      }
+      .insp h3 {
+        margin-bottom: 10px;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 12px;
+      }
+      .facts dt {
+        font-size: 13px;
+        color: var(--t2);
+      }
+      .facts dd {
+        font-weight: 500;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 132px minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 12px;
+        min-height: 30px;
+        font-size: 13px;
+      }
+      .row .num {
+        text-align: right;
+      }
+      .chart {
+        position: relative;
+        margin-bottom: 6px;
+      }
+      .chead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .chead h3 {
+        margin: 0;
+      }
+      .chead output {
+        font-size: 13px;
+        color: var(--t2);
+      }
+      .chead output b {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--t1);
+      }
+      .plot {
+        position: relative;
+        height: 112px;
+        margin-right: 36px;
+        border-bottom: 1px solid var(--t3);
+        cursor: crosshair;
+        touch-action: pan-y;
+      }
+      .plot svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .plot .g {
+        stroke: var(--border);
+        stroke-width: 1;
+      }
+      .plot .l {
+        fill: none;
+        stroke: var(--c);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .plot .a {
+        fill: var(--c);
+        opacity: 0.12;
+      }
+      .plot .y {
+        position: absolute;
+        left: calc(100% + 8px);
+        translate: 0 -50%;
+        font-size: 12px;
+        color: var(--t3);
+      }
+      .plot .x {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--t2);
+        pointer-events: none;
+      }
+      .plot .p {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        translate: -50% -50%;
+        border-radius: 50%;
+        background: var(--c);
+        border: 2px solid var(--bg2);
+        pointer-events: none;
+      }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        margin: 6px 36px 0 0;
+        font-size: 12px;
+        color: var(--t3);
+      }
+      details {
+        font-size: 13px;
+      }
+      summary {
+        display: inline-block;
+        padding: 6px 0;
+        color: var(--t2);
+        cursor: pointer;
+      }
+      summary:hover {
+        color: var(--t1);
+      }
+      .log {
+        display: grid;
+        gap: 10px;
+        list-style: none;
+        font-size: 14px;
+      }
+      .log li {
+        display: grid;
+        grid-template-columns: 48px 16px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+      .log time {
+        color: var(--t2);
+      }
+      .log .ico {
+        width: 16px;
+        height: 16px;
+        margin-top: 3px;
+        color: var(--c, var(--t3));
+      }
 
-/* ============================================================
-   Generic section scaffolding
-   ============================================================ */
-section{ padding-top:64px; }
-.sec-head{ margin-bottom:24px; }
-.sec-head h2{ font-size:30px; font-weight:700; letter-spacing:-.02em; margin-top:12px; }
-.sec-head p{ font-size:16px; color:var(--t2); margin-top:8px; max-width:56ch; }
+      /* Tables */
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        margin-bottom: 12px;
+      }
+      .bar .field {
+        width: 240px;
+      }
+      .bar .end {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--t2);
+      }
+      .tablewrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg2);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        vertical-align: middle;
+        height: 42px;
+        padding: 0 14px;
+        text-align: left;
+        white-space: nowrap;
+      }
+      thead th {
+        height: 40px;
+        background: var(--bg1);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--t2);
+      }
+      tbody tr + tr td,
+      tbody tr + tr th {
+        border-top: 1px solid var(--borderL);
+      }
+      tbody th {
+        font-weight: 400;
+      }
+      tbody tr:hover {
+        background: var(--bg3);
+      }
+      tbody tr[aria-selected="true"] {
+        background: var(--skyD);
+      }
+      .n {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th button {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 40px;
+        border: 0;
+        background: none;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      th.n button {
+        flex-direction: row-reverse;
+      }
+      th button:hover,
+      th[aria-sort] button {
+        color: var(--t1);
+      }
+      th button .ico {
+        width: 14px;
+        height: 14px;
+        opacity: 0;
+      }
+      th[aria-sort] button .ico {
+        opacity: 1;
+      }
+      th[aria-sort="descending"] button .ico {
+        rotate: 180deg;
+      }
+      .over {
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .mini {
+        padding: 6px 0;
+      }
+      .mini th,
+      .mini td {
+        height: 32px;
+        padding: 0 12px 0 0;
+        font-size: 13px;
+      }
+      .mini thead th {
+        background: none;
+      }
+      .mini tr:hover {
+        background: none;
+      }
+      .mini tr > :last-child {
+        padding-right: 0;
+      }
+      .empty {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        padding: 48px 24px;
+        text-align: center;
+        color: var(--t2);
+      }
+      .empty h2 {
+        color: var(--t1);
+      }
+      .empty .btn {
+        margin-top: 10px;
+      }
+      .empty > .ico {
+        width: 28px;
+        height: 28px;
+        margin-bottom: 4px;
+        color: var(--c, var(--t3));
+      }
 
-/* tab-bar (§5) */
-.tabbar{
-  display:inline-flex; gap:4px; padding:5px;
-  background:var(--bg1); border:1px solid var(--border); border-radius:12px;
-  margin-bottom:20px; flex-wrap:wrap;
-}
-.tab{
-  font-size:14px; font-weight:500; color:var(--t2);
-  padding:8px 16px; border-radius:8px; cursor:pointer;
-  border:none; background:transparent; font-family:'Outfit',sans-serif;
-  transition:.2s ease; display:inline-flex; align-items:center; gap:7px;
-}
-.tab:hover{ background:var(--bg2); color:var(--t1); }
-.tab[aria-selected="true"]{
-  background:var(--bg3); color:var(--t1); font-weight:600;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--sky) 50%, transparent), 0 2px 8px rgba(0,0,0,.3);
-}
-.tab .cnt{
-  font-family:'JetBrains Mono',monospace; font-size:11px;
-  color:var(--t3); background:var(--bg1); border:1px solid var(--border);
-  padding:1px 6px; border-radius:5px;
-}
-.tab[aria-selected="true"] .cnt{ color:var(--sky); }
-.tabpanel{ display:none; }
-.tabpanel.active{ display:block; }
+      /* Alerts */
+      .alert {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        gap: 4px 16px;
+        align-items: center;
+        padding: 16px 18px;
+      }
+      .alert + .alert {
+        border-top: 1px solid var(--borderL);
+      }
+      .alert p {
+        font-size: 14px;
+        color: var(--t2);
+      }
+      .alert .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .alert .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin-top: 4px;
+        font-size: 13px;
+        color: var(--t2);
+      }
 
-/* ============================================================
-   Feature grid (§5)
-   ============================================================ */
-.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
-.feat{
-  position:relative; background:var(--bg2); border:1px solid var(--border);
-  border-radius:16px; padding:22px; overflow:hidden;
-  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-}
-.feat::before{
-  content:""; position:absolute; inset:0 0 auto 0; height:3px;
-  background:var(--accent);
-}
-.feat:hover{ transform:translateY(-2px); box-shadow:var(--shadow); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.tile{
-  width:36px; height:36px; border-radius:10px; flex:none;
-  display:grid; place-items:center; font-size:18px;
-  background:var(--accentD); color:var(--accent); margin-bottom:14px;
-}
-.feat h3{ font-size:16px; font-weight:600; margin-bottom:8px; }
-.feat p{ font-size:13px; line-height:1.55; color:var(--t2); }
-.feat .tag{
-  display:inline-flex; align-items:center; gap:6px; margin-top:14px;
-  font-size:11px; font-weight:600; color:var(--accent);
-  background:var(--accentD); border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  padding:3px 9px; border-radius:100px;
-}
+      /* Settings */
+      .set {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 4px 32px;
+        align-items: start;
+        padding: 18px;
+      }
+      .set + .set {
+        border-top: 1px solid var(--borderL);
+      }
+      .set label,
+      .set .lab {
+        font-weight: 500;
+      }
+      .set p {
+        font-size: 14px;
+        color: var(--t2);
+        max-width: 56ch;
+      }
+      .set .field {
+        width: 100%;
+      }
+      .unitf {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .unitf .field {
+        width: 92px;
+      }
+      .err {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--rose);
+      }
+      .err .ico {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+      }
+      .save {
+        position: sticky;
+        bottom: 16px;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 10px 10px 10px 18px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--bg3);
+        box-shadow: var(--shadow-lg);
+      }
+      .save span {
+        margin-right: auto;
+      }
 
-/* ============================================================
-   Coverage / telemetry breakdown bars (§8)
-   ============================================================ */
-.coverage{
-  background:var(--bg2); border:1px solid var(--border);
-  border-radius:16px; padding:24px;
-}
-.cov-row{
-  display:grid; grid-template-columns:150px 1fr 48px; align-items:center;
-  gap:16px; padding:11px 0; border-bottom:1px solid var(--borderL);
-}
-.cov-row:last-child{ border-bottom:none; }
-.cov-name{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--t1); }
-.cov-dot{ width:9px; height:9px; border-radius:50%; background:var(--accent); flex:none; }
-.cov-track{ height:7px; border-radius:4px; background:var(--bg1); overflow:hidden; }
-.cov-fill{ height:100%; border-radius:4px; width:0; background:var(--accent); transition:width 1s cubic-bezier(.22,1,.36,1); }
-.cov-val{ font-size:13px; font-weight:600; color:var(--t2); text-align:right; }
+      /* Parts */
+      .parts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .parts .panel > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 18px 18px;
+      }
+      .parts .wide {
+        grid-column: 1 / -1;
+      }
+      .parts .wide > div {
+        display: block;
+      }
+      .sw {
+        display: grid;
+        gap: 4px;
+        flex: 1 1 84px;
+        font-size: 12px;
+        color: var(--t2);
+      }
+      .sw i {
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+      .bone {
+        display: block;
+        height: 12px;
+        border-radius: 4px;
+        background: var(--bg3);
+        animation: wait 1.4s ease-in-out infinite alternate;
+      }
+      @keyframes wait {
+        to {
+          opacity: 0.45;
+        }
+      }
+      .note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        font-size: 14px;
+        color: var(--c);
+        background: var(--d);
+        border-bottom: 1px solid var(--borderL);
+      }
+      .note .btn {
+        margin-left: auto;
+      }
 
-/* ============================================================
-   Alerts table (§5) — severity ramp
-   ============================================================ */
-.tablewrap{
-  background:var(--bg2); border:1px solid var(--border);
-  border-radius:16px; overflow:hidden;
-}
-table{ width:100%; border-collapse:collapse; }
-thead th{
-  text-align:left; font-size:12px; font-weight:600; letter-spacing:.02em;
-  color:var(--t3); text-transform:uppercase;
-  background:var(--bg1); padding:13px 18px; white-space:nowrap;
-}
-thead th:last-child{ text-align:center; }
-tbody td{ padding:14px 18px; border-top:1px solid var(--borderL); font-size:13px; vertical-align:middle; }
-.sig{ display:flex; align-items:center; gap:11px; }
-.sig .ico{
-  width:34px; height:34px; border-radius:10px; flex:none;
-  display:grid; place-items:center; font-size:15px;
-  background:var(--accentD); color:var(--accent);
-}
-.sig .txt b{ font-weight:600; font-size:13px; display:block; }
-.sig .txt small{ font-size:12px; color:var(--t3); }
-td .path{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--t2); }
-.pill{
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
-  padding:4px 11px; border-radius:100px;
-  color:var(--accent); background:var(--accentD);
-  border:1px solid color-mix(in srgb, var(--accent) 38%, transparent);
-}
-.cov-check{
-  width:22px; height:22px; border-radius:50%; margin:0 auto;
-  display:grid; place-items:center; font-size:12px; font-weight:700;
-  background:var(--greenD); color:var(--green);
-}
+      /* Overlays */
+      dialog {
+        margin: auto;
+        width: min(460px, calc(100vw - 32px));
+        padding: 22px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--bg2);
+        color: var(--t1);
+        box-shadow: var(--shadow-lg);
+      }
+      dialog::backdrop {
+        background: rgba(7, 9, 26, 0.62);
+      }
+      dialog p {
+        margin-top: 8px;
+        color: var(--t2);
+      }
+      dialog .acts {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      #palette {
+        margin-top: 12vh;
+        padding: 0;
+        width: min(560px, calc(100vw - 32px));
+        overflow: hidden;
+      }
+      #palette input {
+        width: 100%;
+        height: 54px;
+        padding: 0 18px;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        background: none;
+        font-size: 16px;
+        outline: none;
+      }
+      #palette ul {
+        max-height: min(380px, 56vh);
+        overflow: auto;
+        padding: 8px;
+        list-style: none;
+      }
+      #palette li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 42px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #palette li small {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--t2);
+      }
+      #palette li .ico {
+        color: var(--t2);
+      }
+      #palette li[aria-selected="true"] {
+        background: var(--bg3);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sky) 50%, transparent);
+      }
+      #palette p {
+        margin: 0;
+        padding: 18px;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        z-index: 60;
+        translate: -50% 0;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        max-width: calc(100vw - 32px);
+        padding: 10px 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg3);
+        box-shadow: var(--shadow-lg);
+        font-size: 14px;
+      }
+      #toast:empty {
+        display: none;
+      }
 
-/* ============================================================
-   CTA — drop-zone hero (§5)
-   ============================================================ */
-.cta{
-  position:relative; text-align:center;
-  border:2px dashed var(--border); border-radius:20px;
-  padding:48px 32px; overflow:hidden;
-  transition:border-color .25s ease, transform .25s ease, box-shadow .25s ease;
-}
-.cta::before{
-  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:radial-gradient(60% 80% at 50% 0%, var(--glow) 0%, transparent 70%);
-}
-.cta:hover{
-  border-color:var(--sky); border-style:solid; transform:translateY(-2px);
-  box-shadow:0 16px 48px color-mix(in srgb, var(--sky) 8%, transparent);
-}
-.cta > *{ position:relative; z-index:1; }
-.cta h2{ font-size:30px; font-weight:700; letter-spacing:-.02em; }
-.cta p{ font-size:16px; color:var(--t2); margin:10px auto 24px; max-width:48ch; }
-.cta .code-chip{ font-size:14px; padding:11px 16px; }
-.cta-actions{ display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:8px; }
-
-/* ============================================================
-   Footer
-   ============================================================ */
-footer{
-  border-top:1px solid var(--border); margin-top:80px;
-  background:var(--bg1);
-}
-.foot-inner{
-  max-width:1280px; margin:0 auto; padding:40px 28px;
-  display:grid; grid-template-columns:1.4fr repeat(3,1fr); gap:32px;
-}
-.foot-col h4{ font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--t3); margin-bottom:13px; }
-.foot-col a{ display:block; font-size:13px; color:var(--t2); padding:5px 0; transition:.2s; }
-.foot-col a:hover{ color:var(--sky); }
-.foot-brand p{ font-size:13px; color:var(--t2); margin:12px 0; max-width:30ch; line-height:1.55; }
-.foot-meta{
-  max-width:1280px; margin:0 auto; padding:18px 28px;
-  border-top:1px solid var(--borderL);
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
-  font-size:12px; color:var(--t3);
-}
-.foot-meta .ver{ font-family:'JetBrains Mono',monospace; color:var(--t2); }
-.foot-meta .badge{
-  font-family:'JetBrains Mono',monospace; font-size:11px;
-  color:var(--green); background:var(--greenD); border:1px solid color-mix(in srgb, var(--green) 35%, transparent);
-  padding:2px 8px; border-radius:5px;
-}
-
-/* ============================================================
-   Responsive (§4 — verify 390 / 768 / 1280)
-   ============================================================ */
-@media (max-width:980px){
-  .hero{ grid-template-columns:1fr; gap:32px; padding-top:44px; }
-  .hero h1{ font-size:38px; }
-  .statsbar{ grid-template-columns:repeat(3,1fr); }
-  .foot-inner{ grid-template-columns:1fr 1fr; }
-  header{ padding:0 16px; }
-  main{ padding:0 16px 64px; }
-  .desktop-nav{ display:none; }
-}
-@media (max-width:600px){
-  .hero h1{ font-size:31px; }
-  .statsbar{ grid-template-columns:repeat(2,1fr); }
-  .gauge-row{ flex-direction:column; align-items:stretch; }
-  .gauge{ margin:0 auto; }
-  .cov-row{ grid-template-columns:110px 1fr 42px; gap:10px; }
-  .foot-inner{ grid-template-columns:1fr; gap:24px; }
-  .hide-sm{ display:none; }
-}
-
-/* ============================================================
-   Reduced motion (§6 floor)
-   ============================================================ */
-@media (prefers-reduced-motion:reduce){
-  *{ transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
-}
-
-/* ============================================================
-   Print — forced light ink, chrome hidden (§9/§10)
-   ============================================================ */
-@media print{
-  [data-theme="dark"],[data-theme="light"]{
-    --bg:#fff; --bg1:#fff; --bg2:#fff; --bg3:#fff;
-    --border:#ccc; --borderL:#e0e0e0;
-    --t1:#111; --t2:#333; --t3:#555;
-    --glow:transparent; --shadow:none; --shadow-lg:none;
-  }
-  body::before{ display:none; }
-  header,.right,.btn-icon,.hero-cta,.cta-actions,.tabbar,.live{ display:none !important; }
-  .tabpanel{ display:block !important; }
-  main{ max-width:none; padding:0; }
-  section{ break-inside:avoid; page-break-inside:avoid; }
-  .panel,.feat,.stat,.coverage,.tablewrap,.cta{ box-shadow:none; border:1px solid #ccc; }
-  .grid{ display:block; }
-}
-</style>
-</head>
-<body>
-
-<!-- ============================== HEADER ============================== -->
-<header>
-  <div class="brand">
-    <div class="glyph mono">◇</div>
-    <span class="wordmark">Cyber<b>deck</b></span>
-  </div>
-  <nav class="nav desktop-nav" aria-label="Primary">
-    <a class="nav-link" href="#modules">Modules</a>
-    <a class="nav-link" href="#features">Features</a>
-    <a class="nav-link" href="#coverage">Coverage</a>
-    <a class="nav-link" href="#deploy">Deploy</a>
-  </nav>
-  <div class="right">
-    <button class="btn-icon" id="themeBtn" aria-label="Toggle theme" title="Toggle theme">☾</button>
-    <a class="btn-icon hide-sm" href="https://github.com" target="_blank" rel="noopener" aria-label="Source on GitHub" title="GitHub">⌥</a>
-    <a class="btn btn-primary" href="#deploy">Deploy</a>
-  </div>
-</header>
-
-<main>
-
-  <!-- ============================== HERO ============================== -->
-  <div class="hero">
-    <div>
-      <span class="eyebrow">Self-hosted · Single binary</span>
-      <h1>Your infrastructure,<br>read like an <span class="accent">instrument</span>.</h1>
-      <p class="lede">Cyberdeck turns every node, disk, and container into calm, precise telemetry — one dense panel, no cloud, no agents to babysit. Point it at your fleet and it just reads.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="#deploy">Deploy the deck</a>
-        <a class="btn btn-lg" href="#modules">Live demo →</a>
+      /* Below 1100px the rack goes above the inspector; below 860px the sidebar becomes a bottom bar */
+      @media (max-width: 1100px) {
+        .deck {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .lead {
+          grid-template-columns: minmax(0, 1fr) 260px;
+        }
+      }
+      @media (max-width: 860px) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .side {
+          position: fixed;
+          inset: auto 0 0;
+          z-index: 50;
+          height: auto;
+          padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+          border: 0;
+          border-top: 1px solid var(--border);
+        }
+        .side .brand,
+        .side p {
+          display: none;
+        }
+        .nav {
+          grid-template-columns: repeat(5, 1fr);
+        }
+        .nav a {
+          position: relative;
+          flex-direction: column;
+          justify-content: center;
+          gap: 2px;
+          min-height: 52px;
+          padding: 0;
+          font-size: 12px;
+        }
+        .count {
+          position: absolute;
+          top: 3px;
+          left: calc(50% + 6px);
+          margin: 0;
+          min-width: 18px;
+          padding: 0 4px;
+          line-height: 16px;
+          font-size: 11px;
+          background: var(--rose);
+          color: var(--bg);
+        }
+        .top {
+          padding: 0 16px;
+        }
+        .top .brand {
+          display: flex;
+        }
+        .stamp {
+          display: none;
+        }
+        .find {
+          width: auto;
+          margin-left: auto;
+        }
+        .find kbd {
+          display: none;
+        }
+        main {
+          padding: 16px 16px 96px;
+        }
+        #toast {
+          bottom: 76px;
+        }
+        .save {
+          bottom: 72px;
+        }
+        .lead,
+        .parts {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .next {
+          border-left: 0;
+          border-top: 1px solid var(--borderL);
+          padding-top: 14px;
+        }
+        .set {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 10px;
+        }
+      }
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 22px;
+        }
+        .now {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 18px;
+        }
+        .now h1 {
+          padding-top: 12px;
+        }
+        .now p,
+        .now .acts {
+          grid-column: 1;
+        }
+        .racks {
+          gap: 8px;
+          padding: 0 10px 12px;
+        }
+        .rack {
+          padding: 5px;
+        }
+        .unit {
+          grid-template-columns: 14px minmax(0, 1fr) 30px;
+          padding: 0 5px;
+          gap: 0 5px;
+          font-size: 11.5px;
+        }
+        .unit > .meter {
+          display: none;
+        }
+        .bays {
+          gap: 2px;
+        }
+        .xs {
+          display: none;
+        }
+        th,
+        td {
+          padding: 0 10px;
+        }
+        .bar .field {
+          width: 100%;
+        }
+        .bar .end {
+          margin-left: 0;
+        }
+        .alert {
+          grid-template-columns: 40px minmax(0, 1fr);
+          align-items: start;
+        }
+        .alert .acts {
+          grid-column: 2;
+          margin-top: 8px;
+        }
+        .row {
+          grid-template-columns: 112px minmax(0, 1fr) 40px;
+        }
+      }
+      @media (pointer: coarse) {
+        .rack {
+          grid-auto-rows: 34px;
+        }
+        .unit {
+          line-height: 32px;
+        }
+        .btn,
+        .btn-icon,
+        .field,
+        .find,
+        .seg button,
+        summary {
+          min-height: 44px;
+        }
+        .btn-icon {
+          width: 44px;
+        }
+        td,
+        tbody th {
+          height: 48px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      @media print {
+        [data-theme] {
+          --bg: #ffffff;
+          --bg1: #ffffff;
+          --bg2: #ffffff;
+          --bg3: #ffffff;
+          --border: #b9c3d3;
+          --borderL: #d5dce8;
+          --t1: #0f1b35;
+          --t2: #3d5371;
+          --t3: #4f6580;
+          --sky: #02588a;
+          --green: #046a4c;
+          --amber: #8a3e06;
+          --rose: #ab1035;
+          --shadow-lg: none;
+        }
+        .side,
+        .top,
+        .btn,
+        .seg,
+        .bar,
+        #toast,
+        summary {
+          display: none !important;
+        }
+        .shell {
+          display: block;
+        }
+        main {
+          max-width: none;
+          padding: 0;
+        }
+        .panel,
+        .lead,
+        .alert {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-rack" viewBox="0 0 24 24">
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M4 9h16M4 15h16M8 6h.01M8 12h.01M8 18h.01" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.5h4" />
+      </symbol>
+      <symbol id="i-set" viewBox="0 0 24 24">
+        <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+        <circle cx="15" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-parts" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="7" height="7" rx="1.5" />
+        <rect x="13" y="4" width="7" height="7" rx="1.5" />
+        <rect x="4" y="13" width="7" height="7" rx="1.5" />
+        <rect x="13" y="13" width="7" height="7" rx="1.5" />
+      </symbol>
+      <symbol id="i-find" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+      <symbol id="i-high" viewBox="0 0 24 24"><path d="M12 4 2.8 20h18.4zM12 10v4.5M12 17.3h.01" /></symbol>
+      <symbol id="i-medium" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5v5.5M12 16.2h.01" />
+      </symbol>
+      <symbol id="i-low" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 11v5.5M12 7.8h.01" />
+      </symbol>
+      <symbol id="i-good" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="m8.5 12.2 2.5 2.5 4.5-5" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-run" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4.5h-4.5" /></symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <div class="side">
+        <a class="brand" href="#overview"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2M17 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2" />
+            <path d="M8 8h8M8 12h5M8 16h8" stroke-linecap="round" /></svg
+          >Cyberdeck</a
+        >
+        <nav class="nav" id="nav" aria-label="Main">
+          <a href="#overview"
+            ><svg class="ico" aria-hidden="true"><use href="#i-rack" /></svg><span>Overview</span></a
+          ><a href="#machines"
+            ><svg class="ico" aria-hidden="true"><use href="#i-list" /></svg><span>Machines</span></a
+          ><a href="#alerts"
+            ><svg class="ico" aria-hidden="true"><use href="#i-bell" /></svg><span>Alerts</span
+            ><span class="count" id="count"></span></a
+          ><a href="#settings"
+            ><svg class="ico" aria-hidden="true"><use href="#i-set" /></svg><span>Settings</span></a
+          ><a href="#parts"
+            ><svg class="ico" aria-hidden="true"><use href="#i-parts" /></svg><span>Parts</span></a
+          >
+        </nav>
+        <p>Demo data. Changes last until you reload.</p>
       </div>
-      <div class="code-chip">
-        <span class="prompt mono">$</span>
-        <span class="mono">curl -fsSL get.cyberdeck.sh | sh</span>
-        <span class="copy mono" data-copy="curl -fsSL get.cyberdeck.sh | sh" title="Copy">⧉</span>
-      </div>
-      <div class="trust">
-        <span><span class="dot"></span> No telemetry leaves your network</span>
-        <span><span class="dot"></span> 14&nbsp;MB binary</span>
-        <span><span class="dot"></span> Apache-2.0</span>
-      </div>
-    </div>
-
-    <!-- live instrument panel = hero readout (§7/§8) -->
-    <div class="panel" aria-label="Live fleet health demo">
-      <div class="panel-head">
-        <span class="panel-title">Fleet health</span>
-        <span class="live">Live</span>
-      </div>
-      <div class="gauge-row">
-        <div class="gauge">
-          <svg width="128" height="128" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="track" cx="60" cy="60" r="54" fill="none" stroke-width="12"></circle>
-            <circle class="arc" id="healthArc" cx="60" cy="60" r="54" fill="none" stroke-width="12"
-                    stroke-dasharray="339.292" stroke-dashoffset="339.292"></circle>
-          </svg>
-          <div class="gauge-center">
-            <div class="gauge-score tnum">94</div>
-            <div class="gauge-out">out of 100</div>
-            <div class="gauge-grade">Grade A</div>
-          </div>
+      <div>
+        <div class="top">
+          <a class="brand" href="#overview" aria-label="Cyberdeck, overview"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h2M17 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2" />
+              <path d="M8 8h8M8 12h5M8 16h8" stroke-linecap="round" /></svg
+          ></a>
+          <button class="find" type="button" id="find">
+            <svg class="ico" aria-hidden="true"><use href="#i-find" /></svg><span>Find or run</span
+            ><kbd id="findKey">Ctrl K</kbd>
+          </button>
+          <span class="stamp" id="stamp"></span>
+          <button class="btn-icon" type="button" id="theme"></button>
         </div>
-        <div class="bars">
-          <div class="bar-row">
-            <span class="bar-label">CPU</span>
-            <span class="bar-track"><span class="bar-fill" style="background:var(--teal)" data-w="38"></span></span>
-            <span class="bar-val tnum">38%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">Memory</span>
-            <span class="bar-track"><span class="bar-fill" style="background:var(--sky)" data-w="61"></span></span>
-            <span class="bar-val tnum">61%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">Disk</span>
-            <span class="bar-track"><span class="bar-fill" style="background:var(--amber)" data-w="72"></span></span>
-            <span class="bar-val tnum">72%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">Network</span>
-            <span class="bar-track"><span class="bar-fill" style="background:var(--purple)" data-w="24"></span></span>
-            <span class="bar-val tnum">24%</span>
-          </div>
-        </div>
-      </div>
-      <div class="panel-foot">
-        <div class="foot-cell"><div class="k">Nodes</div><div class="v tnum">24</div></div>
-        <div class="foot-cell"><div class="k">Services</div><div class="v tnum">186</div></div>
-        <div class="foot-cell"><div class="k">Open alerts</div><div class="v tnum" style="color:var(--green)">0</div></div>
-      </div>
-    </div>
-  </div>
+        <main id="main" tabindex="-1">
+          <section id="v-overview">
+            <div class="lead" id="lead"></div>
+            <div class="deck">
+              <div class="panel">
+                <header>
+                  <h2>Racks</h2>
+                  <p class="muted num" id="fleet"></p>
+                </header>
+                <div class="racks" id="racks"></div>
+              </div>
+              <div class="panel insp" id="insp" tabindex="-1"></div>
+            </div>
+          </section>
 
-  <!-- ============================== STATS BAR (§7) ============================== -->
-  <div class="statsbar" aria-label="Fleet summary">
-    <div class="stat">
-      <div class="label">Uptime</div>
-      <div class="value tnum" style="color:var(--green)">99.99%</div>
-      <div class="meta">30-day rolling</div>
-    </div>
-    <div class="stat">
-      <div class="label">Nodes online</div>
-      <div class="value tnum">24<span style="font-size:16px;font-weight:600;color:var(--t3)">/24</span></div>
-      <div class="meta">all reporting</div>
-    </div>
-    <div class="stat">
-      <div class="label">Open alerts</div>
-      <div class="value tnum" style="color:var(--green)">0</div>
-      <div class="meta">all clear</div>
-    </div>
-    <div class="stat">
-      <div class="label">Data points</div>
-      <div class="value tnum">1.2<span style="font-size:16px;font-weight:600;color:var(--t3)">M/min</span></div>
-      <div class="meta">scraped locally</div>
-    </div>
-    <div class="stat">
-      <div class="label">P99 scrape</div>
-      <div class="value tnum">12<span style="font-size:16px;font-weight:600;color:var(--t3)">ms</span></div>
-      <div class="meta">across the fleet</div>
-    </div>
-  </div>
+          <section id="v-machines" hidden>
+            <div class="head"><h1 tabindex="-1">Machines</h1></div>
+            <div class="bar">
+              <label class="sr" for="q">Search machines</label>
+              <input class="field" id="q" type="search" placeholder="Name, role or address" autocomplete="off" />
+              <div class="seg" id="mfilter" role="group" aria-label="Show">
+                <button type="button" data-v="all" aria-pressed="true">All</button
+                ><button type="button" data-v="alert" aria-pressed="false">With alerts</button>
+              </div>
+              <span class="end num" id="mcount" role="status"></span>
+              <button class="btn" type="button" id="bulk" hidden>
+                <svg class="ico" aria-hidden="true"><use href="#i-run" /></svg><span></span>
+              </button>
+            </div>
+            <div class="tablewrap">
+              <table id="mtable">
+                <caption class="sr">
+                  Machines. Column headings sort the table.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col"><input type="checkbox" id="all" aria-label="Select all shown" /></th>
+                    <th scope="col" class="" data-col="name">
+                      <button type="button">
+                        Machine<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="xs" data-col="role">
+                      <button type="button">
+                        Role<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="xs" data-col="place">
+                      <button type="button">
+                        Rack<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="n" data-col="cpu">
+                      <button type="button">
+                        CPU<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="n xs" data-col="mem">
+                      <button type="button">
+                        Memory<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="n xs" data-col="disk">
+                      <button type="button">
+                        Disk<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="n xs" data-col="up">
+                      <button type="button">
+                        Up<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                    <th scope="col" class="" data-col="state">
+                      <button type="button">
+                        State<svg class="ico" aria-hidden="true"><use href="#i-up" /></svg>
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="mbody"></tbody>
+              </table>
+              <div id="mempty"></div>
+            </div>
+          </section>
 
-  <!-- ============================== MODULES / TABS ============================== -->
-  <section id="modules">
-    <div class="sec-head">
-      <span class="eyebrow">One deck, every signal</span>
-      <h2>Switch panels, not tools.</h2>
-      <p>Compute, storage, network, containers, and alerts share one keyboard-driven console. Each module reads the same fleet — no context-switching, no second pane of glass.</p>
-    </div>
+          <section id="v-alerts" hidden>
+            <div class="head">
+              <h1 tabindex="-1">Alerts</h1>
+              <div class="seg" id="afilter" role="group" aria-label="Show">
+                <button type="button" data-v="open" aria-pressed="true">Open</button
+                ><button type="button" data-v="done" aria-pressed="false">Resolved today</button>
+              </div>
+            </div>
+            <div class="panel" id="alist"></div>
+          </section>
 
-    <div class="tabbar" role="tablist" aria-label="Modules">
-      <button class="tab" role="tab" aria-selected="true" data-tab="compute">📊 Compute</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="storage">💾 Storage <span class="cnt">7</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="network">🌐 Network</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="alerts">🔔 Alerts <span class="cnt">3</span></button>
-    </div>
+          <section id="v-settings" hidden>
+            <div class="head"><h1 tabindex="-1">Settings</h1></div>
+            <form id="form" novalidate>
+              <div class="panel">
+                <div class="set">
+                  <div>
+                    <label for="pool">Pool usage limit</label>
+                    <p id="poolH">Raises an alert when any storage pool goes over this.</p>
+                  </div>
+                  <div>
+                    <div class="unitf">
+                      <input class="field num" id="pool" inputmode="numeric" aria-describedby="poolH poolE" /><span
+                        >%</span
+                      >
+                    </div>
+                    <div class="err" id="poolE"></div>
+                  </div>
+                </div>
+                <div class="set">
+                  <div>
+                    <label for="cert">Certificate warning</label>
+                    <p id="certH">Raises an alert this long before a certificate expires.</p>
+                  </div>
+                  <div>
+                    <div class="unitf">
+                      <input class="field num" id="cert" inputmode="numeric" aria-describedby="certH certE" /><span
+                        >days</span
+                      >
+                    </div>
+                    <div class="err" id="certE"></div>
+                  </div>
+                </div>
+                <div class="set">
+                  <div>
+                    <label for="mail">Send alerts to</label>
+                    <p id="mailH">High alerts are sent at once. The rest go in a daily summary.</p>
+                  </div>
+                  <div>
+                    <input class="field" id="mail" type="email" autocomplete="off" aria-describedby="mailH mailE" />
+                    <div class="err" id="mailE"></div>
+                  </div>
+                </div>
+                <div class="set">
+                  <div>
+                    <label for="quiet">Quiet hours</label>
+                    <p id="quietH">From 22:00 to 07:00, send only high alerts.</p>
+                  </div>
+                  <div><input class="switch" id="quiet" type="checkbox" role="switch" aria-describedby="quietH" /></div>
+                </div>
+                <div class="set">
+                  <div>
+                    <label for="keep">Keep readings for</label>
+                    <p id="keepH">Older readings are deleted each night.</p>
+                  </div>
+                  <div>
+                    <select class="field" id="keep" aria-describedby="keepH">
+                      <option value="30">30 days</option>
+                      <option value="90">90 days</option>
+                      <option value="365">1 year</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="save" id="savebar" hidden>
+                <span role="status" id="dirty"></span><button class="btn" type="button" id="discard">Discard</button
+                ><button class="btn btn-primary" type="submit" id="saveBtn">Save changes</button>
+              </div>
+            </form>
+          </section>
 
-    <!-- COMPUTE -->
-    <div class="tabpanel active" id="tab-compute" role="tabpanel">
-      <div class="coverage" data-animate>
-        <div class="cov-row" style="--accent:var(--teal)">
-          <span class="cov-name"><span class="cov-dot"></span>app-edge-01</span>
-          <span class="cov-track"><span class="cov-fill" data-w="34"></span></span>
-          <span class="cov-val tnum">34%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--sky)">
-          <span class="cov-name"><span class="cov-dot"></span>db-primary</span>
-          <span class="cov-track"><span class="cov-fill" data-w="58"></span></span>
-          <span class="cov-val tnum">58%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--amber)">
-          <span class="cov-name"><span class="cov-dot"></span>nas-pool-0</span>
-          <span class="cov-track"><span class="cov-fill" data-w="76"></span></span>
-          <span class="cov-val tnum">76%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--purple)">
-          <span class="cov-name"><span class="cov-dot"></span>build-runner</span>
-          <span class="cov-track"><span class="cov-fill" data-w="91"></span></span>
-          <span class="cov-val tnum">91%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--green)">
-          <span class="cov-name"><span class="cov-dot"></span>vpn-gw</span>
-          <span class="cov-track"><span class="cov-fill" data-w="12"></span></span>
-          <span class="cov-val tnum">12%</span>
-        </div>
+          <section id="v-parts" hidden>
+            <div class="head">
+              <div>
+                <h1 tabindex="-1">Parts</h1>
+                <p>Every control and state this dashboard uses, to copy into your own.</p>
+              </div>
+            </div>
+            <div class="parts">
+              <div class="panel wide">
+                <header>
+                  <h2>Data states</h2>
+                  <div class="seg" id="pstate" role="group" aria-label="State">
+                    <button type="button" data-v="ready" aria-pressed="true">Ready</button
+                    ><button type="button" data-v="loading" aria-pressed="false">Loading</button
+                    ><button type="button" data-v="empty" aria-pressed="false">Empty</button
+                    ><button type="button" data-v="error" aria-pressed="false">Error</button
+                    ><button type="button" data-v="stale" aria-pressed="false">Out of date</button>
+                  </div>
+                </header>
+                <div><div class="tablewrap" id="pbox"></div></div>
+              </div>
+              <div class="panel">
+                <header><h2>Buttons</h2></header>
+                <div>
+                  <button class="btn btn-primary" type="button">Save changes</button
+                  ><button class="btn" type="button">Discard</button
+                  ><button class="btn btn-danger" type="button">Take offline</button
+                  ><button class="btn" type="button" disabled>Not available</button
+                  ><button class="btn" type="button" aria-busy="true">Saving…</button
+                  ><button class="btn-icon" type="button" aria-label="Refresh">
+                    <svg class="ico" aria-hidden="true"><use href="#i-run" /></svg></button
+                  ><button class="link" type="button">Show in rack</button>
+                </div>
+              </div>
+              <div class="panel">
+                <header><h2>Status</h2></header>
+                <div>
+                  <span class="st high"
+                    ><svg class="ico" aria-hidden="true"><use href="#i-high" /></svg>High</span
+                  ><span class="st medium"
+                    ><svg class="ico" aria-hidden="true"><use href="#i-medium" /></svg>Medium</span
+                  ><span class="st low"
+                    ><svg class="ico" aria-hidden="true"><use href="#i-low" /></svg>Low</span
+                  ><span class="st good"
+                    ><svg class="ico" aria-hidden="true"><use href="#i-good" /></svg>Resolved</span
+                  ><span class="st"
+                    ><svg class="ico" aria-hidden="true"><use href="#i-run" /></svg>Restarting</span
+                  >
+                </div>
+              </div>
+              <div class="panel">
+                <header><h2>Fields</h2></header>
+                <div>
+                  <input class="field" aria-label="Example, normal" value="nas-pool-0" />
+                  <div>
+                    <input
+                      class="field"
+                      aria-label="Example, with an error"
+                      aria-invalid="true"
+                      aria-describedby="exE"
+                      value="140"
+                    />
+                    <div class="err" id="exE">
+                      <svg class="ico" aria-hidden="true"><use href="#i-high" /></svg>Enter a number from 50 to 99.
+                    </div>
+                  </div>
+                  <input class="switch" type="checkbox" role="switch" aria-label="Example switch" checked /><input
+                    type="checkbox"
+                    aria-label="Example checkbox"
+                    checked
+                  />
+                </div>
+              </div>
+              <div class="panel">
+                <header><h2>Colour</h2></header>
+                <div id="swatches"></div>
+              </div>
+            </div>
+          </section>
+        </main>
       </div>
     </div>
+    <dialog id="confirm" aria-labelledby="cT" aria-describedby="cB">
+      <h2 id="cT"></h2>
+      <p id="cB"></p>
+      <div class="acts">
+        <button class="btn" type="button" id="cNo">Cancel</button><button class="btn" type="button" id="cYes"></button>
+      </div>
+    </dialog>
+    <dialog id="palette" aria-label="Find or run">
+      <input
+        id="pq"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="plist"
+        aria-label="Find a machine or run a command"
+        placeholder="Machine, page or command"
+        autocomplete="off"
+      />
+      <ul id="plist" role="listbox" aria-label="Results"></ul>
+      <p id="pnone" hidden>Nothing matches. Try a machine name, such as vault.</p>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      "use strict";
+      /** @typedef {"high" | "medium" | "low"} Severity */
+      /** @typedef {{ name: string, role: string, rack: "A" | "B", u: number, size: number, cpu: number, mem: number, disk: number, up: number, ip: string, services: string[], restarting: boolean }} Machine */
+      /** @typedef {{ id: string, severity: Severity, title: string, detail: string, machine: string, since: Date, action?: { label: string, run: () => void, danger?: boolean, busy?: boolean } }} Alert */
+      /** @typedef {{ pool: number, cert: number, mail: string, quiet: boolean, keep: string }} Settings */
+      /** @typedef {{ at: Date, value: number }} Point */
 
-    <!-- STORAGE -->
-    <div class="tabpanel" id="tab-storage" role="tabpanel">
-      <div class="coverage" data-animate>
-        <div class="cov-row" style="--accent:var(--teal)">
-          <span class="cov-name mono" style="font-size:13px"><span class="cov-dot"></span>/pool/media</span>
-          <span class="cov-track"><span class="cov-fill" data-w="82"></span></span>
-          <span class="cov-val tnum">82%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--green)">
-          <span class="cov-name mono" style="font-size:13px"><span class="cov-dot"></span>/pool/backups</span>
-          <span class="cov-track"><span class="cov-fill" data-w="44"></span></span>
-          <span class="cov-val tnum">44%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--rose)">
-          <span class="cov-name mono" style="font-size:13px"><span class="cov-dot"></span>/pool/vm-store</span>
-          <span class="cov-track"><span class="cov-fill" data-w="94"></span></span>
-          <span class="cov-val tnum">94%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--sky)">
-          <span class="cov-name mono" style="font-size:13px"><span class="cov-dot"></span>/pool/scratch</span>
-          <span class="cov-track"><span class="cov-fill" data-w="19"></span></span>
-          <span class="cov-val tnum">19%</span>
-        </div>
-      </div>
-    </div>
+      /* ---- Helpers ---- */
 
-    <!-- NETWORK -->
-    <div class="tabpanel" id="tab-network" role="tabpanel">
-      <div class="coverage" data-animate>
-        <div class="cov-row" style="--accent:var(--sky)">
-          <span class="cov-name"><span class="cov-dot"></span>WAN ingress</span>
-          <span class="cov-track"><span class="cov-fill" data-w="41"></span></span>
-          <span class="cov-val tnum">41%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--purple)">
-          <span class="cov-name"><span class="cov-dot"></span>LAN backbone</span>
-          <span class="cov-track"><span class="cov-fill" data-w="28"></span></span>
-          <span class="cov-val tnum">28%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--orange)">
-          <span class="cov-name"><span class="cov-dot"></span>VPN tunnel</span>
-          <span class="cov-track"><span class="cov-fill" data-w="63"></span></span>
-          <span class="cov-val tnum">63%</span>
-        </div>
-        <div class="cov-row" style="--accent:var(--teal)">
-          <span class="cov-name"><span class="cov-dot"></span>Mesh overlay</span>
-          <span class="cov-track"><span class="cov-fill" data-w="15"></span></span>
-          <span class="cov-val tnum">15%</span>
-        </div>
-      </div>
-    </div>
+      /**
+       * Look up an element that must exist, checked against its expected type.
+       * @template {Element} T
+       * @param {string} id
+       * @param {new () => T} type
+       * @returns {T}
+       */
+      function need(id, type) {
+        const el = document.getElementById(id);
+        if (!(el instanceof type)) throw new Error("Missing #" + id);
+        return el;
+      }
 
-    <!-- ALERTS -->
-    <div class="tabpanel" id="tab-alerts" role="tabpanel">
-      <div class="tablewrap">
-        <table>
-          <thead>
-            <tr><th>Signal</th><th class="hide-sm">Source</th><th>Severity</th><th>Ack</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <span class="sig" style="--accent:var(--rose)">
-                  <span class="ico">⚠</span>
-                  <span class="txt"><b>SMART 197 reallocated</b><small>sectors climbing on sda</small></span>
-                </span>
-              </td>
-              <td class="hide-sm"><span class="path">/dev/sda · nas-pool-0</span></td>
-              <td><span class="pill" style="--accent:var(--rose)">High</span></td>
-              <td><span class="cov-check">✓</span></td>
-            </tr>
-            <tr>
-              <td>
-                <span class="sig" style="--accent:var(--amber)">
-                  <span class="ico">◔</span>
-                  <span class="txt"><b>Memory pressure</b><small>swap active 6m</small></span>
-                </span>
-              </td>
-              <td class="hide-sm"><span class="path">node-07:9100</span></td>
-              <td><span class="pill" style="--accent:var(--amber)">Medium</span></td>
-              <td><span class="cov-check">✓</span></td>
-            </tr>
-            <tr>
-              <td>
-                <span class="sig" style="--accent:var(--sky)">
-                  <span class="ico">◷</span>
-                  <span class="txt"><b>Certificate expiry</b><small>21 days remaining</small></span>
-                </span>
-              </td>
-              <td class="hide-sm"><span class="path">vault.lan:8200</span></td>
-              <td><span class="pill" style="--accent:var(--sky)">Low</span></td>
-              <td><span class="cov-check">✓</span></td>
-            </tr>
-            <tr>
-              <td>
-                <span class="sig" style="--accent:var(--green)">
-                  <span class="ico">✓</span>
-                  <span class="txt"><b>Backup verified</b><small>restore test passed</small></span>
-                </span>
-              </td>
-              <td class="hide-sm"><span class="path">/pool/backups</span></td>
-              <td><span class="pill" style="--accent:var(--green)">Good</span></td>
-              <td><span class="cov-check">✓</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+      /**
+       * Build an element. Strings become text, never HTML, so names from a server are safe.
+       * @param {string} tag
+       * @param {Record<string, string | number | boolean | ((event: Event) => void) | undefined> | null} [props]
+       * @param {(Node | string)[]} kids
+       */
+      function h(tag, props, ...kids) {
+        const el = document.createElement(tag);
+        for (const [key, value] of Object.entries(props ?? {})) {
+          if (typeof value === "function") el.addEventListener(key.slice(2), value);
+          else if (value === true) el.setAttribute(key, "");
+          else if (value !== undefined && value !== false) el.setAttribute(key, String(value));
+        }
+        el.append(...kids);
+        return el;
+      }
 
-  <!-- ============================== FEATURES ============================== -->
-  <section id="features">
-    <div class="sec-head">
-      <span class="eyebrow">Built like equipment</span>
-      <h2>Everything the panel earns its place.</h2>
-      <p>No dashboards-for-dashboards. Each module is a focused instrument with a job — and it ships in the same 14&nbsp;MB binary.</p>
-    </div>
-    <div class="grid">
-      <div class="feat" style="--accent:var(--teal);--accentD:var(--tealD)">
-        <div class="tile">📡</div>
-        <h3>Real-time telemetry</h3>
-        <p>Sub-second scrape across the fleet with adaptive sampling. The bars move; the numbers stay still and legible.</p>
-        <span class="tag">1s resolution</span>
-      </div>
-      <div class="feat" style="--accent:var(--amber);--accentD:var(--amberD)">
-        <div class="tile">🔔</div>
-        <h3>Smart alerting</h3>
-        <p>Severity ramps from good to high with reason attached. Route to anything that speaks a webhook — no PagerDuty tax.</p>
-        <span class="tag">Webhook native</span>
-      </div>
-      <div class="feat" style="--accent:var(--purple);--accentD:var(--purpleD)">
-        <div class="tile">💾</div>
-        <h3>Storage analytics</h3>
-        <p>Pool growth, SMART trends, and snapshot lineage charted from raw device data — not a vendor’s rounded summary.</p>
-        <span class="tag">SMART aware</span>
-      </div>
-      <div class="feat" style="--accent:var(--rose);--accentD:var(--roseD)">
-        <div class="tile">🛡️</div>
-        <h3>Security posture</h3>
-        <p>Open ports, cert expiry, and drifted configs surfaced as ranked findings with a path you can copy and act on.</p>
-        <span class="tag">CIS mapped</span>
-      </div>
-      <div class="feat" style="--accent:var(--orange);--accentD:var(--orangeD)">
-        <div class="tile">📦</div>
-        <h3>Container insight</h3>
-        <p>Per-container CPU, restarts, and OOM events without a sidecar. Reads the runtime directly over its socket.</p>
-        <span class="tag">Docker · Podman</span>
-      </div>
-      <div class="feat" style="--accent:var(--green);--accentD:var(--greenD)">
-        <div class="tile">⚡</div>
-        <h3>Single binary</h3>
-        <p>One static Go binary, embedded UI, SQLite store. No cloud, no broker, no agents fanned out to babysit.</p>
-        <span class="tag">14 MB · zero deps</span>
-      </div>
-    </div>
-  </section>
+      /** @param {string} name */
+      function icon(name) {
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("class", "ico");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(NS, "use");
+        use.setAttribute("href", "#i-" + name);
+        svg.append(use);
+        return svg;
+      }
 
-  <!-- ============================== COVERAGE ============================== -->
-  <section id="coverage">
-    <div class="sec-head">
-      <span class="eyebrow">What every deck watches</span>
-      <h2>Wide coverage, quiet by default.</h2>
-      <p>Out of the box, Cyberdeck instruments five layers of your stack — directly labeled, no legend to decode.</p>
-    </div>
-    <div class="coverage" data-animate>
-      <div class="cov-row" style="--accent:var(--teal)">
-        <span class="cov-name"><span class="cov-dot"></span>Compute</span>
-        <span class="cov-track"><span class="cov-fill" data-w="92"></span></span>
-        <span class="cov-val tnum">92%</span>
-      </div>
-      <div class="cov-row" style="--accent:var(--purple)">
-        <span class="cov-name"><span class="cov-dot"></span>Storage</span>
-        <span class="cov-track"><span class="cov-fill" data-w="88"></span></span>
-        <span class="cov-val tnum">88%</span>
-      </div>
-      <div class="cov-row" style="--accent:var(--sky)">
-        <span class="cov-name"><span class="cov-dot"></span>Network</span>
-        <span class="cov-track"><span class="cov-fill" data-w="95"></span></span>
-        <span class="cov-val tnum">95%</span>
-      </div>
-      <div class="cov-row" style="--accent:var(--orange)">
-        <span class="cov-name"><span class="cov-dot"></span>Containers</span>
-        <span class="cov-track"><span class="cov-fill" data-w="80"></span></span>
-        <span class="cov-val tnum">80%</span>
-      </div>
-      <div class="cov-row" style="--accent:var(--green)">
-        <span class="cov-name"><span class="cov-dot"></span>Services</span>
-        <span class="cov-track"><span class="cov-fill" data-w="99"></span></span>
-        <span class="cov-val tnum">99%</span>
-      </div>
-    </div>
-  </section>
+      const NOW = new Date(2026, 11, 22, 14, 32);
+      const HOUR = 3_600_000;
+      const clock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      const day = new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const whole = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
+      /** @param {number} n */
+      const pct = (n) => whole.format(n) + "%";
+      /** @param {number} n @param {string} one */
+      const plural = (n, one) => whole.format(n) + " " + one + (n === 1 ? "" : "s");
+      /** @param {number} hours */
+      const ago = (hours) => new Date(NOW.getTime() - hours * HOUR);
+      /** @param {Date} date */
+      function age(date) {
+        const minutes = Math.round((NOW.getTime() - date.getTime()) / 60_000);
+        if (minutes < 60) return minutes + " min";
+        const hours = Math.floor(minutes / 60);
+        return hours < 48 ? hours + " h " + (minutes % 60) + " min" : plural(Math.floor(hours / 24), "day");
+      }
+      /** @param {string} label @param {Severity | "good"} level */
+      const status = (label, level) => h("span", { class: "st " + level }, icon(level), label);
+      const LEVELS = { high: "High", medium: "Medium", low: "Low" };
+      /** @type {Severity[]} */
+      const ORDER = ["high", "medium", "low"];
 
-  <!-- ============================== DEPLOY / CTA ============================== -->
-  <section id="deploy">
-    <div class="cta">
-      <span class="eyebrow" style="justify-content:center">Deploy in 60 seconds</span>
-      <h2 style="margin-top:12px">Point it at your fleet.</h2>
-      <p>One command brings the deck online with auto-discovery. No config file required to see your first reading.</p>
-      <div class="code-chip" style="display:inline-flex;margin-bottom:18px">
-        <span class="prompt mono">$</span>
-        <span class="mono">docker run -d --net=host ghcr.io/cyberdeck/deck:2.4</span>
-        <span class="copy mono" data-copy="docker run -d --net=host ghcr.io/cyberdeck/deck:2.4" title="Copy">⧉</span>
-      </div>
-      <div class="cta-actions">
-        <a class="btn btn-primary btn-lg" href="#">Read the docs →</a>
-        <a class="btn btn-lg" href="https://github.com" target="_blank" rel="noopener">Star on GitHub</a>
-      </div>
-    </div>
-  </section>
+      /* ---- Data. Replace this block with your own API. ---- */
 
-</main>
+      /** @type {[string, string, "A" | "B", number, number, number, number, number, number, string[]][]} */
+      const ROWS = [
+        // name, role, rack, top unit, size, cpu, memory, disk, days up, services
+        ["sw-core-a", "Switch", "A", 1, 1, 9, 31, 12, 212, ["lldpd", "snmpd"]],
+        ["fw-edge", "Firewall", "A", 2, 1, 18, 42, 21, 96, ["nftables", "suricata"]],
+        ["vpn-gw", "VPN", "A", 3, 1, 12, 24, 17, 96, ["wireguard"]],
+        ["app-edge-01", "Web", "A", 5, 1, 34, 48, 39, 41, ["caddy", "varnish", "oauth2-proxy"]],
+        ["app-edge-02", "Web", "A", 6, 1, 31, 46, 38, 41, ["caddy", "varnish", "oauth2-proxy"]],
+        ["app-core-01", "Apps", "A", 7, 1, 52, 67, 44, 41, ["gitea", "miniflux", "paperless"]],
+        ["app-core-02", "Apps", "A", 8, 1, 47, 63, 46, 41, ["nextcloud", "immich"]],
+        ["cache-01", "Cache", "A", 9, 1, 22, 71, 9, 63, ["valkey"]],
+        ["db-primary", "Database", "A", 11, 2, 58, 74, 61, 128, ["postgresql", "pgbouncer"]],
+        ["db-replica", "Database", "A", 13, 2, 26, 70, 61, 128, ["postgresql"]],
+        ["queue-01", "Queue", "A", 15, 1, 19, 33, 14, 63, ["nats"]],
+        ["mon-01", "Monitoring", "A", 16, 1, 41, 58, 66, 87, ["prometheus", "loki", "grafana"]],
+        ["sw-core-b", "Switch", "B", 1, 1, 8, 30, 12, 212, ["lldpd", "snmpd"]],
+        ["dns-01", "DNS", "B", 2, 1, 5, 18, 11, 154, ["unbound", "nsd"]],
+        ["dns-02", "DNS", "B", 3, 1, 4, 18, 11, 154, ["unbound", "nsd"]],
+        ["vault", "Secrets", "B", 4, 1, 7, 29, 16, 154, ["vault"]],
+        ["build-runner", "Builds", "B", 5, 1, 91, 82, 57, 12, ["act-runner", "buildkitd"]],
+        ["registry", "Images", "B", 6, 1, 14, 27, 72, 87, ["distribution"]],
+        ["media-01", "Media", "B", 7, 2, 38, 44, 35, 23, ["jellyfin", "ffmpeg"]],
+        ["home-hub", "Automation", "B", 9, 1, 16, 37, 28, 23, ["home-assistant", "mosquitto"]],
+        ["mail-01", "Mail", "B", 10, 1, 11, 39, 42, 87, ["postfix", "dovecot", "rspamd"]],
+        ["log-01", "Logs", "B", 11, 1, 29, 51, 78, 87, ["vector", "clickhouse"]],
+        ["nas-pool-0", "Storage", "B", 13, 4, 44, 69, 71, 203, ["zfs", "nfsd", "smbd"]],
+        ["ups-mon", "Power", "B", 17, 1, 3, 14, 8, 212, ["nut"]],
+      ];
+      const UNITS = 18;
+      /** @type {Machine[]} */
+      const machines = ROWS.map(([name, role, rack, u, size, cpu, mem, disk, up, services], i) => ({
+        name,
+        role,
+        rack,
+        u,
+        size,
+        cpu,
+        mem,
+        disk,
+        up,
+        services,
+        ip: "10.0.4." + (11 + i),
+        restarting: false,
+      }));
+      const NAS = "nas-pool-0";
+      const pools = [
+        { path: "/pool/media", used: 82 },
+        { path: "/pool/backups", used: 44 },
+        { path: "/pool/vm-store", used: 94 },
+        { path: "/pool/scratch", used: 19 },
+      ];
+      const disks = [34, 35, 35, 36, 47, 36, 35, 34].map((temp, i) => ({ bay: i + 1, temp, bad: i === 4 ? 214 : 0 }));
+      const CERT_DAYS = 21;
 
-<!-- ============================== FOOTER ============================== -->
-<footer>
-  <div class="foot-inner">
-    <div class="foot-col foot-brand">
-      <div class="brand">
-        <div class="glyph mono">◇</div>
-        <span class="wordmark">Cyber<b>deck</b></span>
-      </div>
-      <p>Mission control for self-hosted infrastructure. Read your fleet like an instrument.</p>
-    </div>
-    <div class="foot-col">
-      <h4>Product</h4>
-      <a href="#modules">Modules</a>
-      <a href="#features">Features</a>
-      <a href="#coverage">Coverage</a>
-      <a href="#deploy">Changelog</a>
-    </div>
-    <div class="foot-col">
-      <h4>Resources</h4>
-      <a href="#">Documentation</a>
-      <a href="#">Self-host guide</a>
-      <a href="#">Integrations</a>
-      <a href="#">Status</a>
-    </div>
-    <div class="foot-col">
-      <h4>Project</h4>
-      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
-      <a href="#">Security policy</a>
-      <a href="#">License (Apache-2.0)</a>
-      <a href="#">Contributors</a>
-    </div>
-  </div>
-  <div class="foot-meta">
-    <span>© 2026 Cyberdeck · Built as a single self-contained file.</span>
-    <span style="display:inline-flex;gap:12px;align-items:center">
-      <span class="badge">all systems go</span>
-      <span class="ver">v2.4.1</span>
-    </span>
-  </div>
-</footer>
+      /** What has been done so far. Alerts are worked out from this, so every page agrees. */
+      const state = {
+        /** @type {"failing" | "offline" | "rebuilding" | "ok"} */
+        disk: "failing",
+        rebuilt: 0,
+        renewing: false,
+        certDays: CERT_DAYS,
+        /** @type {Set<string>} */
+        acked: new Set(),
+        selected: NAS,
+        range: "24",
+        /** @type {Settings} */
+        settings: { pool: 90, cert: 30, mail: "ops@lan.example", quiet: true, keep: "90" },
+        /** @type {{ at: Date, text: string, level: Severity | "good" | "", machine: string }[]} */
+        log: [
+          {
+            at: new Date(2026, 11, 22, 2, 14),
+            text: "Disk 5 starts moving data off bad sectors",
+            level: "high",
+            machine: NAS,
+          },
+          {
+            at: new Date(2026, 11, 22, 3, 0),
+            text: "Nightly backup finished, 38 min slower than usual",
+            level: "",
+            machine: NAS,
+          },
+          { at: new Date(2026, 11, 22, 6, 40), text: "/pool/vm-store passes 90%", level: "medium", machine: NAS },
+          { at: new Date(2026, 11, 22, 11, 5), text: "Disk 5 passes 200 bad sectors", level: "high", machine: NAS },
+        ],
+        /** @type {{ at: Date, title: string, machine: string }[]} */
+        resolved: [{ at: new Date(2026, 11, 22, 4, 10), title: "Backup restore test passed", machine: NAS }],
+      };
 
-<script>
-(function(){
-  "use strict";
-  var root = document.documentElement;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      /** @returns {Alert[]} open alerts, most urgent first */
+      function openAlerts() {
+        /** @type {Alert[]} */
+        const list = [];
+        const since = new Date(2026, 11, 22, 2, 14);
+        if (state.disk === "failing")
+          list.push({
+            id: "disk",
+            severity: "high",
+            machine: NAS,
+            since,
+            title: "Disk 5 in nas-pool-0 is failing",
+            detail:
+              "214 bad sectors since 02:14, and climbing. No data is lost: the pool still serves files and can lose two disks. Take disk 5 offline before it slows the pool down.",
+            action: { label: "Take disk 5 offline", danger: true, run: askOffline },
+          });
+        if (state.disk === "offline")
+          list.push({
+            id: "disk",
+            severity: "high",
+            machine: NAS,
+            since,
+            title: "nas-pool-0 is running without disk 5",
+            detail:
+              "The pool still serves files, but can now lose only one more disk. Put a new disk in bay 5, then start the rebuild.",
+            action: { label: "Start rebuild", run: rebuild },
+          });
+        if (state.disk === "rebuilding")
+          list.push({
+            id: "disk",
+            severity: "medium",
+            machine: NAS,
+            since,
+            title: "nas-pool-0 is rebuilding disk 5",
+            detail: "Files stay available, but reads are slower until it finishes.",
+          });
+        const limit = state.settings.pool;
+        for (const pool of pools.filter((p) => p.used > limit))
+          list.push({
+            id: pool.path,
+            severity: "medium",
+            machine: NAS,
+            since: new Date(2026, 11, 22, 6, 40),
+            title: pool.path + " is nearly full",
+            detail:
+              pct(pool.used) +
+              " used, over your limit of " +
+              pct(limit) +
+              "." +
+              (pool.path === "/pool/vm-store" ? " Old snapshots take up 23% of it." : ""),
+            ...(pool.path === "/pool/vm-store" && pool.used > 90
+              ? { action: { label: "Delete old snapshots", danger: true, run: askSnapshots } }
+              : {}),
+          });
+        if (state.certDays <= state.settings.cert)
+          list.push({
+            id: "cert",
+            severity: "low",
+            machine: "vault",
+            since: ago(9 * 24),
+            title: "Certificate for vault.lan expires in " + plural(state.certDays, "day"),
+            detail: "Services that read secrets will stop connecting when it expires.",
+            action: { label: state.renewing ? "Renewing…" : "Renew certificate", busy: state.renewing, run: renew },
+          });
+        return list.sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity));
+      }
+      /** @param {string} name @returns {Severity | undefined} */
+      const levelOf = (name) => openAlerts().find((a) => a.machine === name)?.severity;
+      /** @param {string} name */
+      function machine(name) {
+        const found = machines.find((m) => m.name === name);
+        if (!found) throw new Error("No machine called " + name);
+        return found;
+      }
 
-  /* ---- Theme: persist via localStorage, apply data-theme on <html> ---- */
-  var KEY = 'cyberdeck-theme';
-  var btn = document.getElementById('themeBtn');
-  function applyTheme(t){
-    root.setAttribute('data-theme', t);
-    btn.textContent = t === 'dark' ? '☾' : '☀';
-    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-  }
-  var stored;
-  try { stored = localStorage.getItem(KEY); } catch(e){}
-  applyTheme(stored === 'light' || stored === 'dark' ? stored : 'dark');
-  btn.addEventListener('click', function(){
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    try { localStorage.setItem(KEY, next); } catch(e){}
-  });
+      /* ---- Actions ---- */
 
-  /* ---- Tabs: instant display-toggle swap (§6) ---- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  tabs.forEach(function(tab){
-    tab.addEventListener('click', function(){
-      tabs.forEach(function(t){ t.setAttribute('aria-selected','false'); });
-      tab.setAttribute('aria-selected','true');
-      document.querySelectorAll('.tabpanel').forEach(function(p){ p.classList.remove('active'); });
-      var panel = document.getElementById('tab-' + tab.dataset.tab);
-      if (panel){ panel.classList.add('active'); animateFills(panel); }
-    });
-  });
+      /** @param {string} text @param {string} name */
+      function note(text, name) {
+        state.log.push({ at: NOW, text, level: "good", machine: name });
+      }
+      /** @param {string} title @param {string} name */
+      function resolve(title, name) {
+        state.resolved.unshift({ at: NOW, title, machine: name });
+        note(title, name);
+      }
+      function askOffline() {
+        confirm(
+          "Take disk 5 offline?",
+          "The pool keeps serving files from the other seven disks. Until you fit a replacement, it can lose only one more.",
+          "Take disk 5 offline",
+          () => {
+            state.disk = "offline";
+            state.acked.delete("disk");
+            note("Disk 5 taken offline", NAS);
+            render();
+            toast("Disk 5 is offline. Put a new disk in bay 5.");
+          },
+        );
+      }
+      function rebuild() {
+        state.disk = "rebuilding";
+        state.rebuilt = 0;
+        note("Rebuild started on disk 5", NAS);
+        render();
+        const timer = setInterval(() => {
+          state.rebuilt = Math.min(100, state.rebuilt + 4);
+          if (state.rebuilt === 100) {
+            clearInterval(timer);
+            state.disk = "ok";
+            const disk = disks[4];
+            if (disk) Object.assign(disk, { temp: 35, bad: 0 });
+            resolve("Disk 5 replaced and rebuilt", NAS);
+            toast("Rebuild finished. nas-pool-0 can lose two disks again.");
+            render();
+          } else showRebuild();
+        }, 400);
+      }
+      /** Move the progress bars without redrawing the page around them. */
+      function showRebuild() {
+        for (const el of document.querySelectorAll("[data-rebuild]")) {
+          if (!(el instanceof HTMLElement)) continue;
+          if (el.dataset.rebuild === "bar") el.style.width = state.rebuilt + "%";
+          else el.textContent = pct(state.rebuilt);
+        }
+      }
+      function askSnapshots() {
+        confirm(
+          "Delete old snapshots?",
+          "This deletes 41 snapshots of /pool/vm-store from before 1 December, and brings it down to 71%. You can’t undo it.",
+          "Delete 41 snapshots",
+          () => {
+            const pool = pools[2];
+            if (pool) pool.used = 71;
+            resolve("41 old snapshots deleted from /pool/vm-store", NAS);
+            render();
+            toast("41 snapshots deleted. /pool/vm-store is at 71%.");
+          },
+        );
+      }
+      function renew() {
+        state.renewing = true;
+        render();
+        setTimeout(() => {
+          state.renewing = false;
+          state.certDays = 90;
+          // Longer than any warning you can set, so the alert clears
+          resolve("Certificate for vault.lan renewed", "vault");
+          render();
+          toast("Certificate renewed. It is valid for 90 days.");
+        }, 1500);
+      }
+      /** @param {Alert} alert */
+      function acknowledge(alert) {
+        state.acked.add(alert.id);
+        render();
+        toast("Acknowledged. It stays open until it is fixed.", "Undo", () => {
+          state.acked.delete(alert.id);
+          render();
+        });
+      }
+      /** @param {string[]} names */
+      function askRestart(names) {
+        const one = names.length === 1;
+        confirm(
+          one ? "Restart " + names[0] + "?" : "Restart " + names.length + " machines?",
+          (one ? "Its services stop" : "Services on " + names.join(", ") + " stop") + " for about a minute.",
+          one ? "Restart" : "Restart " + names.length + " machines",
+          () => {
+            for (const name of names) machine(name).restarting = true;
+            picked.clear();
+            render();
+            setTimeout(() => {
+              for (const name of names) {
+                Object.assign(machine(name), { restarting: false, up: 0 });
+                note("Restarted", name);
+              }
+              render();
+              toast(one ? names[0] + " is back up." : names.length + " machines are back up.");
+            }, 3000);
+          },
+        );
+      }
 
-  /* ---- Fills animate, numbers don't (§6/§8) ---- */
-  function animateFills(scope){
-    var fills = scope.querySelectorAll('.bar-fill, .cov-fill');
-    fills.forEach(function(f){
-      var w = f.getAttribute('data-w') + '%';
-      if (reduce){ f.style.width = w; return; }
-      f.style.width = '0';
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.style.width = w; }); });
-    });
-    var arc = scope.querySelector('#healthArc');
-    if (arc){
-      var circ = 339.292, pct = 0.94;
-      var target = circ * (1 - pct);
-      if (reduce){ arc.style.strokeDashoffset = target; }
-      else { requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.strokeDashoffset = target; }); }); }
-    }
-  }
+      /* ---- Overview ---- */
 
-  /* hero animates immediately; below-fold sections animate on first view */
-  animateFills(document.querySelector('.hero'));
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (en.isIntersecting){ animateFills(en.target); io.unobserve(en.target); }
-    });
-  }, { threshold:.3 }) : null;
-  document.querySelectorAll('[data-animate]').forEach(function(el){
-    if (io) io.observe(el); else animateFills(el);
-  });
+      /** @param {Alert} alert @param {string} key */
+      function buttons(alert, key) {
+        const { action } = alert;
+        const row = h("div", { class: "acts" });
+        if (action)
+          row.append(
+            h(
+              "button",
+              {
+                class: "btn " + (action.danger ? "btn-danger" : "btn-primary"),
+                type: "button",
+                "data-key": key + "-go",
+                "aria-busy": action.busy ? "true" : undefined,
+                onclick: () => {
+                  if (!action.busy) action.run();
+                },
+              },
+              action.label,
+            ),
+          );
+        if (state.acked.has(alert.id)) row.append(h("span", { class: "st" }, icon("good"), "Acknowledged"));
+        else
+          row.append(
+            h(
+              "button",
+              { class: "btn", type: "button", "data-key": key + "-ack", onclick: () => acknowledge(alert) },
+              "Acknowledge",
+            ),
+          );
+        return row;
+      }
+      function rebuildMeter() {
+        const bar = h("i", { "data-rebuild": "bar", style: "width: " + state.rebuilt + "%" });
+        return h(
+          "div",
+          { class: "row low", style: "grid-template-columns: minmax(0, 1fr) 44px; grid-column: 2" },
+          h("div", { class: "meter" }, bar),
+          h("span", { class: "num", "data-rebuild": "text" }, pct(state.rebuilt)),
+        );
+      }
+      function renderLead() {
+        const alerts = openAlerts();
+        const first = alerts.find((a) => !state.acked.has(a.id)) ?? alerts[0];
+        const now = h("div", { class: "now " + (first?.severity ?? "good") });
+        if (first) {
+          now.append(
+            h("div", { class: "badge" }, icon(first.severity)),
+            h("h1", { tabindex: "-1" }, h("span", { class: "sr" }, LEVELS[first.severity] + " alert: "), first.title),
+            h("p", null, first.detail),
+            ...(first.id === "disk" && state.disk === "rebuilding" ? [rebuildMeter()] : []),
+            buttons(first, "lead"),
+          );
+        } else
+          now.append(
+            h("div", { class: "badge" }, icon("good")),
+            h("h1", { tabindex: "-1" }, "Nothing needs you"),
+            h("p", null, "All " + machines.length + " machines are reporting and no alerts are open."),
+          );
 
-  /* ---- Copy buttons on mono command chips ---- */
-  document.querySelectorAll('.copy').forEach(function(c){
-    c.addEventListener('click', function(){
-      var text = c.getAttribute('data-copy') || '';
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
-      var prev = c.textContent; c.textContent = '✓'; c.style.color = 'var(--green)';
-      setTimeout(function(){ c.textContent = prev; c.style.color = ''; }, 1200);
-    });
-  });
+        const rest = alerts.filter((a) => a !== first);
+        const next = h("div", { class: "next" }, h("h2", null, rest.length ? "After that" : "Last fixed"));
+        for (const alert of rest)
+          next.append(
+            h(
+              "button",
+              {
+                type: "button",
+                class: alert.severity,
+                "data-key": "next-" + alert.id,
+                onclick: () => {
+                  select(alert.machine);
+                  go("alerts");
+                },
+              },
+              icon(alert.severity),
+              h(
+                "span",
+                null,
+                h("span", { class: "sr" }, LEVELS[alert.severity] + ": "),
+                alert.title,
+                h("small", null, state.acked.has(alert.id) ? "Acknowledged" : "Open for " + age(alert.since)),
+              ),
+            ),
+          );
+        if (!rest.length) next.append(h("p", null, state.resolved[0]?.title ?? "Nothing yet today."));
+        need("lead", HTMLElement).replaceChildren(now, next);
+      }
 
-  /* ---- Report title around print ---- */
-  window.addEventListener('beforeprint', function(){ document.title = 'Cyberdeck — Fleet Telemetry Report'; });
-  window.addEventListener('afterprint', function(){ document.title = 'Cyberdeck — Mission control for self-hosted infrastructure'; });
-})();
-</script>
-</body>
+      /** @param {Machine} m */
+      function unit(m) {
+        const level = levelOf(m.name);
+        const button = h(
+          "button",
+          {
+            type: "button",
+            class: "unit " + (level ?? ""),
+            style: `grid-row: ${m.u} / span ${m.size}`,
+            "aria-pressed": String(state.selected === m.name),
+            tabindex: state.selected === m.name ? 0 : -1,
+            "data-key": "unit-" + m.name,
+            "data-unit": m.name,
+            "aria-label":
+              m.name +
+              ", " +
+              m.role +
+              ", CPU " +
+              pct(m.cpu) +
+              (level ? ", " + LEVELS[level].toLowerCase() + " alert" : "") +
+              (m.restarting ? ", restarting" : ""),
+            onclick: () => select(m.name, true),
+          },
+          m.restarting ? icon("run") : level ? icon(level) : h("span", { class: "dot" }),
+          h("span", { class: "mono" }, m.name),
+          h("span", { class: "meter" }, h("i", { style: "width: " + m.cpu + "%" })),
+          h("span", { class: "pct num" }, pct(m.cpu)),
+        );
+        if (m.name === NAS)
+          button.append(
+            h(
+              "span",
+              { class: "bays" },
+              ...disks.map((d) => {
+                const five =
+                  d.bay === 5
+                    ? { failing: " high", offline: " high out", rebuilding: " medium", ok: "" }[state.disk]
+                    : "";
+                return h("span", { class: "bay" + five }, String(d.bay));
+              }),
+            ),
+          );
+        return button;
+      }
+      function renderRacks() {
+        const racks = need("racks", HTMLElement);
+        racks.replaceChildren(
+          .../** @type {const} */ (["A", "B"]).map((id) => {
+            const here = machines.filter((m) => m.rack === id);
+            const rack = h(
+              "div",
+              { class: "rack", role: "group", "aria-label": "Rack " + id, "data-rack": id },
+              ...here.map(unit),
+            );
+            for (let u = 1; u <= UNITS; u++)
+              if (!here.some((m) => u >= m.u && u < m.u + m.size))
+                rack.append(h("span", { class: "blank", style: "grid-row: " + u }));
+            return h("div", null, h("h3", null, "Rack " + id), rack);
+          }),
+        );
+        const mean = machines.reduce((sum, m) => sum + m.cpu, 0) / machines.length;
+        const busy = machines.filter((m) => m.restarting).length;
+        need("fleet", HTMLElement).textContent =
+          machines.length - busy + " of " + machines.length + " up, CPU " + pct(mean) + " on average";
+      }
+
+      /** @param {string} seed @param {number} end @param {number} hours @returns {Point[]} */
+      function history(seed, end, hours) {
+        let x = [...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
+        const n = 48;
+        return Array.from({ length: n + 1 }, (_, i) => {
+          x = (x * 137 + 71) % 9973;
+          const at = ago(hours * (1 - i / n));
+          const daily = Math.sin(((at.getHours() - 9) / 24) * 2 * Math.PI) * end * 0.16;
+          const noise = (x / 9973 - 0.5) * end * 0.22;
+          return { at, value: i === n ? end : Math.max(1, Math.min(98, end * 0.9 + daily + noise)) };
+        });
+      }
+      /** @param {number} hours @returns {Point[]} */
+      function badSectors(hours) {
+        const start = new Date(2026, 11, 22, 2, 14).getTime();
+        const span = NOW.getTime() - start;
+        return Array.from({ length: 49 }, (_, i) => {
+          const at = ago(hours * (1 - i / 48));
+          const t = Math.max(0, at.getTime() - start) / span;
+          return { at, value: Math.round(214 * t ** 0.62) };
+        });
+      }
+      /**
+       * One line, one axis. Point at it or use the arrow keys to read a value.
+       * @param {{ title: string, points: Point[], top: number, unit: string, level?: string }} spec
+       */
+      function chart({ title, points, top, unit: suffix, level }) {
+        const NS = "http://www.w3.org/2000/svg";
+        const last = points.length - 1;
+        /** @param {number} i */
+        const px = (i) => (i / last) * 100;
+        /** @param {number} v */
+        const py = (v) => 100 - (v / top) * 100;
+        const wide = state.range !== "24";
+        /** @param {Date} d */
+        const when = (d) => (wide ? day : clock).format(d);
+        const line = points.map((p, i) => (i ? "L" : "M") + px(i).toFixed(2) + " " + py(p.value).toFixed(2)).join("");
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.setAttribute("aria-hidden", "true");
+        for (const [css, d] of [
+          ["g", "M0 0H100M0 50H100"],
+          ["a", line + "L100 100L0 100Z"],
+          ["l", line],
+        ]) {
+          const path = document.createElementNS(NS, "path");
+          path.setAttribute("class", css ?? "");
+          path.setAttribute("d", d ?? "");
+          path.setAttribute("vector-effect", "non-scaling-stroke");
+          svg.append(path);
+        }
+        const out = h("output", { class: "num" });
+        const cross = h("span", { class: "x" });
+        const dot = h("span", { class: "p" });
+        const plot = h(
+          "div",
+          {
+            class: "plot",
+            tabindex: 0,
+            role: "group",
+            "aria-label": title + ". Use the left and right arrow keys to read values.",
+          },
+          svg,
+          cross,
+          dot,
+          ...[top, top / 2].map((v) =>
+            h("span", { class: "y num", style: "top: " + py(v) + "%" }, whole.format(v) + (suffix === "%" ? "%" : "")),
+          ),
+        );
+        let at = last;
+        /** @param {number} i @param {boolean} active */
+        function read(i, active) {
+          at = Math.max(0, Math.min(last, i));
+          const p = points[at];
+          if (!p) return;
+          out.replaceChildren(
+            h("b", null, whole.format(p.value) + suffix),
+            " " + (at === last ? "now" : "at " + when(p.at)),
+          );
+          cross.hidden = !active;
+          cross.style.left = dot.style.left = px(at) + "%";
+          dot.style.top = py(p.value) + "%";
+        }
+        read(last, false);
+        plot.addEventListener("pointermove", (e) => {
+          const box = plot.getBoundingClientRect();
+          read(Math.round(((e.clientX - box.left) / box.width) * last), true);
+        });
+        plot.addEventListener("pointerleave", () => read(last, false));
+        plot.addEventListener("blur", () => read(last, false));
+        plot.addEventListener("keydown", (e) => {
+          const step = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: last }[e.key];
+          if (step === undefined) return;
+          e.preventDefault();
+          read(step, true);
+        });
+        const sampled = points.filter((_, i) => i % 6 === 0);
+        return h(
+          "div",
+          { class: "chart " + (level ?? ""), style: level ? undefined : "--c: var(--teal)" },
+          h("div", { class: "chead" }, h("h3", null, title), out),
+          plot,
+          h(
+            "div",
+            { class: "axis num" },
+            h("span", null, when(points[0]?.at ?? NOW)),
+            h("span", null, when(points[last / 2]?.at ?? NOW)),
+            h("span", null, "Now"),
+          ),
+          h(
+            "details",
+            null,
+            h("summary", null, "Show as a table"),
+            h(
+              "table",
+              { class: "mini" },
+              h(
+                "thead",
+                null,
+                h("tr", null, h("th", { scope: "col" }, "Time"), h("th", { scope: "col", class: "n" }, title)),
+              ),
+              h(
+                "tbody",
+                null,
+                ...sampled.map((p) =>
+                  h(
+                    "tr",
+                    null,
+                    h("td", { class: "num" }, when(p.at)),
+                    h("td", { class: "n" }, whole.format(p.value) + suffix),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function renderInspector() {
+        const m = machine(state.selected);
+        const level = levelOf(m.name);
+        const hours = Number(state.range);
+        const range = h(
+          "div",
+          { class: "seg", role: "group", "aria-label": "Time range" },
+          ...[
+            ["24", "24 hours"],
+            ["168", "7 days"],
+          ].map(([v, t]) =>
+            h(
+              "button",
+              {
+                type: "button",
+                "aria-pressed": String(state.range === v),
+                "data-key": "range-" + v,
+                onclick: () => {
+                  state.range = v ?? "24";
+                  keepFocus(renderInspector);
+                },
+              },
+              t ?? "",
+            ),
+          ),
+        );
+        const charts = h("section", null, h("div", { class: "chead" }, h("h3", null, "Readings"), range));
+        if (m.name === NAS && state.disk === "failing")
+          charts.append(
+            chart({ title: "Bad sectors, disk 5", points: badSectors(hours), top: 250, unit: "", level: "high" }),
+          );
+        charts.append(chart({ title: "CPU", points: history(m.name, m.cpu, hours), top: 100, unit: "%" }));
+
+        const parts = [
+          h(
+            "header",
+            null,
+            h(
+              "div",
+              null,
+              h("h2", { class: "mono" }, m.name),
+              h(
+                "p",
+                { class: "muted" },
+                m.role + ", rack " + m.rack + ", unit " + m.u + (m.size > 1 ? " to " + (m.u + m.size - 1) : ""),
+              ),
+            ),
+            h(
+              "button",
+              {
+                class: "btn",
+                type: "button",
+                "data-key": "restart",
+                "aria-busy": m.restarting ? "true" : undefined,
+                onclick: () => {
+                  if (!m.restarting) askRestart([m.name]);
+                },
+              },
+              icon("run"),
+              m.restarting ? "Restarting…" : "Restart",
+            ),
+          ),
+          h(
+            "div",
+            null,
+            h(
+              "dl",
+              { class: "facts" },
+              ...[
+                [
+                  "State",
+                  m.restarting
+                    ? "Restarting"
+                    : level
+                      ? status(LEVELS[level] + " alert", level)
+                      : status("Healthy", "good"),
+                ],
+                ["Up", m.up ? plural(m.up, "day") : "Just now"],
+                ["Memory", pct(m.mem)],
+                ["Address", h("span", { class: "mono" }, m.ip)],
+              ].map(([k, v]) => h("div", null, h("dt", null, k ?? ""), h("dd", { class: "num" }, v ?? ""))),
+            ),
+          ),
+        ];
+        if (m.name === NAS) {
+          const words = {
+            failing: status("Failing", "high"),
+            offline: status("Offline", "high"),
+            rebuilding: status("Rebuilding", "medium"),
+            ok: h("span", { class: "muted" }, "Good"),
+          };
+          parts.push(
+            h(
+              "section",
+              null,
+              h("h3", null, "Pools"),
+              ...pools.map((p) => {
+                const over = p.used > state.settings.pool;
+                return h(
+                  "div",
+                  { class: "row " + (over ? "medium" : "") },
+                  h("span", { class: "mono" }, p.path),
+                  h(
+                    "div",
+                    { class: "meter", title: "Limit " + pct(state.settings.pool) },
+                    h("i", { style: "width: " + p.used + "%" }),
+                    h("b", { style: "left: " + state.settings.pool + "%" }),
+                  ),
+                  h("span", { class: "num" + (over ? " over" : "") }, pct(p.used)),
+                );
+              }),
+              h(
+                "p",
+                { class: "muted", style: "font-size: 13px; margin-top: 6px" },
+                "The mark on each bar is your " + pct(state.settings.pool) + " limit. ",
+                h("a", { class: "link", href: "#settings" }, "Change it"),
+              ),
+            ),
+          );
+          parts.push(charts);
+          parts.push(
+            h(
+              "section",
+              null,
+              h("h3", null, "Disks"),
+              h(
+                "table",
+                { class: "mini" },
+                h(
+                  "thead",
+                  null,
+                  h(
+                    "tr",
+                    null,
+                    ...["Bay", "Temp", "Bad sectors", "State"].map((t, i) =>
+                      h("th", { scope: "col", class: i === 1 || i === 2 ? "n" : "" }, t),
+                    ),
+                  ),
+                ),
+                h(
+                  "tbody",
+                  null,
+                  ...disks.map((d) => {
+                    const gone = d.bay === 5 && state.disk === "offline";
+                    return h(
+                      "tr",
+                      null,
+                      h("td", { class: "num" }, String(d.bay)),
+                      h("td", { class: "n" }, gone ? "–" : d.temp + " °C"),
+                      h("td", { class: "n" }, gone ? "–" : whole.format(d.bad)),
+                      h("td", null, d.bay === 5 ? words[state.disk] : h("span", { class: "muted" }, "Good")),
+                    );
+                  }),
+                ),
+              ),
+            ),
+          );
+        } else
+          parts.push(
+            charts,
+            h("section", null, h("h3", null, "Services"), h("p", { class: "mono" }, m.services.join(", "))),
+          );
+        const log = state.log.filter((e) => e.machine === m.name).reverse();
+        if (log.length)
+          parts.push(
+            h(
+              "section",
+              null,
+              h("h3", null, "Today"),
+              h(
+                "ol",
+                { class: "log" },
+                ...log.map((e) =>
+                  h(
+                    "li",
+                    { class: e.level },
+                    h("time", { class: "num" }, clock.format(e.at)),
+                    icon(e.level || "low"),
+                    h("span", null, e.text),
+                  ),
+                ),
+              ),
+            ),
+          );
+        need("insp", HTMLElement).replaceChildren(...parts);
+      }
+
+      /** @param {string} name @param {boolean} [reveal] scroll to the details when they sit below the racks */
+      function select(name, reveal) {
+        state.selected = name;
+        keepFocus(() => {
+          renderRacks();
+          renderInspector();
+        });
+        if (reveal && matchMedia("(max-width: 1100px)").matches)
+          need("insp", HTMLElement).scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          });
+      }
+      need("racks", HTMLElement).addEventListener("keydown", (e) => {
+        const from = machine(state.selected);
+        const same = machines.filter((m) => m.rack === from.rack).sort((a, b) => a.u - b.u);
+        const i = same.indexOf(from);
+        const other = machines
+          .filter((m) => m.rack !== from.rack)
+          .sort((a, b) => Math.abs(a.u - from.u) - Math.abs(b.u - from.u))[0];
+        const to = {
+          ArrowUp: same[i - 1],
+          ArrowDown: same[i + 1],
+          ArrowLeft: from.rack === "B" ? other : undefined,
+          ArrowRight: from.rack === "A" ? other : undefined,
+          Home: same[0],
+          End: same.at(-1),
+        }[e.key];
+        if (!/^(Arrow|Home$|End$)/.test(e.key)) return;
+        e.preventDefault();
+        if (!to) return;
+        select(to.name);
+        const button = document.querySelector(`[data-unit="${to.name}"]`);
+        if (button instanceof HTMLElement) button.focus();
+      });
+
+      /* ---- Machines ---- */
+
+      /** @type {Set<string>} */
+      const picked = new Set();
+      let sort = { by: "state", down: true };
+      let onlyAlerts = false;
+      const q = need("q", HTMLInputElement);
+      /** @param {Machine} m @param {string} by @returns {string | number} */
+      function sortValue(m, by) {
+        if (by === "state") {
+          const l = levelOf(m.name);
+          return l ? 3 - ORDER.indexOf(l) : 0;
+        }
+        if (by === "place") return m.rack + String(m.u).padStart(2, "0");
+        if (by === "cpu" || by === "mem" || by === "disk" || by === "up") return m[by];
+        return by === "role" ? m.role : m.name;
+      }
+      function shown() {
+        const text = q.value.trim().toLowerCase();
+        return machines
+          .filter(
+            (m) =>
+              (!onlyAlerts || levelOf(m.name)) && (m.name + " " + m.role + " " + m.ip).toLowerCase().includes(text),
+          )
+          .sort((a, b) => {
+            const [x, y] = [sortValue(a, sort.by), sortValue(b, sort.by)];
+            const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y));
+            return (sort.down ? -order : order) || a.name.localeCompare(b.name);
+          });
+      }
+      function renderMachines() {
+        const list = shown();
+        for (const th of document.querySelectorAll("#mtable th[data-col]")) {
+          if (th.getAttribute("data-col") === sort.by)
+            th.setAttribute("aria-sort", sort.down ? "descending" : "ascending");
+          else th.removeAttribute("aria-sort");
+        }
+        need("mbody", HTMLElement).replaceChildren(
+          ...list.map((m) => {
+            const level = levelOf(m.name);
+            const box = h("input", {
+              type: "checkbox",
+              "aria-label": "Select " + m.name,
+              "data-key": "pick-" + m.name,
+              checked: picked.has(m.name),
+              onchange: () => {
+                if (!picked.delete(m.name)) picked.add(m.name);
+                keepFocus(renderMachines);
+              },
+            });
+            /** @param {number} v @param {string} css */
+            const cell = (v, css) => h("td", { class: "n " + css }, pct(v));
+            return h(
+              "tr",
+              { "aria-selected": String(picked.has(m.name)) },
+              h("td", null, box),
+              h(
+                "th",
+                { scope: "row" },
+                h(
+                  "button",
+                  {
+                    class: "link mono",
+                    type: "button",
+                    "data-key": "open-" + m.name,
+                    title: "Show in rack",
+                    onclick: () => {
+                      select(m.name);
+                      go("overview");
+                      need("insp", HTMLElement).focus();
+                      need("insp", HTMLElement).scrollIntoView({ block: "nearest" });
+                    },
+                  },
+                  m.name,
+                ),
+              ),
+              h("td", { class: "xs" }, m.role),
+              h("td", { class: "xs num" }, m.rack + m.u),
+              cell(m.cpu, ""),
+              cell(m.mem, "xs"),
+              cell(m.disk, "xs"),
+              h("td", { class: "n xs" }, m.up ? m.up + " d" : "Now"),
+              h(
+                "td",
+                null,
+                m.restarting
+                  ? h("span", { class: "st" }, icon("run"), "Restarting")
+                  : level
+                    ? status(LEVELS[level], level)
+                    : h("span", { class: "muted" }, "Healthy"),
+              ),
+            );
+          }),
+        );
+        need("mtable", HTMLTableElement).hidden = !list.length;
+        need("mempty", HTMLElement).replaceChildren(
+          ...(list.length
+            ? []
+            : [
+                h(
+                  "div",
+                  { class: "empty" },
+                  icon("find"),
+                  h("h2", null, q.value ? "No machine matches “" + q.value.trim() + "”" : "No machines have alerts"),
+                  h("p", null, q.value ? "Search looks at name, role and address." : "Every machine is healthy."),
+                  h(
+                    "button",
+                    {
+                      class: "btn",
+                      type: "button",
+                      onclick: () => {
+                        q.value = "";
+                        onlyAlerts = false;
+                        press("mfilter", "all");
+                        renderMachines();
+                        q.focus();
+                      },
+                    },
+                    "Show all machines",
+                  ),
+                ),
+              ]),
+        );
+        need("mcount", HTMLElement).textContent = picked.size
+          ? picked.size + " selected"
+          : list.length === machines.length
+            ? plural(list.length, "machine")
+            : list.length + " of " + plural(machines.length, "machine");
+        const all = need("all", HTMLInputElement);
+        const on = list.filter((m) => picked.has(m.name)).length;
+        all.checked = on > 0 && on === list.length;
+        all.indeterminate = on > 0 && on < list.length;
+        const bulk = need("bulk", HTMLButtonElement);
+        bulk.hidden = !picked.size;
+        const label = bulk.querySelector("span");
+        if (label) label.textContent = "Restart " + picked.size;
+      }
+      q.addEventListener("input", () => {
+        picked.clear();
+        renderMachines();
+      });
+      need("all", HTMLInputElement).addEventListener("change", (e) => {
+        const on = e.target instanceof HTMLInputElement && e.target.checked;
+        for (const m of shown())
+          if (on) picked.add(m.name);
+          else picked.delete(m.name);
+        renderMachines();
+      });
+      need("bulk", HTMLButtonElement).addEventListener("click", () => askRestart([...picked]));
+      for (const th of document.querySelectorAll("#mtable th[data-col]"))
+        th.querySelector("button")?.addEventListener("click", () => {
+          const by = th.getAttribute("data-col") ?? "name";
+          // Numbers and state start with the highest, names with A
+          sort = { by, down: sort.by === by ? !sort.down : !["name", "role", "place"].includes(by) };
+          renderMachines();
+        });
+
+      /** @param {string} id @param {string} value */
+      function press(id, value) {
+        for (const b of need(id, HTMLElement).querySelectorAll("button"))
+          b.setAttribute("aria-pressed", String(b.dataset.v === value));
+      }
+      /** @param {string} id @param {(value: string) => void} change */
+      function segmented(id, change) {
+        need(id, HTMLElement).addEventListener("click", (e) => {
+          const value = e.target instanceof HTMLButtonElement ? e.target.dataset.v : undefined;
+          if (!value) return;
+          press(id, value);
+          change(value);
+        });
+      }
+      segmented("mfilter", (v) => {
+        onlyAlerts = v === "alert";
+        picked.clear();
+        renderMachines();
+      });
+
+      /* ---- Alerts ---- */
+
+      let showDone = false;
+      segmented("afilter", (v) => {
+        showDone = v === "done";
+        renderAlerts();
+      });
+      function renderAlerts() {
+        const list = need("alist", HTMLElement);
+        /** @param {string} name */
+        const where = (name) =>
+          h(
+            "button",
+            {
+              class: "link mono",
+              type: "button",
+              onclick: () => {
+                select(name);
+                go("overview");
+              },
+            },
+            name,
+          );
+        if (showDone) {
+          list.replaceChildren(
+            ...state.resolved.map((r) =>
+              h(
+                "div",
+                { class: "alert good" },
+                h("div", { class: "badge" }, icon("good")),
+                h(
+                  "div",
+                  null,
+                  h("h2", null, r.title),
+                  h(
+                    "div",
+                    { class: "meta" },
+                    where(r.machine),
+                    h("span", { class: "num" }, "Resolved " + clock.format(r.at)),
+                  ),
+                ),
+              ),
+            ),
+          );
+          return;
+        }
+        const open = openAlerts();
+        list.replaceChildren(
+          ...(open.length
+            ? open.map((a) =>
+                h(
+                  "article",
+                  { class: "alert " + a.severity },
+                  h("div", { class: "badge" }, icon(a.severity)),
+                  h(
+                    "div",
+                    null,
+                    h("h2", null, a.title),
+                    h("p", null, a.detail),
+                    h(
+                      "div",
+                      { class: "meta" },
+                      status(LEVELS[a.severity], a.severity),
+                      where(a.machine),
+                      h("span", { class: "num" }, "Open for " + age(a.since)),
+                    ),
+                  ),
+                  buttons(a, "alert-" + a.id),
+                ),
+              )
+            : [
+                h(
+                  "div",
+                  { class: "empty good" },
+                  icon("good"),
+                  h("h2", null, "No open alerts"),
+                  h("p", null, "New ones appear here, most urgent first."),
+                ),
+              ]),
+        );
+      }
+
+      /* ---- Settings ---- */
+
+      const f = {
+        pool: need("pool", HTMLInputElement),
+        cert: need("cert", HTMLInputElement),
+        mail: need("mail", HTMLInputElement),
+        quiet: need("quiet", HTMLInputElement),
+        keep: need("keep", HTMLSelectElement),
+      };
+      function fillForm() {
+        const s = state.settings;
+        f.pool.value = String(s.pool);
+        f.cert.value = String(s.cert);
+        f.mail.value = s.mail;
+        f.quiet.checked = s.quiet;
+        f.keep.value = s.keep;
+        for (const key of /** @type {const} */ (["pool", "cert", "mail"])) fault(key, "");
+        checkDirty();
+      }
+      /** @returns {Settings} */
+      const readForm = () => ({
+        pool: Number(f.pool.value),
+        cert: Number(f.cert.value),
+        mail: f.mail.value.trim(),
+        quiet: f.quiet.checked,
+        keep: f.keep.value,
+      });
+      /** @param {"pool" | "cert" | "mail"} key @param {string} message */
+      function fault(key, message) {
+        f[key].setAttribute("aria-invalid", String(!!message));
+        need(key + "E", HTMLElement).replaceChildren(...(message ? [icon("high"), message] : []));
+      }
+      /** @param {"pool" | "cert" | "mail"} key */
+      function check(key) {
+        const v = f[key].value.trim();
+        const n = Number(v);
+        /** @param {number} low @param {number} high */
+        const outside = (low, high) => v === "" || !Number.isInteger(n) || n < low || n > high;
+        const message =
+          key === "pool"
+            ? outside(50, 99)
+              ? "Enter a whole number from 50 to 99."
+              : ""
+            : key === "cert"
+              ? outside(1, 60)
+                ? "Enter a whole number from 1 to 60."
+                : ""
+              : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+                ? ""
+                : "Enter an address like ops@example.com.";
+        fault(key, message);
+        return !message;
+      }
+      function checkDirty() {
+        const now = readForm();
+        const n = /** @type {(keyof Settings)[]} */ (["pool", "cert", "mail", "quiet", "keep"]).filter(
+          (k) => now[k] !== state.settings[k],
+        ).length;
+        need("savebar", HTMLElement).hidden = !n;
+        need("dirty", HTMLElement).textContent = n ? plural(n, "unsaved change") : "";
+      }
+      const form = need("form", HTMLFormElement);
+      form.addEventListener("input", checkDirty);
+      for (const key of /** @type {const} */ (["pool", "cert", "mail"])) {
+        f[key].addEventListener("blur", () => check(key));
+        f[key].addEventListener("input", () => {
+          if (f[key].getAttribute("aria-invalid") === "true") check(key);
+        });
+      }
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const bad = /** @type {const} */ (["pool", "cert", "mail"]).filter((key) => !check(key));
+        if (bad[0]) return f[bad[0]].focus();
+        const save = need("saveBtn", HTMLButtonElement);
+        if (save.getAttribute("aria-busy") === "true") return;
+        const next = readForm();
+        const before = openAlerts().length;
+        save.setAttribute("aria-busy", "true");
+        save.textContent = "Saving…";
+        setTimeout(() => {
+          save.removeAttribute("aria-busy");
+          save.textContent = "Save changes";
+          state.settings = next;
+          render();
+          checkDirty();
+          const change = openAlerts().length - before;
+          toast(
+            "Settings saved." +
+              (change > 0
+                ? " That opened " + plural(change, "alert") + "."
+                : change < 0
+                  ? " That cleared " + plural(-change, "alert") + "."
+                  : ""),
+          );
+          need("v-settings", HTMLElement).querySelector("h1")?.focus();
+        }, 700);
+      });
+      need("discard", HTMLButtonElement).addEventListener("click", () => {
+        fillForm();
+        need("v-settings", HTMLElement).querySelector("h1")?.focus();
+      });
+      window.addEventListener("beforeunload", (e) => {
+        if (!need("savebar", HTMLElement).hidden) e.preventDefault();
+      });
+
+      /* ---- Parts ---- */
+
+      segmented("pstate", renderPart);
+      /** @param {string} which */
+      function renderPart(which) {
+        const rows = [
+          ["db-primary", 58, 74],
+          ["cache-01", 22, 71],
+          ["queue-01", 19, 33],
+        ];
+        const table = h(
+          "table",
+          { "aria-busy": which === "loading" ? "true" : undefined },
+          h(
+            "thead",
+            null,
+            h(
+              "tr",
+              null,
+              h("th", { scope: "col" }, "Machine"),
+              h("th", { scope: "col", class: "n" }, "CPU"),
+              h("th", { scope: "col", class: "n" }, "Memory"),
+            ),
+          ),
+          h(
+            "tbody",
+            null,
+            ...rows.map(([name, cpu, mem]) =>
+              which === "loading"
+                ? h(
+                    "tr",
+                    null,
+                    ...[120, 34, 34].map((w, i) =>
+                      h(
+                        "td",
+                        null,
+                        h("span", { class: "bone", style: `width: ${w}px;${i ? "margin-left: auto" : ""}` }),
+                      ),
+                    ),
+                  )
+                : h(
+                    "tr",
+                    null,
+                    h("td", { class: "mono" }, String(name)),
+                    h("td", { class: "n" }, pct(Number(cpu))),
+                    h("td", { class: "n" }, pct(Number(mem))),
+                  ),
+            ),
+          ),
+        );
+        const again = () =>
+          h(
+            "button",
+            {
+              class: "btn",
+              type: "button",
+              onclick: () => {
+                press("pstate", "loading");
+                renderPart("loading");
+                setTimeout(() => {
+                  press("pstate", "ready");
+                  renderPart("ready");
+                }, 1200);
+              },
+            },
+            icon("run"),
+            "Try again",
+          );
+        need("pbox", HTMLElement).replaceChildren(
+          ...(which === "empty"
+            ? [
+                h(
+                  "div",
+                  { class: "empty" },
+                  icon("rack"),
+                  h("h2", null, "No machines yet"),
+                  h("p", null, "Install the agent on a machine and it appears here within a minute."),
+                ),
+              ]
+            : which === "error"
+              ? [
+                  h(
+                    "div",
+                    { class: "empty high" },
+                    icon("high"),
+                    h("h2", null, "Can’t load machines"),
+                    h("p", null, "The server didn’t answer. Your machines are not affected."),
+                    again(),
+                  ),
+                ]
+              : which === "stale"
+                ? [
+                    h(
+                      "div",
+                      { class: "note medium" },
+                      icon("medium"),
+                      "Not updated since 14:20. These are the last readings.",
+                      again(),
+                    ),
+                    table,
+                  ]
+                : which === "loading"
+                  ? [h("span", { class: "sr", role: "status" }, "Loading machines"), table]
+                  : [table]),
+        );
+      }
+      need("swatches", HTMLElement).append(
+        ...[
+          ["sky", "Actions, focus"],
+          ["rose", "High"],
+          ["amber", "Medium"],
+          ["green", "Good"],
+          ["teal", "Readings"],
+          ["bg1", "Wells"],
+          ["bg2", "Panels"],
+          ["bg3", "Raised"],
+        ].map(([token, use]) =>
+          h(
+            "span",
+            { class: "sw" },
+            h("i", { style: `background: var(--${token})` }),
+            h("span", null, h("span", { class: "mono" }, token ?? ""), h("br"), use ?? ""),
+          ),
+        ),
+      );
+
+      /* ---- Confirm, toast ---- */
+
+      const box = need("confirm", HTMLDialogElement);
+      let onYes = () => {};
+      /** @param {string} title @param {string} body @param {string} label @param {() => void} run */
+      function confirm(title, body, label, run) {
+        need("cT", HTMLElement).textContent = title;
+        need("cB", HTMLElement).textContent = body;
+        const yes = need("cYes", HTMLButtonElement);
+        yes.textContent = label;
+        yes.className = "btn btn-danger";
+        onYes = run;
+        box.showModal();
+        need("cNo", HTMLButtonElement).focus();
+      }
+      need("cNo", HTMLButtonElement).addEventListener("click", () => box.close());
+      need("cYes", HTMLButtonElement).addEventListener("click", () => {
+        box.close();
+        onYes();
+      });
+      let toastTimer = 0;
+      /** @param {string} text @param {string} [label] @param {() => void} [undo] */
+      function toast(text, label, undo) {
+        const el = need("toast", HTMLElement);
+        clearTimeout(toastTimer);
+        el.replaceChildren(h("span", null, text));
+        if (label && undo)
+          el.append(
+            h(
+              "button",
+              {
+                class: "link",
+                type: "button",
+                onclick: () => {
+                  el.replaceChildren();
+                  undo();
+                },
+              },
+              label,
+            ),
+          );
+        toastTimer = setTimeout(() => el.replaceChildren(), 8000);
+      }
+
+      /* ---- Find or run ---- */
+
+      const palette = need("palette", HTMLDialogElement);
+      const pq = need("pq", HTMLInputElement);
+      /** @type {{ label: string, hint: string, icon: string, run: () => void }[]} */
+      let hits = [];
+      let hit = 0;
+      function commands() {
+        return [
+          ...openAlerts().flatMap((a) =>
+            a.action && !a.action.busy
+              ? [{ label: a.action.label, hint: a.machine, icon: a.severity, run: a.action.run }]
+              : [],
+          ),
+          ...[
+            ["overview", "rack"],
+            ["machines", "list"],
+            ["alerts", "bell"],
+            ["settings", "set"],
+            ["parts", "parts"],
+          ].map(([v = "", i = ""]) => ({
+            label: v.charAt(0).toUpperCase() + v.slice(1),
+            hint: "Page",
+            icon: i,
+            run: () => go(v),
+          })),
+          { label: "Switch between light and dark", hint: "Command", icon: "sun", run: switchTheme },
+          ...machines.map((m) => ({
+            label: m.name,
+            hint: m.role + ", rack " + m.rack,
+            icon: "rack",
+            run: () => {
+              select(m.name, true);
+              go("overview");
+            },
+          })),
+        ];
+      }
+      function renderPalette() {
+        const text = pq.value.trim().toLowerCase();
+        hits = commands().filter((c) => (c.label + " " + c.hint).toLowerCase().includes(text));
+        hit = Math.max(0, Math.min(hit, hits.length - 1));
+        need("plist", HTMLElement).replaceChildren(
+          ...hits.map((c, i) =>
+            h(
+              "li",
+              {
+                role: "option",
+                id: "opt-" + i,
+                "aria-selected": String(i === hit),
+                onclick: () => runHit(i),
+                onpointermove: () => {
+                  if (hit !== i) {
+                    hit = i;
+                    mark();
+                  }
+                },
+              },
+              icon(c.icon),
+              h("span", null, c.label),
+              h("small", null, c.hint),
+            ),
+          ),
+        );
+        need("pnone", HTMLElement).hidden = hits.length > 0;
+        mark();
+      }
+      function mark() {
+        need("plist", HTMLElement)
+          .querySelectorAll("li")
+          .forEach((li, i) => li.setAttribute("aria-selected", String(i === hit)));
+        if (hits.length) pq.setAttribute("aria-activedescendant", "opt-" + hit);
+        else pq.removeAttribute("aria-activedescendant");
+      }
+      /** @param {number} i */
+      function runHit(i) {
+        palette.close();
+        hits[i]?.run();
+      }
+      function openPalette() {
+        if (palette.open || box.open) return;
+        pq.value = "";
+        hit = 0;
+        renderPalette();
+        palette.showModal();
+        pq.focus();
+      }
+      pq.addEventListener("input", () => {
+        hit = 0;
+        renderPalette();
+      });
+      pq.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          runHit(hit);
+          return;
+        }
+        const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (!step || !hits.length) return;
+        e.preventDefault();
+        hit = (hit + step + hits.length) % hits.length;
+        mark();
+        document.getElementById("opt-" + hit)?.scrollIntoView({ block: "nearest" });
+      });
+      for (const d of [palette, box])
+        d.addEventListener("click", (e) => {
+          if (e.target === d) d.close();
+        });
+      need("find", HTMLButtonElement).addEventListener("click", openPalette);
+      need("findKey", HTMLElement).textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ K" : "Ctrl K";
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openPalette();
+          return;
+        }
+        const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+        if (e.key === "/" && !typing && !box.open && !palette.open) {
+          e.preventDefault();
+          go("machines");
+          q.focus();
+        }
+      });
+
+      /* ---- Theme, pages ---- */
+
+      const root = document.documentElement;
+      function showTheme() {
+        const dark = root.getAttribute("data-theme") !== "light";
+        const b = need("theme", HTMLButtonElement);
+        b.replaceChildren(icon(dark ? "sun" : "moon"));
+        b.setAttribute("aria-label", dark ? "Switch to light" : "Switch to dark");
+      }
+      function switchTheme() {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        showTheme();
+        try {
+          localStorage.setItem("cyberdeck-theme", next);
+        } catch {
+          /* storage is blocked: the choice lasts until reload */
+        }
+      }
+      need("theme", HTMLButtonElement).addEventListener("click", switchTheme);
+
+      const VIEWS = ["overview", "machines", "alerts", "settings", "parts"];
+      /** @param {string} view */
+      function go(view) {
+        if (location.hash === "#" + view) show();
+        else location.hash = view;
+      }
+      let current = "";
+      function show() {
+        const hash = location.hash.slice(1);
+        const view = VIEWS.includes(hash) ? hash : current || "overview";
+        const moved = current !== "" && current !== view;
+        current = view;
+        for (const v of VIEWS) need("v-" + v, HTMLElement).hidden = v !== view;
+        for (const a of need("nav", HTMLElement).querySelectorAll("a")) {
+          if (a.getAttribute("href") === "#" + view) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        }
+        if (!moved) return;
+        scrollTo(0, 0);
+        need("v-" + view, HTMLElement)
+          .querySelector("h1")
+          ?.focus({ preventScroll: true });
+      }
+      addEventListener("hashchange", show);
+
+      /** Redraw, then put focus back on the control that had it. @param {() => void} draw */
+      function keepFocus(draw) {
+        const active = document.activeElement;
+        const key = active instanceof HTMLElement ? active.dataset.key : undefined;
+        draw();
+        if (!key || document.activeElement !== document.body) return;
+        const again = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+        if (again instanceof HTMLElement) again.focus({ preventScroll: true });
+        else
+          need("v-" + current, HTMLElement)
+            .querySelector("h1")
+            ?.focus({ preventScroll: true });
+      }
+      function render() {
+        keepFocus(() => {
+          renderLead();
+          renderRacks();
+          renderInspector();
+          renderMachines();
+          renderAlerts();
+        });
+        const n = openAlerts().length;
+        const count = need("count", HTMLElement);
+        count.hidden = !n;
+        count.replaceChildren(String(n), h("span", { class: "sr" }, " open"));
+      }
+      need("stamp", HTMLElement).textContent = "Updated " + clock.format(NOW);
+      showTheme();
+      fillForm();
+      renderPart("ready");
+      render();
+      show();
+    </script>
+  </body>
 </html>
