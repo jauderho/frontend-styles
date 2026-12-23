@@ -4,7 +4,7 @@
 >
 > **How to use.** Read the whole file before writing UI code. Treat the token block in §3 as the single source of truth for color, type, and surface values. Reference tokens by CSS variable name — never invent a color. The governing mental model is a **machined instrument panel**: every pixel is a function, a label, a control, or a lit display. When in doubt, add a label and remove a radius.
 >
-> **Provenance.** This language originated in `catfu/index.html` — the cobalt *cm‑1 field sampler* landing page. The blue accent palette is sampled pixel‑for‑pixel from a real device (`media/tm_4_sampler_1.jpeg.avif`); the structural rules derive from `cassette-futurism-design-language.md`. The shipped page is the reference implementation — when this document and the code disagree, flag it; don't silently pick one.
+> **Provenance.** This language originated in `catfu/index.html` — the cobalt _cm‑1 field sampler_ landing page. The blue accent palette is sampled pixel‑for‑pixel from a real device (`media/tm_4_sampler_1.jpeg.avif`); the structural rules derive from `cassette-futurism-design-language.md`. The shipped page is the reference implementation — when this document and the code disagree, flag it; don't silently pick one.
 
 ---
 
@@ -12,7 +12,7 @@
 
 1. **Constraints are the aesthetic.** Every rule below replaces an arbitrary choice with a principled one traceable to a physical origin: no border‑radius because enclosures are machined, not molded round; no gradients because matte polycarbonate and phosphor screens have none; no eased motion because mechanical switches have no easing curve.
 2. **Function‑first density.** Instrument panels have no decorative whitespace — every millimeter is occupied by a control, a readout, or a silk‑screen label. Information density is a feature, not a problem to solve.
-3. **Blue is the signal.** One accent — cobalt blue, sampled from the device — carries action, selection, and "lit." Amber and green survive *only* as true CRT/LED semantics (record, peak, online). There is no second decorative hue.
+3. **Blue is the signal.** One accent — cobalt blue, sampled from the device — carries action, selection, and "lit." Amber and green survive _only_ as true CRT/LED semantics (record, peak, online). There is no second decorative hue.
 4. **Two material layers.** The **chassis** (page chrome) is matte and themeable; the **screens** (LCD, CRT, sequencer, readouts) are always dark and always lit. This split is the heart of catfu (§4) and is what makes light mode work.
 5. **Lowercase by default.** Hierarchy comes from layout, size, and weight — not grammar. The sole exception is the silk‑screened hardware label: 3–4 character UPPERCASE mono, like the engraving on a real control.
 6. **Dark‑first, light‑equal.** The default theme is the dark instrument panel. Light (a cream chassis) is a first‑class equal, never an afterthought. A hardware‑style toggle is mandatory.
@@ -21,8 +21,8 @@
 
 ## 1. Non‑negotiables (violating any of these is a failed task)
 
-- **Zero border‑radius on structure.** Containers, cards, buttons, inputs, panels, the chassis itself — all hard right angles. The *only* round elements are physical rotary controls (knobs) and indicator LEDs/dots, because those are round in the world.
-- **No box‑shadows for elevation, no gradients for fill.** Define zones with **1px hairline borders** in `--line` / `--line-2`. Depth on physical controls (knobs, pads, keycaps) is implied with inset/outset hairline bevels (`inset 0 1px 0 …`, `inset 0 -2px 0 …`), never a drop shadow. The *only* sanctioned gradients are the radial shading inside a rotary knob and an optional soft contact shadow under a rendered device. Screens may use flat dark fills only.
+- **Zero border‑radius on structure.** Containers, cards, buttons, inputs, panels, the chassis itself — all hard right angles. The _only_ round elements are physical rotary controls (knobs) and indicator LEDs/dots, because those are round in the world.
+- **No box‑shadows for elevation, no gradients for fill.** Define zones with **1px hairline borders** in `--line` / `--line-2`. Depth on physical controls (knobs, pads, keycaps) is implied with inset/outset hairline bevels (`inset 0 1px 0 …`, `inset 0 -2px 0 …`), never a drop shadow. The _only_ sanctioned gradients are the radial shading inside a rotary knob and an optional soft contact shadow under a rendered device. Screens may use flat dark fills only.
 - **Tokens only.** Every color comes from §3. No new hex outside the sanctioned screen‑internal constants (§4). No second accent hue.
 - **Fonts are fixed (§2):** Archivo / Archivo Expanded (display & nameplates), IBM Plex Mono (body, labels, readouts), Press Start 2P (pixel/LCD accent only). **Forbidden as primary faces:** Inter, Roboto, Arial, SF Pro, Geist, and — explicitly — **Space Grotesk** (an over‑used convergence default; do not reach for it).
 - **Lowercase body.** `text-transform: lowercase` at the body level. UPPERCASE is reserved for silk‑screen labels and 3–4‑char control captions (`rec`, `play`, `clr`, `snd`).
@@ -43,23 +43,23 @@ Body / labels / readouts / UI:          'IBM Plex Mono' (300/400/500/600)
 Pixel / LCD accent:                     'Press Start 2P'  (LCD tags & CRT titles only)
 ```
 
-Loaded via a single Google Fonts `<link>`. `IBM Plex Mono` at weight **300** is the spiritual match to a light narrow grotesque silk‑screen and is the *default body face* — set the whole page in it, lowercase.
+Loaded via a single Google Fonts `<link>`. `IBM Plex Mono` at weight **300** is the spiritual match to a light narrow grotesque silk‑screen and is the _default body face_ — set the whole page in it, lowercase.
 
-| Role | Face | Size | Weight | Notes |
-|---|---|---|---|---|
-| Hero designation (the device name) | Archivo Expanded | clamp(56px, 9vw, 128px) | 900 | lowercase, line‑height **0.86**, letter‑spacing −0.03em |
-| Section title (h2) | Archivo | clamp(22px, 3vw, 34px) | 700 | lowercase, −0.02em |
-| Sub‑headline / lede | Archivo | clamp(15px, 1.6vw, 19px) | 500 | the one place body copy leaves mono, for voice |
-| Module / card title (h3) | Archivo | 16–18px | 700 | lowercase, −0.01em |
-| Spec value / big readout | Archivo Expanded | 30–40px | 700 | `tabular-nums`, line‑height 1; unit suffix in mono |
-| Body / paragraph | IBM Plex Mono | 12–14px | 300–400 | lowercase, line‑height 1.4–1.55 |
-| **Silk‑screen label** (`.lbl`) | IBM Plex Mono | **9px** | 400 | **UPPERCASE**, letter‑spacing 0.14–0.16em, `--ink-dim`, `user-select:none` |
-| Readout / clock / meter value | IBM Plex Mono | 12–18px | 400 | `tabular-nums`, letter‑spacing 0.04–0.06em |
-| Control caption | IBM Plex Mono | 9–11px | 400 | UPPERCASE, 0.1em, 3–4 chars where possible |
-| LCD tag / CRT title | Press Start 2P | 6–8px | — | screen tokens only, with glow `text-shadow` |
-| Big section ordinal ("01") | Archivo Expanded | 13–40px | 800–900 | accent or ghosted outline (`-webkit-text-stroke`) |
+| Role                               | Face             | Size                     | Weight  | Notes                                                                      |
+| ---------------------------------- | ---------------- | ------------------------ | ------- | -------------------------------------------------------------------------- |
+| Hero designation (the device name) | Archivo Expanded | clamp(56px, 9vw, 128px)  | 900     | lowercase, line‑height **0.86**, letter‑spacing −0.03em                    |
+| Section title (h2)                 | Archivo          | clamp(22px, 3vw, 34px)   | 700     | lowercase, −0.02em                                                         |
+| Sub‑headline / lede                | Archivo          | clamp(15px, 1.6vw, 19px) | 500     | the one place body copy leaves mono, for voice                             |
+| Module / card title (h3)           | Archivo          | 16–18px                  | 700     | lowercase, −0.01em                                                         |
+| Spec value / big readout           | Archivo Expanded | 30–40px                  | 700     | `tabular-nums`, line‑height 1; unit suffix in mono                         |
+| Body / paragraph                   | IBM Plex Mono    | 12–14px                  | 300–400 | lowercase, line‑height 1.4–1.55                                            |
+| **Silk‑screen label** (`.lbl`)     | IBM Plex Mono    | **9px**                  | 400     | **UPPERCASE**, letter‑spacing 0.14–0.16em, `--ink-dim`, `user-select:none` |
+| Readout / clock / meter value      | IBM Plex Mono    | 12–18px                  | 400     | `tabular-nums`, letter‑spacing 0.04–0.06em                                 |
+| Control caption                    | IBM Plex Mono    | 9–11px                   | 400     | UPPERCASE, 0.1em, 3–4 chars where possible                                 |
+| LCD tag / CRT title                | Press Start 2P   | 6–8px                    | —       | screen tokens only, with glow `text-shadow`                                |
+| Big section ordinal ("01")         | Archivo Expanded | 13–40px                  | 800–900 | accent or ghosted outline (`-webkit-text-stroke`)                          |
 
-Archivo Expanded is reserved for *nameplate voice* (the hero device name, spec values, big ordinals). Everything operational — labels, readouts, controls, body — is IBM Plex Mono. Never set body paragraphs in Archivo Expanded; never set a readout in anything but mono.
+Archivo Expanded is reserved for _nameplate voice_ (the hero device name, spec values, big ordinals). Everything operational — labels, readouts, controls, body — is IBM Plex Mono. Never set body paragraphs in Archivo Expanded; never set a readout in anything but mono.
 
 ---
 
@@ -107,7 +107,7 @@ Defined once on `:root, html[data-theme="dark"]` and overridden on `html[data-th
 --grid 8px        --maxw 1320px
 ```
 
-**Why two blue tokens.** `--blue-bright` is page‑chrome text — it *darkens* in light mode (`#145ea6`) to stay ≥4.5:1 on cream. `--screen-blue` is for things inside the always‑dark screens and for lit LEDs — it must stay bright in *both* themes or indicators go muddy on cream. Never use `--blue-bright` inside a screen; never use `--screen-blue` for page body text.
+**Why two blue tokens.** `--blue-bright` is page‑chrome text — it _darkens_ in light mode (`#145ea6`) to stay ≥4.5:1 on cream. `--screen-blue` is for things inside the always‑dark screens and for lit LEDs — it must stay bright in _both_ themes or indicators go muddy on cream. Never use `--blue-bright` inside a screen; never use `--screen-blue` for page body text.
 
 ---
 
@@ -119,7 +119,7 @@ Every surface is either **chassis** or **screen**. This is what lets light mode 
 
 **Screen** (never themed): the LCD, the CRT diagnostics, the sequencer grid, and any inset readout. These keep fixed dark constants regardless of theme, because "pure black is reserved for display/screen elements only."
 
-Sanctioned screen‑internal constants (the *only* hex allowed outside §3):
+Sanctioned screen‑internal constants (the _only_ hex allowed outside §3):
 
 ```
 LCD            bg #06121f  border #0a3252   text --screen-blue (glow), amber peaks
@@ -152,7 +152,7 @@ When you build a new screen element, copy these constants — do **not** wire it
 - **Wordmark mark** — a solid `--blue` square with a `--chrome`‑colored inset cutout (`::after`, `inset:4px`). Hard‑edged, geometric.
 - **Button (`.btn`)** — `--panel-2` fill, 1px `--line-2`, **radius 0**, `transition:none` (snap). Caption 11px UPPERCASE, 0.1em tracking. Grouped buttons share an edge (`border-left:none` on the joint). `.primary` = `--blue` fill + `--cta-ink`; `:hover` → `--blue-bright`; `:active` → `translateY(1px)` (a physical press).
 - **Tiny button (`.tinybtn`)** — 9px UPPERCASE module control (play/clr/rnd/snd, ±). `.on` state = `--blue` fill + `--cta-ink`.
-- **Knob** — circular, radial‑shaded `--blue-core` body with hairline bevels and a `--screen-blue`/white indicator line; the *whole knob* is `rotate(var(--rot))` so the indicator tracks position. The one place a radial gradient and a circle are allowed.
+- **Knob** — circular, radial‑shaded `--blue-core` body with hairline bevels and a `--screen-blue`/white indicator line; the _whole knob_ is `rotate(var(--rot))` so the indicator tracks position. The one place a radial gradient and a circle are allowed.
 - **Fader** — narrow dark track (`#0c2438`) with a rectangular bevelled cap; `ns-resize` cursor; cap position is a `top:%`.
 - **VU meter** — segmented, never a continuous bar. Discrete `.seg` cells: low = `--green`, mid = `--screen-blue`, peak = `--amber`; unlit = dark. Gap 2px.
 - **Silk‑screen label (`.lbl`)** — see §2; the universal annotation. `.dim` variant uses `--ink-faint`. On a screen, use the fixed screen grays instead.
@@ -173,13 +173,14 @@ Every catfu landing surface leads with **one instrument rendered entirely in CSS
 ```
 
 Rules:
+
 - The chassis is `--blue-core` in **both** themes (it pops on dark and on cream).
 - Controls are real components from §6 (pads, knobs, fader, VU, LCD), not images.
 - Tiny on‑device legends use a fixed light‑blue (`#bcd9f5`) at 7px UPPERCASE — silk‑screen on a blue body, not `--ink`.
 - The device sits on a `device-stage` with a single soft blurred contact shadow (the one sanctioned shadow).
 - Below 560px the device drops its right block and grille rather than scaling to mush.
 
-Pair the device with: a `kicker` row of bordered tag chips (model · class · revision), the Archivo Expanded **designation**, an Archivo lede, a snap CTA row, and a hairline `hstats` strip of four headline readouts. This is the catfu analog of a hero — the instrument *is* the hero.
+Pair the device with: a `kicker` row of bordered tag chips (model · class · revision), the Archivo Expanded **designation**, an Archivo lede, a snap CTA row, and a hairline `hstats` strip of four headline readouts. This is the catfu analog of a hero — the instrument _is_ the hero.
 
 ---
 
@@ -222,15 +223,15 @@ Animation is **mechanical, not biological** — a relay clicking, a switch toggl
 
 Apple HIG favors high contrast and clear legibility; catfu's dense small labels make this load‑bearing. The `--ink-dim` / `--ink-faint` tokens in §3 are tuned so **all small text clears WCAG AA (≥4.5:1)**. Measured against the shipped page:
 
-| Element | Size | Dark | Light |
-|---|---|---|---|
-| body / lede | 14–19px | 8.7:1 | 6.2:1 |
-| feature copy | 12px | 8.7:1 | 6.2:1 |
-| spec description | 10px | 5.8:1 | 5.1:1 |
-| section meta / labels | 9px | 5.8:1 | 5.1:1 |
-| legal fine print | 9px | 6.0:1 | 5.5:1 |
-| CRT phosphor (screen) | 11px | 7.0:1 | 7.0:1 |
-| sequencer row name (screen) | 9px | 6.9:1 | 6.9:1 |
+| Element                     | Size    | Dark  | Light |
+| --------------------------- | ------- | ----- | ----- |
+| body / lede                 | 14–19px | 8.7:1 | 6.2:1 |
+| feature copy                | 12px    | 8.7:1 | 6.2:1 |
+| spec description            | 10px    | 5.8:1 | 5.1:1 |
+| section meta / labels       | 9px     | 5.8:1 | 5.1:1 |
+| legal fine print            | 9px     | 6.0:1 | 5.5:1 |
+| CRT phosphor (screen)       | 11px    | 7.0:1 | 7.0:1 |
+| sequencer row name (screen) | 9px     | 6.9:1 | 6.9:1 |
 
 Rules of thumb: never drop `--ink-faint` below the §3 values "to look more subtle"; screen text uses the fixed bright screen tokens (so it stays high‑contrast in both themes); a lit LED/indicator must glow in both themes (use `--screen-blue` / `--amber` / `--green`, never the theming `--blue-bright`). Verify ratios with bounding‑rect color math, not by eye.
 
@@ -273,13 +274,13 @@ Rules of thumb: never drop `--ink-faint` below the §3 values "to look more subt
 
 ## 14. Where things live
 
-| Concern | Home in `index.html` |
-|---|---|
-| Token definitions | `:root, html[data-theme="dark"]` and `html[data-theme="light"]` blocks at the top of `<style>` |
-| Screen constants | inline in `.lcd`, `.crt`, `.seq`, `.bpm .display` rules (§4) |
-| Pre‑paint theme set | inline `<script>` immediately after `<title>` |
-| Toggle behavior | `.tog` CSS in the status‑bar section + the toggle `<script>` |
-| Instrument logic | per‑module IIFEs at the bottom: LCD canvas, VU, fader, CRT, 16‑step sequencer, clock, scroll‑spy |
-| Accent provenance | sampled from `media/tm_4_sampler_1.jpeg.avif`; structural rules from `cassette-futurism-design-language.md` |
+| Concern             | Home in `index.html`                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Token definitions   | `:root, html[data-theme="dark"]` and `html[data-theme="light"]` blocks at the top of `<style>`              |
+| Screen constants    | inline in `.lcd`, `.crt`, `.seq`, `.bpm .display` rules (§4)                                                |
+| Pre‑paint theme set | inline `<script>` immediately after `<title>`                                                               |
+| Toggle behavior     | `.tog` CSS in the status‑bar section + the toggle `<script>`                                                |
+| Instrument logic    | per‑module IIFEs at the bottom: LCD canvas, VU, fader, CRT, 16‑step sequencer, clock, scroll‑spy            |
+| Accent provenance   | sampled from `media/tm_4_sampler_1.jpeg.avif`; structural rules from `cassette-futurism-design-language.md` |
 
 Preview for visual checks: `.claude/launch.json` serves the page (the repo uses a static server on port 8731). When this contract and `index.html` disagree, fix the contract or the code deliberately — never let them drift.

@@ -46,16 +46,16 @@ Clarifying questions come **before** implementation, not after mistakes.
 
 ## General Standards
 
-| Concern | Rule |
-|---|---|
-| **Security** | Apply coding and security best practices throughout. Least privilege always. |
-| **Privilege escalation** | Only `sudo` when strictly required. Never by default. |
-| **Dryrun** | Implement `--dryrun` on any script with side effects (writes, deletes, API calls). |
-| **Verbose** | Implement `--verbose` / `-v` on any non-trivial script. Silent by default; verbose emits step-level progress and key variable state. |
-| **Typing** | Use the strongest static typing the language supports. No untyped escape hatches. |
-| **Testing** | Test extensively. Cover edge cases, error paths, and boundary conditions. |
-| **Script headers** | Every script opens with a comment block: intended usage + all CLI switches documented. |
-| **Commits** | Sign commits (`git commit -S -s`). One logical change per commit. Imperative present tense. |
+| Concern                  | Rule                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Security**             | Apply coding and security best practices throughout. Least privilege always.                                                         |
+| **Privilege escalation** | Only `sudo` when strictly required. Never by default.                                                                                |
+| **Dryrun**               | Implement `--dryrun` on any script with side effects (writes, deletes, API calls).                                                   |
+| **Verbose**              | Implement `--verbose` / `-v` on any non-trivial script. Silent by default; verbose emits step-level progress and key variable state. |
+| **Typing**               | Use the strongest static typing the language supports. No untyped escape hatches.                                                    |
+| **Testing**              | Test extensively. Cover edge cases, error paths, and boundary conditions.                                                            |
+| **Script headers**       | Every script opens with a comment block: intended usage + all CLI switches documented.                                               |
+| **Commits**              | Sign commits (`git commit -S -s`). One logical change per commit. Imperative present tense.                                          |
 
 ---
 
@@ -64,17 +64,17 @@ Clarifying questions come **before** implementation, not after mistakes.
 Prefer these over their slower/legacy equivalents when assisting with agentic
 coding in this repo:
 
-| Tool | Use for |
-|---|---|
-| **`bat`** | Viewing files with syntax highlighting + line numbers (a `cat` replacement). |
-| **`biome`** | Linting and formatting JS/TS/JSX/TSX. Fast; the canonical formatter/linter here. |
-| **`rg`** | Ripgrep — fast recursive text/code search. Default over `grep`/`find`. |
-| **`sg`** | ast-grep — structural (AST-aware) search and rewrite. Use for syntax-aware refactors that `rg` can't express safely. |
-| **`ty`** | Astral's fast Python type checker. |
-| **`ruff`** | Python linting + formatting. |
-| **`rtk`** | Rust Token Killer — token-optimized CLI proxy for dev operations (transparent via hook). |
-| **`uv`** | Python package + standalone-script manager (PEP 723). The only Python package manager — never `pip`. |
-| **`gh`** | GitHub CLI — PRs, issues, releases, API access. |
+| Tool        | Use for                                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| **`bat`**   | Viewing files with syntax highlighting + line numbers (a `cat` replacement).                                         |
+| **`biome`** | Linting and formatting JS/TS/JSX/TSX. Fast; the canonical formatter/linter here.                                     |
+| **`rg`**    | Ripgrep — fast recursive text/code search. Default over `grep`/`find`.                                               |
+| **`sg`**    | ast-grep — structural (AST-aware) search and rewrite. Use for syntax-aware refactors that `rg` can't express safely. |
+| **`ty`**    | Astral's fast Python type checker.                                                                                   |
+| **`ruff`**  | Python linting + formatting.                                                                                         |
+| **`rtk`**   | Rust Token Killer — token-optimized CLI proxy for dev operations (transparent via hook).                             |
+| **`uv`**    | Python package + standalone-script manager (PEP 723). The only Python package manager — never `pip`.                 |
+| **`gh`**    | GitHub CLI — PRs, issues, releases, API access.                                                                      |
 
 ---
 

@@ -5,7 +5,7 @@
 > Anything still in angle brackets when you ship is an unfinished contract.
 > Delete this banner once the file is filled in.
 
-> **Purpose.** This is the *binding* design contract for the **‹STYLE NAME›** visual
+> **Purpose.** This is the _binding_ design contract for the **‹STYLE NAME›** visual
 > language. You (the implementing model — Claude, Codex, Gemini, or otherwise) did **not**
 > author this visual direction; it is fixed here. Your job is to produce UI that looks as
 > if it came from a single, opinionated senior designer. Do not improvise the aesthetic.
@@ -14,15 +14,16 @@
 > log it (§16).
 >
 > **How to use (read in this order).**
-> 1. Read the *entire* file before writing or changing any UI code. Contracts are cheap to
+>
+> 1. Read the _entire_ file before writing or changing any UI code. Contracts are cheap to
 >    read and expensive to violate.
 > 2. Treat the token block in §4 as the **single source of truth** for color, type, and
->    surface values. Reference tokens *by name*; never invent a raw hex/px in a component.
+>    surface values. Reference tokens _by name_; never invent a raw hex/px in a component.
 > 3. When two options are equally valid, choose the more **restrained** one.
 > 4. End every UI task by running the **Compliance Checklist** (§15) against your own
 >    output — verify by measurement (computed contrast, bounding rects), not by eyeballing.
-> 5. Where this contract and the repo `AGENTS.md` disagree on a *visual* matter, **this
->    contract wins** (per the repo's own rule). Where they disagree on *engineering*
+> 5. Where this contract and the repo `AGENTS.md` disagree on a _visual_ matter, **this
+>    contract wins** (per the repo's own rule). Where they disagree on _engineering_
 >    practice, `AGENTS.md` wins.
 >
 > **Provenance & reference implementation.** The canonical realization of this contract is
@@ -34,7 +35,7 @@
 
 ## 0. The Brief — fill this in first
 
-> A contract without a concept is just a stylesheet. State the *idea* in plain language so
+> A contract without a concept is just a stylesheet. State the _idea_ in plain language so
 > any model can recover the intent even if it forgets a token. Keep it tight.
 
 - **Concept (one sentence):** ‹e.g. "a deep-space instrument panel," "an heirloom ledger,"
@@ -64,15 +65,15 @@
    borders, drop shadows, or color. Defer to the user's content; the chrome recedes.
 3. **One accent, rationed.** A single accent hue, used sparingly (≤ ~10% of surface area),
    marks and guides. It never fills large regions. Meaning-colors (good/bad/warn) are
-   *separate* and used only for meaning, never decoration.
+   _separate_ and used only for meaning, never decoration.
 4. **Tufte governs the data; Apple HIG governs the chrome.** Maximize data-ink, label
    directly, keep grids quiet (§10). Generous hit targets, content-first hierarchy,
    honest feedback (§11).
 5. **Lead with the answer.** Every results view opens with the one number/statement the
    user came for (§8). Detail supports it; it never substitutes for it.
 
-> Sanity test before shipping any screen: *"Would a senior designer call this
-> overcomplicated?"* If yes, simplify. *"Would Tufte call this chartjunk?"* If yes, cut it.
+> Sanity test before shipping any screen: _"Would a senior designer call this
+> overcomplicated?"_ If yes, simplify. _"Would Tufte call this chartjunk?"_ If yes, cut it.
 
 ---
 
@@ -85,14 +86,14 @@
   no off-scale pixel value, no second accent hue, no unsanctioned gradient in a component.
 - **One accent.** ‹name it once it's chosen.› Meaning-colors (good/danger/warn) are
   reserved for meaning. The accent is never used to color a value that carries no meaning.
-- **Fonts are fixed** (§3). ‹List the chosen families.› **Forbidden as *primary/display*
+- **Fonts are fixed** (§3). ‹List the chosen families.› **Forbidden as _primary/display_
   faces:** Inter, Roboto, Arial, system-ui, SF Pro, Geist — and any face that reads as a
   default. (They may appear only in fallback stacks.)
 - **No pure `#000` / `#fff`** for text or fills. Use the off-tones in §4.
 - **Numerals are tabular.** Any aligned numbers (tables, stat cards, axes, tooltips) use
   `font-variant-numeric: tabular-nums`; currency/percent columns right-aligned.
 - **Accessibility floor (hard):** WCAG **AA** contrast (≥ 4.5:1 body text, ≥ 3:1 large
-  text & UI) in *both* themes — verified by computed pairs, not eyeballed; visible
+  text & UI) in _both_ themes — verified by computed pairs, not eyeballed; visible
   `:focus-visible` ring on every interactive element; ≥ 44×44px touch targets (≥ 36px for
   dense icon buttons); full keyboard operability; `prefers-reduced-motion` honored; color
   is **never** the only signal.
@@ -106,8 +107,8 @@
 ## 3. Typography
 
 > Type does the heavy lifting. Pick **two or three families, with distinct jobs** —
-> typically a *voice* face (display/headlines), a *reading* face (body/UI), and optionally
-> an *instrument* face (mono, for literal data/labels). Decide the split and never cross it.
+> typically a _voice_ face (display/headlines), a _reading_ face (body/UI), and optionally
+> an _instrument_ face (mono, for literal data/labels). Decide the split and never cross it.
 
 ```
 Voice  (headings / wordmark / hero numbers):   '‹Display Family›', ‹fallback›        (weights ‹…›)
@@ -121,26 +122,27 @@ Loaded via ‹Google Fonts `<link>` / `@import` / self-hosted›:
 ### The split (the identity)
 
 State the rule in one sentence and never break it. Example forms:
-- *"Serif carries the voice; sans carries the UI; mono carries the labels."*
-- *"Sans for everything you read; mono only for data you could copy-paste."*
+
+- _"Serif carries the voice; sans carries the UI; mono carries the labels."_
+- _"Sans for everything you read; mono only for data you could copy-paste."_
 
 > If a string is a **label about** data → reading face. If it **is** the data (a path, ID,
 > coordinate, command) → instrument face. Headlines/body are never set in mono.
 
 ### Type scale (fluid via `clamp()`)
 
-| Role | Face | Size | Weight | Notes |
-|---|---|---|---|---|
-| Hero / answer-number | Voice | `clamp(‹…›)` | ‹…› | `tabular-nums`; one per view (§8) |
-| Hero H1 | Voice | `clamp(‹…›)` | ‹…› | one per page; tight line-height |
-| Section H2 | Voice | `clamp(‹…›)` | ‹…› | section heads |
-| Card / panel title | Voice | ‹…› | ‹…› | |
-| Eyebrow / kicker | Body/Mono | ‹11–13px› | ‹600–700› | UPPERCASE, tracking ‹.04–.14em›, accent |
-| Body | Body | ‹13–16px› | ‹400–500› | line-height ‹1.5–1.6› |
-| Field label / caption | Body | ‹11–12px› | ‹600›  | uppercase, tracking, muted |
-| Stat-card value | Body/Voice | ‹…› | ‹…› | `tabular-nums` |
-| Chart tick label | Body | **‹≥11px›** | ‹400› | dedicated `tick` token (§4) |
-| Chart endpoint label | Body | ‹10–11px› | ‹600› | series hue + surface halo (§10) |
+| Role                  | Face       | Size         | Weight    | Notes                                   |
+| --------------------- | ---------- | ------------ | --------- | --------------------------------------- |
+| Hero / answer-number  | Voice      | `clamp(‹…›)` | ‹…›       | `tabular-nums`; one per view (§8)       |
+| Hero H1               | Voice      | `clamp(‹…›)` | ‹…›       | one per page; tight line-height         |
+| Section H2            | Voice      | `clamp(‹…›)` | ‹…›       | section heads                           |
+| Card / panel title    | Voice      | ‹…›          | ‹…›       |                                         |
+| Eyebrow / kicker      | Body/Mono  | ‹11–13px›    | ‹600–700› | UPPERCASE, tracking ‹.04–.14em›, accent |
+| Body                  | Body       | ‹13–16px›    | ‹400–500› | line-height ‹1.5–1.6›                   |
+| Field label / caption | Body       | ‹11–12px›    | ‹600›     | uppercase, tracking, muted              |
+| Stat-card value       | Body/Voice | ‹…›          | ‹…›       | `tabular-nums`                          |
+| Chart tick label      | Body       | **‹≥11px›**  | ‹400›     | dedicated `tick` token (§4)             |
+| Chart endpoint label  | Body       | ‹10–11px›    | ‹600›     | series hue + surface halo (§10)         |
 
 ### Rules
 
@@ -156,10 +158,10 @@ State the rule in one sentence and never break it. Example forms:
 
 ---
 
-## 4. Design tokens — single source of truth  ⟵ FILL IN THE PALETTE
+## 4. Design tokens — single source of truth ⟵ FILL IN THE PALETTE
 
 > **Color directives are intentionally left blank in this template.** A future designer
-> fills them in here, once. Keep the *structure* and *naming discipline*; supply only the
+> fills them in here, once. Keep the _structure_ and _naming discipline_; supply only the
 > values. Names may be aliased per app, but **values must not diverge**. Dark first, light
 > second.
 
@@ -168,7 +170,7 @@ State the rule in one sentence and never break it. Example forms:
 - Grounds/surfaces form a **ladder**, darkest/recessed → raised: `bg` → `surface`(/`bg1`)
   → `surface2`(/`bg2`) → raised/hover (`bg3`). State the ladder explicitly.
 - Text steps: `text` (primary) → `text2` (secondary) → `text3` (muted) → a dedicated
-  `tick` token for chart axes (often *higher* contrast than `text3`).
+  `tick` token for chart axes (often _higher_ contrast than `text3`).
 - The accent is the palette-neutral `--accent` / `--accent-soft` (avoid baking a hue name
   like `--gold` into structure, so the same skeleton can host other palettes).
 - Each semantic/categorical hue ships with a translucent companion fill (e.g. `-soft` /
@@ -176,41 +178,43 @@ State the rule in one sentence and never break it. Example forms:
 
 ```css
 /* ═══ FILL IN. Dark values first, light values second. ═══ */
-:root[data-theme="dark"]{
+:root[data-theme="dark"] {
   /* Grounds — never pure #000 */
-  --bg:        /* ‹page base›        */ ;
-  --surface:   /* ‹cards›            */ ;
-  --surface-2: /* ‹inputs/raised›    */ ;
-  --bg-3:      /* ‹hover/active›      */ ;
-  --border:    /* ‹card edges›        */ ;
-  --border-2:  /* ‹emphasized/hover›  */ ;
+  --bg: /* ‹page base›        */;
+  --surface: /* ‹cards›            */;
+  --surface-2: /* ‹inputs/raised›    */;
+  --bg-3: /* ‹hover/active›      */;
+  --border: /* ‹card edges›        */;
+  --border-2: /* ‹emphasized/hover›  */;
 
   /* Text — never pure #fff */
-  --text:      /* ‹primary›          */ ;
-  --text-2:    /* ‹secondary›        */ ;
-  --text-3:    /* ‹muted labels›     */ ;
-  --tick:      /* ‹chart axis ticks ONLY — tuned for AA› */ ;
+  --text: /* ‹primary›          */;
+  --text-2: /* ‹secondary›        */;
+  --text-3: /* ‹muted labels›     */;
+  --tick: /* ‹chart axis ticks ONLY — tuned for AA› */;
 
   /* Accent — the ONE accent. Rationed (§1). */
-  --accent:      /* ‹marks, focus, CTA, active›          */ ;
-  --accent-soft: /* ‹translucent accent fill ~.10–.13α›   */ ;
-  --on-accent:   /* ‹text that sits ON an accent fill›    */ ;
+  --accent: /* ‹marks, focus, CTA, active›          */;
+  --accent-soft: /* ‹translucent accent fill ~.10–.13α›   */;
+  --on-accent: /* ‹text that sits ON an accent fill›    */;
 
   /* Semantic — meaning only, never decoration */
-  --good:   /* ‹success/gain› */ ;
-  --danger: /* ‹error/loss›   */ ;
-  --warn:   /* ‹caution›      */ ;
+  --good: /* ‹success/gain› */;
+  --danger: /* ‹error/loss›   */;
+  --warn: /* ‹caution›      */;
 
   /* Categorical series — distinct HUES, not tints (max ~5–6 visible) */
-  --series: /* ‹['‹c1›','‹c2›','‹c3›','‹c4›','‹c5›']› */ ;
+  --series: /* ‹['‹c1›','‹c2›','‹c3›','‹c4›','‹c5›']› */;
 
   /* Chart chrome */
-  --grid: /* ‹quiet gridline alpha, dashed› */ ;
+  --grid: /* ‹quiet gridline alpha, dashed› */;
 
   /* Atmosphere (optional, gradient-only — never as text/fills) */
   /* --glow / --halo: ‹…› */
 }
-:root[data-theme="light"]{ /* ‹mirror every token above, tuned for paper› */ }
+:root[data-theme="light"] {
+  /* ‹mirror every token above, tuned for paper› */
+}
 ```
 
 **RGB triples** (keep in sync with the hexes above; used inside `rgba()` gradients/canvas):
@@ -218,13 +222,13 @@ State the rule in one sentence and never break it. Example forms:
 
 ### Usage rules (fill the matrix)
 
-| Token | Allowed | Forbidden |
-|---|---|---|
-| `--accent` | ‹CTA fill, marks, focus ring, eyebrow rule, active state› | ‹large text, backgrounds, body copy, "decoration"› |
-| `--accent-soft` | ‹soft pill/badge/tile fills, large display emphasis› | ‹small body text› |
-| `--good/--danger/--warn` | ‹meaning only — gain/loss/status› | ‹decoration, theming, accents› |
-| `--text-3` | ‹non-essential supporting copy› | ‹essential text, anything needing AA at small size› |
-| atmosphere hues | ‹inside gradients only› | ‹text, borders, fills› |
+| Token                    | Allowed                                                   | Forbidden                                           |
+| ------------------------ | --------------------------------------------------------- | --------------------------------------------------- |
+| `--accent`               | ‹CTA fill, marks, focus ring, eyebrow rule, active state› | ‹large text, backgrounds, body copy, "decoration"›  |
+| `--accent-soft`          | ‹soft pill/badge/tile fills, large display emphasis›      | ‹small body text›                                   |
+| `--good/--danger/--warn` | ‹meaning only — gain/loss/status›                         | ‹decoration, theming, accents›                      |
+| `--text-3`               | ‹non-essential supporting copy›                           | ‹essential text, anything needing AA at small size› |
+| atmosphere hues          | ‹inside gradients only›                                   | ‹text, borders, fills›                              |
 
 > **Text-on-accent rule (mandatory).** Any text sitting on an accent fill is `--on-accent`
 > — never a translucent/light text token. Light accents demand a dark `--on-accent`; verify
@@ -232,7 +236,7 @@ State the rule in one sentence and never break it. Example forms:
 > so specificity can't override it.)
 
 > **Surfaces.** Cards = `--surface` + 1px `--border`, radius ‹…›. Shadows are rare and
-> soft; dark mode prefers *surface contrast over shadow*. Glows (if used) are **colored and
+> soft; dark mode prefers _surface contrast over shadow_. Glows (if used) are **colored and
 > radial**, never gray decorative drop shadows.
 
 ---
@@ -246,7 +250,7 @@ State the rule in one sentence and never break it. Example forms:
 - **Radius scale:** ‹enumerate: inputs ‹…› · cards ‹…› · hero ‹…› · pills `100px`.›
 - **Grid is the backbone.** Compose on a consistent column grid; align to it. Asymmetry is
   allowed and encouraged as a deliberate device — centered-everything is a smell except for
-  the one or two climactic moments you *choose* to center.
+  the one or two climactic moments you _choose_ to center.
 - **Control-height parity.** Adjacent controls (input, select, segmented, button) share an
   identical height — measure equal via bounding rects (±0px), not "close." Min control
   height ≥ 44px with `box-sizing: border-box`. Native `<select>` chevrons desync heights —
@@ -265,7 +269,7 @@ State the rule in one sentence and never break it. Example forms:
 ## 6. Components (match the reference; don't invent parallel ones)
 
 > Build from the reference implementation's recipes. If a needed component doesn't exist,
-> design it *in the established idiom* and document it here.
+> design it _in the established idiom_ and document it here.
 
 - **Card** — `--surface`, 1px `--border`, radius ‹…›; emphasis via a ‹3px accent left/top
   strip›, not a new hue. Hover = ‹subtle lift / border warm›.
@@ -278,7 +282,7 @@ State the rule in one sentence and never break it. Example forms:
 - **Segmented control** — pill group on `--surface-2`; active segment filled accent with
   `--on-accent` text.
 - **Stat card / metric** — uppercase muted label over a ‹large weighted› `tabular-nums`
-  value; color the value *only* when it carries meaning.
+  value; color the value _only_ when it carries meaning.
 - **Badges / chips** — radius-full, small; status/category use the soft companion fill +
   solid hue text (+ optional 1px hue border); neutral chips use `--surface-2` + `--border`.
 - **Tables** — header uppercase muted with tracking; numbers right-aligned `tabular-nums`;
@@ -296,7 +300,7 @@ State the rule in one sentence and never break it. Example forms:
   avoid a flash›. Persist the choice (§2).
 - **Both themes are designed, not derived.** Tune light independently — don't just invert.
   Re-check contrast, halo/glow colors, soft-fill alphas on white, and thin dashed lines in
-  *both* themes.
+  _both_ themes.
 - ‹If applicable:› an `@media print` override forces a legible light ink palette, hides
   chrome, expands collapsed content, and restores any `content-visibility` so nothing
   prints blank.
@@ -307,7 +311,7 @@ State the rule in one sentence and never break it. Example forms:
 
 Every results view leads with **one dominant answer** — the thing the user came to learn
 ("Lifetime savings $184,000", "Risk score 72 / 100"). Detail (tables, charts, gauges)
-sits *below* and supports it.
+sits _below_ and supports it.
 
 Anatomy (adapt to the style):
 
@@ -320,7 +324,7 @@ Anatomy (adapt to the style):
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Color discipline:** the big number stays neutral (`--text`) unless its *sign* is the
+- **Color discipline:** the big number stays neutral (`--text`) unless its _sign_ is the
   meaning (a loss → `--danger`, a credit → `--good`). The accent belongs to the eyebrow,
   not the number.
 - **Breathing room:** the number never touches or clips a card edge; verify with bounding
@@ -347,8 +351,8 @@ Anatomy (adapt to the style):
 
 ## 10. Data visualization — Tufte's rules (the heart of this contract)
 
-> **Strictly follow Edward Tufte.** The graphic exists to let the reader *think about the
-> data*, not about the graphic. These rules are not stylistic preferences — they are the
+> **Strictly follow Edward Tufte.** The graphic exists to let the reader _think about the
+> data_, not about the graphic. These rules are not stylistic preferences — they are the
 > contract.
 
 **Tufte's principles, enforced:**
@@ -367,10 +371,10 @@ Anatomy (adapt to the style):
    small bold, with a surface-colored `paint-order: stroke` **halo** so the label survives
    over gridlines). Keep a compact legend only as colorblind/mobile redundancy.
 6. **Annotate reference lines on the chart.** Thresholds/targets are dashed and carry an
-   inline label with **name *and* value** ("Target · $212k") — never legend-only, never a
+   inline label with **name _and_ value** ("Target · $212k") — never legend-only, never a
    bare 1px line.
 7. **The range-frame / minimal axes.** Quiet gridlines (use the `--grid` token, dashed,
-   horizontal-only where sensible); raise *label* contrast (the `--tick` token), never grid
+   horizontal-only where sensible); raise _label_ contrast (the `--tick` token), never grid
    loudness. Show ticks only where data exists. Consider sparklines for inline trends.
 8. **Series hierarchy.** The primary series is the loudest (thickest/solid); context series
    are thin/dashed/lower-opacity. The eye must find the answer first.
@@ -396,6 +400,7 @@ Anatomy (adapt to the style):
 > and **[WCAG 2.2 AA](https://www.w3.org/WAI/WCAG22/quickref/)**.
 
 **Apple's three pillars:**
+
 - **Clarity** — legible at every size; precise, unambiguous icons; content over chrome.
 - **Deference** — the UI defers to content; no chrome competes with the data.
 - **Depth** — hierarchy and (restrained) layering communicate structure and state.
@@ -406,8 +411,9 @@ interactive); forgiveness (confirm destructive actions; support undo); progressi
 disclosure (don't dump everything at once); respect platform conventions and safe areas.
 
 **Accessibility floor (verify, don't assume):**
+
 - **Contrast:** body text ≥ 4.5:1; large text (≥ ‹18.66px bold / 24px›) and UI components
-  ≥ 3:1 — in *both* themes, by computed pairs. Aim for **AAA (≥ 7:1)** on primary body text
+  ≥ 3:1 — in _both_ themes, by computed pairs. Aim for **AAA (≥ 7:1)** on primary body text
   where the palette allows.
 - **Color is never the only signal.** Pair every color-coded meaning with a glyph, label,
   pattern, or position.
@@ -474,7 +480,7 @@ disclosure (don't dump everything at once); respect platform conventions and saf
 - ❌ Eyeball clearance/contrast/alignment — measure it.
 - ❌ Hardcode user-facing strings; concatenate translated fragments.
 - ❌ "DRY up" duplicated tokens into a shared package if self-containment is the constraint;
-   "improve" the palette/type; or silently resolve a doc-vs-code conflict (§16).
+  "improve" the palette/type; or silently resolve a doc-vs-code conflict (§16).
 
 ---
 
@@ -512,10 +518,11 @@ disclosure (don't dump everything at once); respect platform conventions and saf
 
 ## 16. Governance — handoff, provenance & change log
 
-> This is what makes the contract *binding across LLMs*. A design language survives handoff
+> This is what makes the contract _binding across LLMs_. A design language survives handoff
 > only if intent and changes are recorded. Keep this section current.
 
 **The handoff protocol (every model, every task):**
+
 1. **Read** the whole contract + skim the reference implementation before editing.
 2. **Reference by token**, never by raw value.
 3. **When the contract is silent**, defer to the reference implementation; if still
@@ -525,34 +532,34 @@ disclosure (don't dump everything at once); respect platform conventions and saf
 5. **When you must deviate** from a rule, you need an explicit reason; record it as a
    decision below with date, scope, and rationale. Unlogged deviations are contract
    violations.
-6. **When you change a token or rule**, update §4/the relevant section *and* the change log
+6. **When you change a token or rule**, update §4/the relevant section _and_ the change log
    in the same commit, and update every place the token is duplicated (see the map below).
 
 **Token / source-of-truth map** (where each thing lives — keep in sync):
 
-| Concern | Home |
-|---|---|
+| Concern                       | Home                                              |
+| ----------------------------- | ------------------------------------------------- |
 | Color / surface / text tokens | ‹`[data-theme]` blocks in `‹file›` at ‹location›› |
-| Type scale & font loading | ‹`<head>` `<link>` + CSS `:root` in `‹file›`› |
-| Categorical series palette | ‹`‹array/object›` in `‹file›`› |
-| Theme state | ‹persistence mechanism + where applied› |
-| Print palette | ‹`@media print` block in `‹file›`› |
-| Reference implementation | [`‹index.html›`](‹index.html›) |
+| Type scale & font loading     | ‹`<head>` `<link>` + CSS `:root` in `‹file›`›     |
+| Categorical series palette    | ‹`‹array/object›` in `‹file›`›                    |
+| Theme state                   | ‹persistence mechanism + where applied›           |
+| Print palette                 | ‹`@media print` block in `‹file›`›                |
+| Reference implementation      | [`‹index.html›`](‹index.html›)                    |
 
 **Decision log** (deviations & rationale — append, never rewrite history):
 
-| Date | Model | Decision / deviation | Rationale | Scope |
-|---|---|---|---|---|
+| Date         | Model   | Decision / deviation    | Rationale              | Scope              |
+| ------------ | ------- | ----------------------- | ---------------------- | ------------------ |
 | ‹YYYY-MM-DD› | ‹model› | ‹what changed/deviated› | ‹why it was justified› | ‹files/components› |
 
 **Conflict log** (contract ⇄ code mismatches awaiting a human ruling):
 
-| Date | Where | Contract says | Code does | Status |
-|---|---|---|---|---|
-| ‹YYYY-MM-DD› | ‹§ / file› | ‹…› | ‹…› | ‹open / resolved› |
+| Date         | Where      | Contract says | Code does | Status            |
+| ------------ | ---------- | ------------- | --------- | ----------------- |
+| ‹YYYY-MM-DD› | ‹§ / file› | ‹…›           | ‹…›       | ‹open / resolved› |
 
 **Change log** (versioned edits to this contract):
 
-| Date | Version | Change |
-|---|---|---|
-| ‹YYYY-MM-DD› | ‹0.1› | Initial contract authored from the template. |
+| Date         | Version | Change                                       |
+| ------------ | ------- | -------------------------------------------- |
+| ‹YYYY-MM-DD› | ‹0.1›   | Initial contract authored from the template. |

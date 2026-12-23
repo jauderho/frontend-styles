@@ -40,19 +40,19 @@ UI / body / labels / numbers:         'Hanken Grotesk', 'Noto Sans TC', ui-sans-
 
 Loaded via Google Fonts `@import` inside each app's injected CSS block.
 
-| Role | Face | Size | Weight | Notes |
-|---|---|---|---|---|
-| App title (h1) | Newsreader | clamp(26px, 4vw, 40px) | 500 | letter-spacing −0.01em |
-| **Hero answer-number** | Newsreader | clamp(30px, 4vw, 40px) | 500 | `tabular-nums`, line-height ~1.1 (§7) |
-| Section / panel title | Newsreader | 18–20px | 500 | |
-| Eyebrow / kicker | Hanken | 11px | 700 | uppercase, letter-spacing 0.12–0.14em, gold |
-| Body | Hanken | 13–15px | 400–500 | |
-| Field labels | Hanken | 10–12px | 600–700 | uppercase, tracking 0.06–0.12em, muted |
-| Stat-card value | Hanken | 19–23px | 700 | `tabular-nums` |
-| Chart tick labels | Hanken | **11px** | 400 | `tick` token color (§3) — never below 11px, never the old 9px |
-| Chart endpoint/value labels | Hanken | 10–11px | 600 | series hue + surface halo (§8) |
+| Role                        | Face       | Size                   | Weight  | Notes                                                         |
+| --------------------------- | ---------- | ---------------------- | ------- | ------------------------------------------------------------- |
+| App title (h1)              | Newsreader | clamp(26px, 4vw, 40px) | 500     | letter-spacing −0.01em                                        |
+| **Hero answer-number**      | Newsreader | clamp(30px, 4vw, 40px) | 500     | `tabular-nums`, line-height ~1.1 (§7)                         |
+| Section / panel title       | Newsreader | 18–20px                | 500     |                                                               |
+| Eyebrow / kicker            | Hanken     | 11px                   | 700     | uppercase, letter-spacing 0.12–0.14em, gold                   |
+| Body                        | Hanken     | 13–15px                | 400–500 |                                                               |
+| Field labels                | Hanken     | 10–12px                | 600–700 | uppercase, tracking 0.06–0.12em, muted                        |
+| Stat-card value             | Hanken     | 19–23px                | 700     | `tabular-nums`                                                |
+| Chart tick labels           | Hanken     | **11px**               | 400     | `tick` token color (§3) — never below 11px, never the old 9px |
+| Chart endpoint/value labels | Hanken     | 10–11px                | 600     | series hue + surface halo (§8)                                |
 
-Serif is reserved for *voice* (titles, hero numbers, donut centers); everything operational is sans. Don't set body text in Newsreader.
+Serif is reserved for _voice_ (titles, hero numbers, donut centers); everything operational is sans. Don't set body text in Newsreader.
 
 ---
 
@@ -135,7 +135,7 @@ Surfaces: cards are `surface` with 1px `border`, radius 14–16px; accent cards 
 
 - Charts: `isAnimationActive={false}` by default (heavy recomputes — Monte Carlo, state switching). Opt-in only where an app exposes an `animate` prop.
 - Chrome transitions: 0.15–0.3s ease on color/background/border; a subtle fade-up (~0.28s, 8px) for tab content is the only sanctioned entrance.
-- **Hero numbers animate with the slot-machine digit roll — and nothing else does.** Every app carries a local `SlotNumber`/`SlotText` component (duplicated per app like tokens; magi-irmaa-aca is the reference): each digit is its own reel that rolls up *or* down at random per transition, wrapping through 0–9, with the shared precomputed spring `linear()` easing (ζ≈0.68, ~5% overshoot, 750–1050ms jittered per digit) — the Stock Events-style effect. Non-digit characters (`$`, `,`, `%`, `/yr`, `NT$`) stay static; the formatted string is the `aria-label`; `prefers-reduced-motion` snaps instantly. Apply it to hero/key answer-numbers only. Small chips/deltas beside a hero may instead use `@number-flow/react` (`continuous` plugin + the same spring `spinTiming`); tables, axes, and tooltips never animate.
+- **Hero numbers animate with the slot-machine digit roll — and nothing else does.** Every app carries a local `SlotNumber`/`SlotText` component (duplicated per app like tokens; magi-irmaa-aca is the reference): each digit is its own reel that rolls up _or_ down at random per transition, wrapping through 0–9, with the shared precomputed spring `linear()` easing (ζ≈0.68, ~5% overshoot, 750–1050ms jittered per digit) — the Stock Events-style effect. Non-digit characters (`$`, `,`, `%`, `/yr`, `NT$`) stay static; the formatted string is the `aria-label`; `prefers-reduced-motion` snaps instantly. Apply it to hero/key answer-numbers only. Small chips/deltas beside a hero may instead use `@number-flow/react` (`continuous` plugin + the same spring `spinTiming`); tables, axes, and tooltips never animate.
 - `prefers-reduced-motion: reduce` → near-zero durations (magi-irmaa-aca has the reference rule).
 - No bounce, no parallax, no decorative animation.
 
@@ -156,7 +156,7 @@ Anatomy (duplicated per app — `HeroInsight` in roth-optimizer, `HeroBanner` in
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Color discipline:** the big number stays neutral (`text`) unless its *sign* is the meaning (a loss/surcharge may be `danger`, a credit `good`). Color belongs to the delta chips. Never gold-color the number itself — gold is the eyebrow.
+**Color discipline:** the big number stays neutral (`text`) unless its _sign_ is the meaning (a loss/surcharge may be `danger`, a credit `good`). Color belongs to the delta chips. Never gold-color the number itself — gold is the eyebrow.
 
 **Breathing room:** hero numbers use `line-height ≥ 1.15` (never 1.0–1.1 — Newsreader descenders clip), keep ≥6px clearance below the number block, and the card holds ≥16px vertical padding. The number must never touch or clip a card edge; verify with bounding rects, not by eye. Hero numbers animate via the slot-machine roll (§6).
 
@@ -218,13 +218,13 @@ Anatomy (duplicated per app — `HeroInsight` in roth-optimizer, `HeroBanner` in
 
 ## 11. Where the tokens live (per app — edit all of them for any token change)
 
-| App | Token home |
-|---|---|
+| App                      | Token home                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
 | estate-planner-simulator | `CSS` string (~line 1810+) + chart `C` ternary (~line 542) — the reference implementation |
-| roth-optimizer | `D` object, § L (~line 609); `blue` slot intentionally holds clay |
-| state-tax-compare | `.dk` / `.lt` CSS-var blocks (~line 328) + `chartTheme()` (~line 398) |
-| magi-irmaa-aca | `.dk` / `.lt` CSS-var blocks (~line 41) |
-| financial-scenarios | `THEME_CSS` blocks + fixed-hex `CC` chart object (~line 819 — keep hex, see §3 caveat) |
-| taiwan-estate-tax | `CSS_VARS` `[data-theme=…]` blocks |
+| roth-optimizer           | `D` object, § L (~line 609); `blue` slot intentionally holds clay                         |
+| state-tax-compare        | `.dk` / `.lt` CSS-var blocks (~line 328) + `chartTheme()` (~line 398)                     |
+| magi-irmaa-aca           | `.dk` / `.lt` CSS-var blocks (~line 41)                                                   |
+| financial-scenarios      | `THEME_CSS` blocks + fixed-hex `CC` chart object (~line 819 — keep hex, see §3 caveat)    |
+| taiwan-estate-tax        | `CSS_VARS` `[data-theme=…]` blocks                                                        |
 
 Preview servers for visual checks: `.claude/launch.json` (ports 4173–4177, serve each app's built `index.html`).

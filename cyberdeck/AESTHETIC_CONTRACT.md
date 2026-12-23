@@ -11,10 +11,10 @@
 ## 0. Design philosophy (the "why," in five lines)
 
 1. **Instrument panel, not dashboard fluff.** A deep-space navy canvas with data rendered like telemetry — dense, precise, calm under load. The screen should read as a piece of equipment, not a brochure.
-2. **Two voices: sans for chrome, mono for data.** Outfit carries everything operational (labels, headings, body, numbers); JetBrains Mono is reserved for anything *literal* — file paths, IDs, destinations, commands, code. **This split is the identity.**
-3. **Cyan is structural; the spectrum is semantic.** One structural accent — sky/cyan — owns chrome, active states, focus, and links. A disciplined multi-hue set (green/amber/rose/violet/teal/orange) carries *meaning* (severity, category, status) — never decoration.
+2. **Two voices: sans for chrome, mono for data.** Outfit carries everything operational (labels, headings, body, numbers); JetBrains Mono is reserved for anything _literal_ — file paths, IDs, destinations, commands, code. **This split is the identity.**
+3. **Cyan is structural; the spectrum is semantic.** One structural accent — sky/cyan — owns chrome, active states, focus, and links. A disciplined multi-hue set (green/amber/rose/violet/teal/orange) carries _meaning_ (severity, category, status) — never decoration.
 4. **Glow earns the "cyber."** A single sky→violet gradient (the logo), soft neon-tinted shadows, a frosted-blur header, and a faint radial ambient glow are the sanctioned flourishes. Everything else stays flat and quiet.
-5. **Dark-first, legible-always.** Dark is the native theme; light is a tuned equal, never an afterthought. WCAG AA contrast is a hard floor — tertiary text was deliberately tuned to clear 4.5:1 in *both* themes.
+5. **Dark-first, legible-always.** Dark is the native theme; light is a tuned equal, never an afterthought. WCAG AA contrast is a hard floor — tertiary text was deliberately tuned to clear 4.5:1 in _both_ themes.
 
 ---
 
@@ -25,7 +25,7 @@
 - **Two fonts, strictly split.** **Outfit** (sans) for all chrome/UI/labels/headings/numbers; **JetBrains Mono** for literal data only (paths, IDs, destinations, filenames, commands, inline code, the logo glyph). Never set a label/heading/body in mono; never set a path/ID/command in sans. Forbidden as primary faces: Inter, Roboto, Arial, SF Pro, Geist, any serif.
 - **Sky is structural, not semantic.** `--sky` is reserved for chrome: section ticks, the active-tab ring, focus, links, primary buttons. It is **not** a category color and **not** a status. Meaning is carried by green/amber/rose/violet/teal/orange.
 - **Legibility floor.** No text below **11px**; body base is **15px**. Aligned numeric readouts use `tabular-nums`. (The reference shipped a full pass purging all 9–10px text.)
-- **Accessibility floor:** WCAG AA contrast (≥4.5:1 for text) in *both* themes — verify computed pairs, don't eyeball; color is never the sole signal (pair it with a glyph, pill, border, or label); visible hover/focus on every interactive element; comfortable hit targets (icon buttons ≥36px).
+- **Accessibility floor:** WCAG AA contrast (≥4.5:1 for text) in _both_ themes — verify computed pairs, don't eyeball; color is never the sole signal (pair it with a glyph, pill, border, or label); visible hover/focus on every interactive element; comfortable hit targets (icon buttons ≥36px).
 - **Self-contained, zero-build.** One HTML file with an inline `<style>`; no framework, no bundler, no runtime dependency beyond Google Fonts. **All data-viz is hand-built CSS/SVG — no chart library.**
 
 ---
@@ -40,24 +40,24 @@ Literal data / paths / IDs / code / glyph:   'JetBrains Mono', monospace        
 Loaded via a Google Fonts `<link>`:
 `https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap`
 
-| Role | Face | Size | Weight | Notes |
-|---|---|---|---|---|
-| Hero readout (gauge score) | Outfit | 38px | 700 | line-height 1; the dominant answer-number (§7) |
-| Big metric (`ov-big`) | Outfit | 30px | 700 | trailing unit in 16px/600 `--t3` |
-| Stat-card value | Outfit | 26px | 700 | line-height 1.1; colored only when it carries meaning |
-| Drift hero number | Outfit | 20px | 700 | |
-| Card / panel heading | Outfit | 14–16px | 600 | |
-| Wordmark | Outfit | 16px | 600 | |
-| **Section title (eyebrow)** | Outfit | 12px | 600 | uppercase, tracking .04em, `--t2`, preceded by a 3px `--sky` tick |
-| Tab | Outfit | 14px | 500 (600 active) | |
-| Body / detail | Outfit | 13px | 400 | line-height 1.5–1.6 |
-| Field label / caption | Outfit | 11px | 600 | uppercase, tracking .03em, `--t3` |
-| Badge / pill / chip | Outfit | 11px | 500–700 | radius-full |
-| Severity pill | Outfit | 11px | 700 | uppercase, tracking .06em |
-| **Mono data** (path / dest / ID) | JetBrains Mono | 11–13px | 400 | `--t2` |
-| **Mono code chip** | JetBrains Mono | 11px | 400 | `--bg1`/`--bg2` fill, 1px border, radius 4–5px, often `--sky` text |
+| Role                             | Face           | Size    | Weight           | Notes                                                              |
+| -------------------------------- | -------------- | ------- | ---------------- | ------------------------------------------------------------------ |
+| Hero readout (gauge score)       | Outfit         | 38px    | 700              | line-height 1; the dominant answer-number (§7)                     |
+| Big metric (`ov-big`)            | Outfit         | 30px    | 700              | trailing unit in 16px/600 `--t3`                                   |
+| Stat-card value                  | Outfit         | 26px    | 700              | line-height 1.1; colored only when it carries meaning              |
+| Drift hero number                | Outfit         | 20px    | 700              |                                                                    |
+| Card / panel heading             | Outfit         | 14–16px | 600              |                                                                    |
+| Wordmark                         | Outfit         | 16px    | 600              |                                                                    |
+| **Section title (eyebrow)**      | Outfit         | 12px    | 600              | uppercase, tracking .04em, `--t2`, preceded by a 3px `--sky` tick  |
+| Tab                              | Outfit         | 14px    | 500 (600 active) |                                                                    |
+| Body / detail                    | Outfit         | 13px    | 400              | line-height 1.5–1.6                                                |
+| Field label / caption            | Outfit         | 11px    | 600              | uppercase, tracking .03em, `--t3`                                  |
+| Badge / pill / chip              | Outfit         | 11px    | 500–700          | radius-full                                                        |
+| Severity pill                    | Outfit         | 11px    | 700              | uppercase, tracking .06em                                          |
+| **Mono data** (path / dest / ID) | JetBrains Mono | 11–13px | 400              | `--t2`                                                             |
+| **Mono code chip**               | JetBrains Mono | 11px    | 400              | `--bg1`/`--bg2` fill, 1px border, radius 4–5px, often `--sky` text |
 
-Mono is for *data you could copy-paste*; sans is for *everything you read*. If a string is a label about data, it's sans; if it's the data itself, it's mono.
+Mono is for _data you could copy-paste_; sans is for _everything you read_. If a string is a label about data, it's sans; if it's the data itself, it's mono.
 
 ---
 
@@ -121,7 +121,7 @@ glow      rgba(56,189,248,.05) / rgba(2,132,199,.04)   radial ambient glow
 ## 5. Components (match these recipes — don't invent parallel ones)
 
 - **Card** — `--bg2`, 1px `border`, radius 14–16; hover lifts `translateY(-2px)` + soft shadow `0 8px 32px rgba(0,0,0,.15)`. Category/severity emphasis via a **3px top accent strip** (absolute, the card's hue) or a **3px colored left border**.
-- **Stat card** — uppercase 11px/600 `--t3` label · 26px/700 value (color *only* when meaningful: `--green`/`--rose`) · 12px `--t2` meta.
+- **Stat card** — uppercase 11px/600 `--t3` label · 26px/700 value (color _only_ when meaningful: `--green`/`--rose`) · 12px `--t2` meta.
 - **Segmented tab-bar** — container `--bg1`, radius 12, 1px border, 5px pad; tabs radius 8, 14px/500 `--t2`. Hover → `--bg2` + `--t1`. **Active → `--bg3` + 600 + a sky inset ring** `box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sky) 50%, transparent), 0 2px 8px rgba(0,0,0,.3)`.
 - **Section title** — 12px/600 uppercase `--t2`, preceded by a **3px × 14px rounded `--sky` tick** (`::before`).
 - **Pills / badges / chips** — radius-full, 11px; status/category use the `-D` fill + solid hue text (+ optional 1px hue border); neutral chips use `--bg1` + `border` + `--t2`. **Severity pills**: 11px/700, uppercase, tracking .06em.
@@ -215,12 +215,12 @@ Cyberdeck draws its own viz. No Recharts, no D3, no canvas lib.
 
 Cyberdeck is **single-file by design** — there is no shared package and no per-app duplication to keep in sync.
 
-| Concern | Home |
-|---|---|
-| Color/surface/text tokens | inline `<style>` → `[data-theme="dark"]` / `[data-theme="light"]` blocks at the top of `index.html` |
-| Per-item series palette | the `TASK_COLORS` JS array (the §3 categorical set) |
-| Print palette | the `@media print` block (re-declares both `[data-theme]` blocks; later source order + equal specificity overrides the active theme) |
-| Fonts | the Google Fonts `<link>` in `<head>` |
-| Theme state | persisted in `localStorage`; applied as `data-theme` on `<html>` |
+| Concern                   | Home                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Color/surface/text tokens | inline `<style>` → `[data-theme="dark"]` / `[data-theme="light"]` blocks at the top of `index.html`                                  |
+| Per-item series palette   | the `TASK_COLORS` JS array (the §3 categorical set)                                                                                  |
+| Print palette             | the `@media print` block (re-declares both `[data-theme]` blocks; later source order + equal specificity overrides the active theme) |
+| Fonts                     | the Google Fonts `<link>` in `<head>`                                                                                                |
+| Theme state               | persisted in `localStorage`; applied as `data-theme` on `<html>`                                                                     |
 
 Reference implementation: `jauderho/synoanalyzer` `index.html`. A local static server (e.g. `python3 -m http.server`) is enough to preview — there is nothing to build.

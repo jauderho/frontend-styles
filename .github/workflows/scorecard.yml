@@ -4,9 +4,9 @@ on:
   branch_protection_rule:
   schedule:
     # Weekly on Saturdays.
-    - cron: '30 1 * * 6'
+    - cron: "30 1 * * 6"
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 # Declare default permissions as read only.
@@ -30,8 +30,7 @@ jobs:
           disable-sudo: true
           egress-policy: block
           disable-telemetry: true
-          allowed-endpoints:
-            api.github.com:443
+          allowed-endpoints: api.github.com:443
             api.osv.dev:443
             api.scorecard.dev:443
             api.securityscorecards.dev:443
