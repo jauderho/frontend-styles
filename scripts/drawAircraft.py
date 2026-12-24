@@ -68,13 +68,22 @@ AREAS = {
     "canopy": "canopy",
     "pod": "booster",
     "podnozzle": "booster",
+    "podbore": "booster",
     "engine": "intake",
     "lip": "intake",
     "duct": "intake",
     "nozzle": "intake",
+    "bore": "intake",
+    "engineport": "intake",
+    "enginedome": "intake",
+    "engineslit": "intake",
     "wing": "wing",
     "pylon": "wing",
+    "rail": "wing",
     "store": "wing",
+    "storefin": "wing",
+    "seeker": "wing",
+    "motor": "wing",
     "fin": "tail",
 }
 
@@ -232,6 +241,7 @@ class Part:
     fill: str  # CSS class in the pages: ja skin, jk duct, jd metal, jg glass
     trim: Trim | None = None
     shape: Loft | Surface | None = None  # what the grid was made from, if anything
+    cap: float | None = None  # set for a disc that closes the shape at this z
 
     @property
     def kind(self) -> str:
@@ -264,7 +274,12 @@ class Airframe:
         fill: str = "ja",
         trim: Trim | None = None,
     ) -> None:
+        """The aft end is always closed, so that nothing shows inside from behind."""
         self.parts.append(Part(name, loft.grid(rows), fill, trim, loft))
+        self.add_cap(name, loft, loft.start, fill)
+
+    def add_cap(self, name: str, loft: Loft, z: float, fill: str) -> None:
+        self.parts.append(Part(name, cap(loft.section(z)), fill, None, loft, z))
 
     def add_surface(
         self, name: str, surface: Surface, trim: Trim | None = None
@@ -277,6 +292,60 @@ class Airframe:
         grid = surface(span, np.broadcast_to(loop, shape), side[None, :, None])
         self.parts.append(Part(name, grid, "ja", trim, surface))
         self.parts.append(Part(name, cap(grid[-1]), "ja", trim))
+
+    def add_nozzle(self, name: str, bore: str, wall: Loft, throat: float) -> None:
+        """A nozzle with a wall, a rim and a dark bore that narrows to the throat."""
+        self.parts.append(Part(name, wall.grid(20), "jd", None, wall))
+        z, x, y, radius = (float(v) for v in wall.stations[0, :4])
+        front = float(wall.end) - 0.05  # clear of the bulkhead it is fixed to
+        inside = Loft(
+            [
+                (z, x, y, *[radius - 0.035] * 3, 2, 0),
+                (front, x, float(wall.stations[-1, 2]), *[throat] * 3, 2, 0),
+            ]
+        )
+        rim = np.stack([wall.section(z), inside.section(z)])
+        self.parts.append(Part(name, rim, "jd"))
+        self.parts.append(Part(bore, inside.grid(20), "jk", None, inside))
+        self.add_cap(bore, inside, front, "jk")
+
+    def add_port(self, name: str, loft: Loft, angle: float, z: float) -> None:
+        """A thruster port, flush with the skin."""
+        turn = np.radians(1)
+        at = loft.at(np.radians(angle), z)
+        around = loft.at(np.radians(angle) + turn, z) - at
+        around /= np.linalg.norm(around)
+        ahead = loft.at(np.radians(angle), z + 0.05) - at
+        ahead /= np.linalg.norm(ahead)
+        out = np.cross(around, ahead)
+        out *= np.sign(out @ (at - loft.section(z).mean(0)))
+        turns = np.linspace(0, 2 * np.pi, 13)[:, None]  # small, so few will do
+        circle = np.cos(turns) * around + np.sin(turns) * ahead
+        self.parts.append(Part(name, cap(at + 0.012 * out + 0.06 * circle), "jk"))
+
+    def add_dome(
+        self, kind: str, at: tuple[float, float, float], up: int, lean: float
+    ) -> None:
+        """A defence turret: only a low dome shows, with a slit for the beam."""
+        side = int(np.sign(at[0]))
+        base, wide, high = np.array(at), 0.17, 0.14
+        rise = np.linspace(0, np.pi / 2, 5)[:, None]
+        turns = np.linspace(0, 2 * np.pi, 21)[None, :]
+
+        def on_dome(climb: Floats, turn: Floats) -> Floats:
+            x, z = np.cos(climb) * np.cos(turn), np.cos(climb) * np.sin(turn)
+            y = np.broadcast_to(np.sin(climb), x.shape)
+            tilt = -lean * side * x * wide  # follow the slope of the skin
+            return base + np.stack([x * wide, up * y * high + tilt, z * wide], -1)
+
+        self.parts.append(Part(f"{kind}dome:{side}", on_dome(rise, turns), "jd"))
+        ring = on_dome(np.zeros(65), AROUND)
+        self.line(base + (ring - base) * 1.25, "lp")
+        ahead = np.pi / 2 - 0.6 * side  # forward and outward
+        slit = on_dome(
+            np.linspace(0.05, 1.25, 4)[:, None], ahead + np.array([[-0.24, 0.24]])
+        )
+        self.parts.append(Part(f"{kind}slit:{side}", base + (slit - base) * 1.06, "jk"))
 
     # Line classes: lp panel line, lv rivets, lm heavier detail.
     def line(
@@ -357,6 +426,11 @@ def draw_fuselage(craft: Airframe) -> Loft:
     craft.along(body, -22, 1.15, 5.3)
     craft.along(body, -22, 5.55, 7.1)
 
+    # Fins do nothing in orbit, so thrusters at both ends turn the aircraft.
+    for angle in (0, 90, 180, 270):
+        for z in (6.75, 6.55):
+            craft.add_port(f"port:{angle}:{z}", body, angle, z)
+
     canopy = Loft(
         [
             (5.35, 0, 0.22, 0.03, 0.03, 0.1, 2, 0),
@@ -380,6 +454,8 @@ def draw_fuselage(craft: Airframe) -> Loft:
         ]
     )
     craft.add_loft("spine", spine, 90)
+    for z in (-5.5, -5.7):  # with the ports under the engines, these pitch the tail
+        craft.add_port(f"port:tail:{z}", spine, 90, z)
     craft.ring(spine, 0.55, 0, 180)
     craft.along(spine, 62, -5, 0.55)
 
@@ -397,7 +473,6 @@ def draw_fuselage(craft: Airframe) -> Loft:
         ]
     )
     craft.add_loft("glove", glove, 160)
-    craft.add("glove", cap(glove.section(-6.7)))
     craft.ring(glove, -0.47, 0, 60, "lv")
     craft.ring(glove, -4.23, 0, 60, "lv")
     craft.ring(glove, -0.35, 0, 60)
@@ -436,13 +511,13 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
         ]
     )
     craft.add_loft(f"duct:{side}", duct, 50, "jk")
-    craft.parts.append(Part(f"duct:{side}", cap(duct.section(-1.2)), "jk"))
     diverter = Loft(
         [
             (1.55, 0.86 * side, -0.62, 0.02, 0.05, 0.05, 2, 0),
             (1.1, 0.92 * side, -0.62, 0.14, 0.2, 0.22, 3, 0),
-            (-1.5, 0.95 * side, -0.6, 0.3, 0.3, 0.34, 3, 0),
-            (-4.5, 0.9 * side, -0.45, 0.2, 0.2, 0.2, 3, 0),
+            (-1.5, 0.92 * side, -0.6, 0.2, 0.3, 0.34, 3, 0),
+            (-4.2, 0.92 * side, -0.48, 0.2, 0.22, 0.22, 3, 0),
+            (-5.6, 1.05 * side, -0.4, 0.03, 0.05, 0.05, 2, 0),
         ]
     )
     craft.add_loft(f"engine:{side}", diverter, 40)
@@ -460,14 +535,17 @@ def draw_engine(craft: Airframe, side: int) -> Loft:
             (-7.9, x, -0.72, 0.38, 0.38, 0.38, 2, 0),
         ]
     )
-    craft.add_loft(f"nozzle:{side}", nozzle, 20, "jd")
+    craft.add_nozzle(f"nozzle:{side}", f"bore:{side}", nozzle, 0.3)
+    for angle in (0 if side > 0 else 180, 270):
+        for z in (-6.35, -6.55):
+            craft.add_port(f"engineport:{side}:{angle}:{z}", engine, angle, z)
     for angle in range(0, 360, 24):
         craft.along(nozzle, angle, -7.9, -6.9)
     return engine
 
 
 def draw_wing(craft: Airframe, side: int) -> Surface:
-    """A swing wing, part swept, with its pivot inside the glove and two stores."""
+    """A swing wing, part swept, with its pivot inside the glove, and its missiles."""
     wing = Surface(
         ((1.7 * side, 0, -0.75), (1.7 * side, 0, -3.75)),
         ((7.1 * side, 0.02, -4.35), (7.1 * side, 0.02, -5.75)),
@@ -492,8 +570,7 @@ def draw_wing(craft: Airframe, side: int) -> Surface:
         craft.seam(wing, (0.14, chord), (0.93, chord), style="lv")
     for span in (0.36, 0.77):
         craft.seam(wing, (span, 0.13), (span, 0.74), style="lv")
-    for span, length in ((0.30, 2.5), (0.56, 2.1)):
-        draw_store(craft, wing, side, span, length)
+    draw_stores(craft, wing, side)
     pivot = [
         wing(0.13 + 0.055 * np.cos(t) * 0.62, 0.40 + 0.055 * np.sin(t) * 2.1, 1)
         for t in AROUND
@@ -502,52 +579,96 @@ def draw_wing(craft: Airframe, side: int) -> Surface:
     return wing
 
 
-def draw_store(
-    craft: Airframe, wing: Surface, side: int, span: float, length: float
+def draw_missile(
+    craft: Airframe, name: str, at: tuple[float, float, float], size: float, wide: float
 ) -> None:
-    """A finned store on a pylon."""
-    lead, trail = wing(span, 0, 1), wing(span, 1, 1)
-    x, z = float(lead[0]), float((lead[2] + trail[2]) / 2 + 0.45)
-    pylon = Loft(
+    """A guided missile: dark seeker, four small wings, four tail fins, one motor."""
+    x, y, z = at  # the middle of the missile
+    nose, shoulder, tail = z + size / 2, z + size / 2 - 4 * wide, z - size / 2
+    dome = [(0, 0.12), (0.25, 0.42), (0.7, 0.68), (1.5, 0.9)]
+    seeker = Loft(
+        [(nose - back * wide, x, y, *[k * wide] * 3, 2, 0) for back, k in dome]
+    )
+    body = Loft(
         [
-            (z - 0.8, x, -0.22, 0.03, 0.2, 0.2, 2.4, 0),
-            (z - 0.5, x, -0.22, 0.06, 0.24, 0.24, 2.6, 0),
-            (z + 0.35, x, -0.22, 0.06, 0.24, 0.24, 2.6, 0),
-            (z + 0.75, x, -0.24, 0.03, 0.14, 0.2, 2.4, 0),
+            (nose - 1.5 * wide, x, y, *[0.9 * wide] * 3, 2, 0),
+            (shoulder, x, y, *[wide] * 3, 2, 0),
+            (tail, x, y, *[wide] * 3, 2, 0),
         ]
     )
-    craft.add_loft(f"pylon:{side}:{span}", pylon, 30)
+    craft.add_loft(f"seeker:{name}", seeker, 14, "jd")
+    craft.parts.append(
+        Part(
+            f"store:{name}",
+            body.grid(40),
+            "ja",
+            Trim(2, shoulder - 2.2 * wide, shoulder - 1.2 * wide),
+            body,
+        )
+    )
+    craft.add_cap(f"motor:{name}", body, tail, "jk")
+    craft.ring(body, shoulder)
+    craft.ring(body, z - size * 0.12)
+    # Each set of fins: where the root starts, root chord, tip chord, reach.
+    for lead, root, tip, reach in (
+        (z + size * 0.17, 3.2 * wide, 0.8 * wide, 1.3 * wide),
+        (tail + 2.9 * wide, 2.6 * wide, 1.5 * wide, 1.6 * wide),
+    ):
+        # Opposite fins are one plate that runs through the body.
+        for angle in (45, 135):
+            out = np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle)), 0])
+            rows = []
+            for away, back, chord in (
+                (-0.9 * wide - reach, root - tip, tip),
+                (-0.9 * wide, 0, root),
+                (0.9 * wide, 0, root),
+                (0.9 * wide + reach, root - tip, tip),
+            ):
+                front = np.array([x, y, lead - back]) + out * away
+                rows.append([front, front - [0, 0, chord]])
+            craft.add(f"storefin:{name}", np.array(rows))
 
-    y, radius, shoulder = -0.58, 0.15, z + length * 0.42
-    store = Loft(
-        [
-            (z + length * 0.62, x, y, 0.02, 0.02, 0.02, 2, 0),
-            (z + length * 0.55, x, y, 0.08, 0.08, 0.08, 2, 0),
-            (shoulder, x, y, radius, radius, radius, 2, 0),
-            (z - length * 0.38, x, y, radius, radius, radius, 2, 0),
-            (z - length * 0.42, x, y, 0.1, 0.1, 0.1, 2, 0),
-        ]
-    )
-    name = f"store:{side}:{span}"
-    craft.add_loft(
-        name,
-        store,
-        60,
-        trim=Trim(2, shoulder - 0.3, shoulder - 0.12),
-    )
-    craft.ring(store, shoulder)
-    craft.ring(store, z - length * 0.1)
-    root = np.array([x, y, z - length * 0.36])
-    for angle in (45, 135, 225, 315):
-        out = np.array([np.cos(np.radians(angle)), np.sin(np.radians(angle)), 0])
-        rows = [
+
+def draw_stores(craft: Airframe, wing: Surface, side: int) -> None:
+    """Under each wing a long missile and a pair of short ones. One on the tip."""
+    for span, drop in ((0.30, 0.24), (0.56, 0.2)):
+        lead, trail = wing(span, 0, 1), wing(span, 1, 1)
+        x, z = float(lead[0]), float((lead[2] + trail[2]) / 2 + 0.35)
+        pylon = Loft(
             [
-                root + out * k + np.array([0, 0, back - 0.25 * (k - 0.12) / 0.2])
-                for back in (0, 0.18, 0.36)
+                (z - 0.9, x, -0.2, 0.03, 0.16, drop - 0.06, 2.4, 0),
+                (z - 0.55, x, -0.2, 0.06, 0.2, drop, 2.6, 0),
+                (z + 0.4, x, -0.2, 0.06, 0.2, drop, 2.6, 0),
+                (z + 0.8, x, -0.2, 0.03, 0.12, drop - 0.06, 2.4, 0),
             ]
-            for k in (0.12, 0.22, 0.34)
+        )
+        craft.add_loft(f"pylon:{side}:{span}", pylon, 30)
+        if span < 0.5:
+            draw_missile(craft, f"{side}:long", (x, -0.6, z), 3.7, 0.16)
+            continue
+        beam = Loft(
+            [
+                (z - 0.75, x, -0.43, 0.12, 0.04, 0.04, 4, 0),
+                (z - 0.6, x, -0.43, 0.19, 0.06, 0.06, 4, 0),
+                (z + 0.5, x, -0.43, 0.19, 0.06, 0.06, 4, 0),
+                (z + 0.7, x, -0.43, 0.12, 0.04, 0.04, 4, 0),
+            ]
+        )
+        craft.add_loft(f"rail:{side}:pair", beam, 24)
+        for name, off in (("inner", -0.29), ("outer", 0.29)):
+            draw_missile(craft, f"{side}:{name}", (x + off * side, -0.5, z), 2.7, 0.095)
+
+    x = 7.13 * side
+    rail = Loft(
+        [
+            (-5.95, x, 0.02, 0.03, 0.03, 0.03, 4, 0),
+            (-5.75, x, 0.02, 0.06, 0.06, 0.06, 4, 0),
+            (-4.25, x, 0.02, 0.06, 0.06, 0.06, 4, 0),
+            (-4.0, x, 0.02, 0.03, 0.03, 0.03, 4, 0),
         ]
-        craft.add(name, np.array(rows))
+    )
+    craft.add_loft(f"rail:{side}:tip", rail, 24)
+    draw_missile(craft, f"{side}:tip", (7.28 * side, 0.02, -4.75), 2.7, 0.095)
 
 
 def draw_fin(craft: Airframe, side: int) -> Surface:
@@ -571,7 +692,11 @@ def draw_fin(craft: Airframe, side: int) -> Surface:
 
 
 def draw_booster(craft: Airframe, side: int) -> Loft:
-    """A dorsal booster, seated on the glove between the spine and the fin."""
+    """A dorsal booster, seated on the glove between the spine and the fin.
+
+    It narrows beside the fin, and its nozzle ends level with the engine nozzles.
+    That is behind the fin and the deck, so the exhaust can't touch either.
+    """
     x = 1.12 * side
     pod = Loft(
         [
@@ -580,37 +705,71 @@ def draw_booster(craft: Airframe, side: int) -> Loft:
             (1.35, x, 0.58, 0.35, 0.27, 0.26, 2.8, 0),
             (0.8, x, 0.66, 0.50, 0.38, 0.38, 3.4, 0),
             (0.1, x, 0.72, 0.57, 0.44, 0.46, 4, 0),
-            (-3.0, x, 0.72, 0.57, 0.44, 0.48, 4, 0),
-            (-3.9, x, 0.68, 0.46, 0.36, 0.44, 3.4, 0),
+            (-3.4, x, 0.72, 0.57, 0.44, 0.48, 4, 0),
+            (-4.6, x, 0.70, 0.50, 0.42, 0.48, 3.8, 0),
+            (-5.8, x, 0.66, 0.48, 0.41, 0.50, 3.4, 0),
+            (-6.5, x, 0.63, 0.45, 0.39, 0.45, 2.8, 0),
+            (-7.0, x, 0.62, 0.36, 0.33, 0.34, 2.3, 0),
         ]
     )
-    craft.add_loft(f"pod:{side}", pod, 110)
+    craft.add_loft(f"pod:{side}", pod, 160)
     craft.ring(pod, 1.2)
-    for z in (1.1, 0, -1.36, -1.54, -2.9):
+    for z in (1.1, 0, -1.36, -1.54, -3.91, -4.09, -6.0):
         craft.ring(pod, z, style="lv")
-    for z in (0.1, -1.45, -3.0):
+    for z in (0.1, -1.45, -4.0, -6.1):
         craft.ring(pod, z)
     craft.panel(pod, 62, 118, -1.2, -0.15)
-    craft.panel(pod, 62, 118, -2.75, -1.7)
-    craft.panel(pod, *((-26, 26) if side > 0 else (154, 206)), -2.75, -1.7)
+    craft.panel(pod, 62, 118, -3.75, -2.7)
+    craft.panel(pod, 62, 118, -5.75, -4.35)
+    # The rear latch, ahead of the fin so that a hand can reach it.
+    craft.panel(pod, *((-26, 26) if side > 0 else (154, 206)), -3.75, -2.7)
     nozzle = Loft(
-        [(-3.9, x, 0.68, 0.33, 0.3, 0.3, 2, 0), (-4.55, x, 0.68, 0.4, 0.36, 0.36, 2, 0)]
+        [
+            (z, x, 0.62, radius, radius, radius, 2, 0)
+            for z, radius in ((-7.0, 0.2), (-7.25, 0.29), (-7.55, 0.35), (-7.9, 0.39))
+        ]
     )
-    craft.add_loft(f"podnozzle:{side}", nozzle, 20, "jd")
+    craft.add_nozzle(f"podnozzle:{side}", f"podbore:{side}", nozzle, 0.1)
+    for z in (-7.25, -7.55):
+        craft.ring(nozzle, z)
     return pod
 
 
 def draw_details(craft: Airframe) -> None:
-    """The chin sensor, two blade aerials and the nose probe."""
-    chin = Loft(
+    """The lasers, two blade aerials and the nose probe."""
+    # The main laser lies along the keel, next to the engines that power it and close
+    # to the centre of mass. Its window is raked like the intakes and clears the nose.
+    rake = 0.42
+    keel = Loft(
         [
-            (5.0, 0, -0.5, 0.03, 0.03, 0.03, 2, 0),
-            (4.8, 0, -0.52, 0.13, 0.1, 0.12, 2, 0),
-            (4.3, 0, -0.52, 0.17, 0.1, 0.17, 2.2, 0),
-            (3.5, 0, -0.5, 0.08, 0.05, 0.06, 2, 0),
+            (2.9, 0, -0.86, 0.30, 0.34, 0.24, 4, rake),
+            (2.2, 0, -0.84, 0.37, 0.36, 0.29, 4, rake),
+            (0.5, 0, -0.80, 0.42, 0.36, 0.34, 4, 0.1),
+            (-2.5, 0, -0.72, 0.40, 0.34, 0.32, 3.6, 0),
+            (-5.2, 0, -0.42, 0.14, 0.2, 0.1, 2.4, 0),
         ]
     )
-    craft.add_loft("chin", chin, 40, "jd")
+    craft.add_loft("keel", keel, 120)
+    recess = Loft(
+        [
+            (2.9, 0, -0.86, 0.25, 0.24, 0.19, 4, rake),
+            (2.8, 0, -0.86, 0.25, 0.24, 0.19, 4, rake),
+        ]
+    )
+    craft.add("keel", np.stack([keel.section(2.9), recess.section(2.9)]))
+    craft.add_loft("recess", recess, 4, "jk")
+    craft.add_cap("window", recess, 2.84, "jg")
+    craft.ring(keel, 2.1, 180, 360)
+    craft.ring(keel, 0.4, 180, 360)
+    for slat in np.linspace(-1.9, 0.1, 11):  # radiator, facing open space
+        craft.ring(keel, float(slat), 215, 325)
+
+    # Four small defence lasers. One pair looks up and one looks down, and between
+    # them they see in every direction.
+    for side in SIDES:
+        craft.add_dome("", (1.98 * side, 0.15, -0.15), 1, 0.55)
+        craft.add_dome("engine", (1.62 * side, -1.52, -3.4), -1, 0)
+
     for z, y, height in ((-1.0, 0.72, 0.42), (-3.6, 0.58, 0.36)):
         blade = Surface(
             ((0, y - 0.1, z), (0, y - 0.1, z - 0.55)),
@@ -800,7 +959,7 @@ def trace(
 
 
 def trace_wear(raster: Raster) -> str:
-    """Paint chips on the leading edges, and soot around the exhausts."""
+    """Paint chips on the leading edges."""
     shape = raster.owner.shape
     rng = np.random.default_rng(7)  # fixed, so the same wear is drawn every time
     fine = gaussian_filter(rng.standard_normal(shape), 1.9)
@@ -825,12 +984,7 @@ def trace_wear(raster: Raster) -> str:
     noise = fine + 0.45 * coarse - 8 * from_edge
     chips = (wing | fin | engine) & (from_edge < 0.14) & (noise > 1.3)
 
-    behind_booster = (z < -4.9) & (np.abs(x - 1.12) < 0.42 + 0.25 * np.sin(3 * z))
-    cloud = fine * 0.3 + coarse * 0.4 + (-4.9 - z) * 1.1 > 0.2
-    soot = raster.kinds("glove", "spine") & behind_booster & cloud | (
-        engine & (z < -6.45)
-    )
-    return trace(soot, 0.4, 20, 2.0) + trace(chips, 0.35, 1.6, 0.9)
+    return trace(chips, 0.35, 1.6, 0.9)
 
 
 def lift(data: str, raster: Raster) -> list[Json]:
@@ -965,7 +1119,7 @@ def markings(on: Anchors) -> tuple[list[Marking], list[Marking]]:
         Marking(
             on_wing(on.near_wing, 0.17, 0.79, 0.05, -0.12), text(0, 0, 1.5, "NO STEP")
         ),
-        Marking(on_loft(on.booster, 8, -1.88), booster),
+        Marking(on_loft(on.booster, 8, -2.88), booster),
         Marking(on_loft(on.body, -4, 5.05, -17, -0.4), number_art(3.6, "start")),
         Marking(on_fin(on.fin, 0.50, 0.46), number_art(3.8), True),
         Marking(
@@ -1108,6 +1262,8 @@ def export_model(view: str, wear: list[Json]) -> str:
             entry["trim"] = rounded([part.trim.axis, part.trim.low, part.trim.high])
         if part.shape:
             entry["shape"] = index(part.shape)
+            if part.cap is not None:
+                entry["cap"] = part.cap
         else:
             entry["grid"] = coarse(part.grid)
         parts.append(entry)

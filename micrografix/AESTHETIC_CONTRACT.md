@@ -92,6 +92,11 @@ Lowest text pair: 5.0:1. Lowest control border: 3.7:1. Red means danger, a limit
 
 - All views come from one 3D model, so proportions always agree. The model is `scripts/drawAircraft.py`: change it there and run `uv run scripts/drawAircraft.py`, which redraws this page and the gallery plate. Never edit the paths by hand. The same run writes the model into the page as JSON, for the 3D view.
 - It has to look airworthy: intakes run straight to nozzles, wings have pivots and flaps, boosters sit on the structure with faired noses, everything paired appears as a pair.
+- **Exhaust:** every nozzle ends behind the fins and the deck, in one plane. No exhaust, missile launch or laser beam may cross another part of the aircraft.
+- **Thrust:** boosters sit above the centre of mass and engines below it, so that together they push straight. Small thruster ports at the nose and tail turn the aircraft in orbit, so each direction needs a port at both ends.
+- **No see-through parts:** every tube has a closed end. Nozzles have a wall, a rim and a dark bore, so no panel line shows inside them.
+- **Everything is there for a reason:** weapons are built into the airframe, never bolted on. The main laser sits beside the engines that power it, in line with the nose, with its radiator facing open space. The defence domes sit where they can see, and together cover every direction.
+- **Weapons, complete list:** under each wing one long missile and one pair of short ones; one short missile on each wingtip; one main laser along the keel; four defence lasers in low domes, two looking up and two looking down.
 - In the three-quarter view, both intakes, both boosters and both wings are visible.
 - White paint, one shadow tone. No camouflage, crew figures or exhaust trails.
 - Line weights: silhouette 3.4, parts 1.7, panels 0.8, rivets dotted. The orthographic views omit rivets and wear.
@@ -130,7 +135,7 @@ Service-manual English: imperative, specific, with numbers and units. "Turn the 
 
 ## 13. Budget
 
-One self-contained `index.html`, no build step, fonts from Google Fonts. Under 260 KB uncompressed; about 110 KB of that is the four drawings and 48 KB the 3D model. three.js is the one library, about 430 KB compressed. It comes from jsDelivr at a pinned version with integrity hashes, and only after the page has settled. If it can't load, or the graphics context is lost, the drawing stays. Inline JavaScript passes strict type checking through JSDoc (`bun run verify`).
+One self-contained `index.html`, no build step, fonts from Google Fonts. Under 330 KB uncompressed (about 95 KB gzipped); about 145 KB of that is the four drawings and 80 KB the 3D model. three.js is the one library, about 430 KB compressed. It comes from jsDelivr at a pinned version with integrity hashes, and only after the page has settled. If it can't load, or the graphics context is lost, the drawing stays. Inline JavaScript passes strict type checking through JSDoc (`bun run verify`).
 
 ## 14. Do not
 
@@ -167,3 +172,4 @@ One self-contained `index.html`, no build step, fonts from Google Fonts. Under 2
 | 2026-12-22 | 1.0     | Initial contract, written with the reference page |
 | 2026-12-23 | 2.0     | New subject, palette, layout and three-view sheet |
 | 2026-12-23 | 2.1     | The aircraft turns in 3D                          |
+| 2026-12-23 | 2.2     | Longer boosters, closed nozzles, listed weapons   |
